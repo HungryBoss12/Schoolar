@@ -1,0 +1,47 @@
+{
+  "name": "schoolar",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "npm run check && node scripts/test.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "tsc --noEmit",
+    "admin": "node scripts/admin.mjs",
+    "worker:build": "SCHOOLAR_TARGET=worker next build",
+    "worker:dev": "npm run worker:build && wrangler dev",
+    "deploy": "npm run worker:build && wrangler deploy",
+    "worker:test": "npm run check && node scripts/test.mjs --worker",
+    "worker:admin": "node scripts/worker-admin.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HungryBoss12/Schoolar.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/HungryBoss12/Schoolar/issues"
+  },
+  "homepage": "https://github.com/HungryBoss12/Schoolar#readme",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

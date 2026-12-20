@@ -7,7 +7,9 @@ import type {
 import { timingSafeEqual } from "node:crypto";
 import { schema, service, type Database } from "../server/service";
 
+import { Postgres } from "./postgres";
 interface Env {
+  SUPABASE_SYNC_SECRET?: string;
   SCHOOL: DurableObjectNamespace;
   HIDE_SAMPLES?: string;
   ADMIN_SETUP_TOKEN?: string;
@@ -52,14 +54,26 @@ function adapter(sql: SqlStorage): Database {
 // are enforced across concurrent requests from every Worker location.
 export class School {
   private db: Database;
+  private postgres?: Postgres;
   constructor(
     ctx: DurableObjectState,
     private env: Env,
   ) {
     ctx.storage.sql.exec(schema);
     this.db = adapter(ctx.storage.sql);
+    if (env.SUPABASE_SYNC_SECRET)
+      this.postgres = new Postgres(ctx.storage.sql, env.SUPABASE_SYNC_SECRET);
   }
   async fetch(request: Request) {
+    if (this.postgres)
+      return this.postgres.run(request.method === "POST", () =>
+        this.handle(request),
+      );
+    if (new URL(request.url).hostname.endsWith(".workers.dev"))
+      return new Response("Missing database configuration", { status: 503 });
+    return this.handle(request);
+  }
+  private async handle(request: Request) {
     const url = new URL(request.url);
     const headers = new Headers({ "Cache-Control": "private, no-store" });
     let token =

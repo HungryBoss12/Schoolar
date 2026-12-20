@@ -79,3 +79,11 @@ Use the main account URL and refresh the dashboard after promotion. Before using
 ### GitHub Actions deployment
 
 Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub Actions repository secrets. Under **Actions → Deploy Schoolar to Cloudflare**, select **Run workflow** on `main`. The job builds the Worker, checks Wrangler bindings, runs Chromium against local Cloudflare storage and publishes using the secrets. Changes to the workflow file itself on main also trigger this job. See the **Publish the Worker** log for the URL.
+
+## Production Supabase storage
+
+The deployed Worker uses Supabase Postgres for the eight application tables. The School Durable Object serializes requests and uses SQLite as a local query cache. It checks the Postgres revision before each request and commits changed rows atomically. The initial import runs only at revision zero. Password hashes and active sessions keep their existing formats. The app uses its own authentication.
+
+The migration in supabase/migrations creates the tables and a restricted RPC. The Worker secret SUPABASE_SYNC_SECRET must match the SHA-256 hex digest stored in schoolar_private.sync.secret_hash. The production secret is provisioned separately in Cloudflare. Keep it out of Git. Local Node and local Wrangler tests use isolated SQLite unless configured for Postgres.
+
+This design targets one school. Writes compare snapshots and cold starts reload the tables, so check class-size performance as records accumulate.

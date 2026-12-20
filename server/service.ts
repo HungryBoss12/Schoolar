@@ -25,7 +25,16 @@ export interface Database {
   };
 }
 type Session = { get(): string; set(token: string): void };
-export function service(db: Database, session: Session, hideSamples: boolean) {
+export function service(
+  db: Database,
+  session: Session,
+  hideSamples: boolean,
+  authenticate?: (
+    email: string,
+    password: string,
+    authId: string | null,
+  ) => Promise<string | null>,
+) {
   const sampleTutors = hideSamples ? [] : samples;
   async function current() {
     const token = session.get();
@@ -143,24 +152,53 @@ export function service(db: Database, session: Session, hideSamples: boolean) {
       const account = db
         .prepare("SELECT * FROM users WHERE email=?")
         .get(email);
-      const salt = String(account?.salt || randomBytes(16).toString("hex"));
-      const hash = (await promisify(scrypt)(password, salt, 64)) as Buffer;
+      const signup = action === "signup";
+      if (signup && (!name || name.length > 60))
+        return error("Enter your full name.");
+      if (signup && account)
+        return error("This email is registered. Log in instead.");
+      const invalid = () => error("Incorrect email or password.");
+      if (!signup && !account) return invalid();
       let uid = Number(account?.id);
-      if (action === "signup") {
-        if (!name || name.length > 60) return error("Enter your full name.");
-        const created = db
-          .prepare(
-            "INSERT OR IGNORE INTO users(name,email,salt,password) VALUES(?,?,?,?)",
+      const authId = account?.auth_id ? String(account.auth_id) : null;
+      if (!authId) {
+        const salt = String(account?.salt || randomBytes(16).toString("hex"));
+        if (!authenticate || account) {
+          const hash = (await promisify(scrypt)(password, salt, 64)) as Buffer;
+          if (
+            account &&
+            (!account.password ||
+              !timingSafeEqual(
+                hash,
+                new Uint8Array(account.password as Uint8Array),
+              ))
           )
-          .run(name, email, salt, hash);
-        if (!created.changes)
-          return error("This email is registered. Log in instead.");
-        uid = Number(created.lastInsertRowid);
-      } else if (
-        !account ||
-        !timingSafeEqual(hash, new Uint8Array(account.password as Uint8Array))
-      )
-        return error("Incorrect email or password.");
+            return invalid();
+          if (signup) {
+            const created = db
+              .prepare(
+                "INSERT OR IGNORE INTO users(name,email,salt,password) VALUES(?,?,?,?)",
+              )
+              .run(name, email, salt, hash);
+            if (!created.changes) return error("Email already registered.");
+            uid = Number(created.lastInsertRowid);
+          }
+        }
+      }
+      if (authenticate) {
+        const linked = await authenticate(email, password, authId);
+        if (!linked) return invalid();
+        if (signup)
+          uid = Number(
+            db
+              .prepare("insert into users(name,email,auth_id) values(?,?,?)")
+              .run(name, email, linked).lastInsertRowid,
+          );
+        else if (!authId)
+          db.prepare(
+            "update users set auth_id=?,password=null,salt=null where id=?",
+          ).run(linked, uid);
+      }
       const key = randomBytes(32).toString("hex");
       db.prepare("DELETE FROM sessions WHERE token=? OR expires<=?").run(
         token,

@@ -103,7 +103,9 @@ export class Postgres {
             fields.map(() => "?").join(",") +
             ")",
           ...fields.map((k) =>
-            k === "password" ? Buffer.from(String(row[k]), "hex") : row[k],
+            k === "password" && row[k] !== null
+              ? Buffer.from(String(row[k]), "hex")
+              : row[k],
           ),
         );
       }

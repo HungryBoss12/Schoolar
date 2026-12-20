@@ -82,7 +82,7 @@ Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub Actions reposit
 
 ## Production Supabase storage
 
-The deployed Worker uses Supabase Postgres for the eight application tables. The School Durable Object serializes requests and uses SQLite as a local query cache. It checks the Postgres revision before each request and commits changed rows atomically. The initial import runs only at revision zero. Password hashes and active sessions keep their existing formats. The app uses its own authentication.
+The deployed Worker uses Supabase Postgres for the eight application tables. The School Durable Object serializes requests and uses SQLite as a local query cache. It checks the Postgres revision before each request and commits changed rows atomically. The initial import runs only at revision zero. Production signup and login use the schoolar-auth Supabase Edge Function. Existing users migrate on their first successful password login, preserving IDs and active sessions. Schoolar retains its opaque session cookies. Signup grants immediate access without an email challenge. Local tests use SQLite authentication.
 
 The migration in supabase/migrations creates the tables and a restricted RPC. The Worker secret SUPABASE_SYNC_SECRET must match the SHA-256 hex digest stored in schoolar_private.sync.secret_hash. The production secret is provisioned separately in Cloudflare. Keep it out of Git. Local Node and local Wrangler tests use isolated SQLite unless configured for Postgres.
 

@@ -7,6 +7,7 @@ import type {
 import { timingSafeEqual } from "node:crypto";
 import { schema, service, type Database } from "../server/service";
 
+import { supabaseAuth } from "./auth";
 import { Postgres } from "./postgres";
 interface Env {
   SUPABASE_SYNC_SECRET?: string;
@@ -60,6 +61,13 @@ export class School {
     private env: Env,
   ) {
     ctx.storage.sql.exec(schema);
+    if (
+      !ctx.storage.sql
+        .exec("pragma table_info(users)")
+        .toArray()
+        .some((c) => c.name === "auth_id")
+    )
+      ctx.storage.sql.exec("alter table users add column auth_id text");
     this.db = adapter(ctx.storage.sql);
     if (env.SUPABASE_SYNC_SECRET)
       this.postgres = new Postgres(ctx.storage.sql, env.SUPABASE_SYNC_SECRET);
@@ -94,6 +102,9 @@ export class School {
         },
       },
       this.env.HIDE_SAMPLES === "1",
+      this.env.SUPABASE_SYNC_SECRET
+        ? supabaseAuth(this.env.SUPABASE_SYNC_SECRET)
+        : undefined,
     );
     if (request.method === "GET" && url.pathname === "/api/state")
       return Response.json(await api.loadState(), { headers });

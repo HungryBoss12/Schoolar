@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { type State, type Tutor } from "./model";
 import { act, busySlots, loadState } from "schoolar-api";
+import { googleLogin } from "./google";
 import Exams from "./exams";
 
 const navigation = {
@@ -215,7 +216,9 @@ export default function Schoolar({ initial }: { initial: State }) {
   const [state, set] = useState(initial),
     [page, change] = useState<Page>("home"),
     [menu, toggle] = useState(false);
-  const [modal, show] = useState<"signup" | "login" | "book" | "">(""),
+  const [modal, show] = useState<
+      "signup" | "login" | "book" | "forgot" | "reset" | ""
+    >(""),
     [teacher, select] = useState<Tutor | null>(null);
   const [query, search] = useState(""),
     [subject, filter] = useState("All subjects"),
@@ -223,6 +226,8 @@ export default function Schoolar({ initial }: { initial: State }) {
     [sort, order] = useState("Featured");
   const [error, warn] = useState(""),
     [loading, wait] = useState(false);
+  const recovery = useRef("");
+  const [notice, inform] = useState("");
   const dialog = useRef<HTMLDialogElement>(null),
     resume = useRef<((s: State) => void) | null>(null);
   const { user, tutors, favorites, lessons, applications } = state;
@@ -234,6 +239,8 @@ export default function Schoolar({ initial }: { initial: State }) {
   }, [initial]);
   const application = applications.find((a) => a.id === user?.id);
   function close() {
+    inform("");
+    recovery.current = "";
     show("");
     warn("");
     resume.current = null;
@@ -251,6 +258,31 @@ export default function Schoolar({ initial }: { initial: State }) {
       window.scrollTo(0, 0);
     }
     check();
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const params = new URLSearchParams(location.search);
+    const code = params.get("code");
+    const verifier = sessionStorage.getItem("schoolar-verifier");
+    if (
+      code ||
+      hash.has("access_token") ||
+      hash.has("error") ||
+      params.has("error")
+    ) {
+      history.replaceState(null, "", location.pathname);
+      show("login");
+      if (code && verifier) {
+        sessionStorage.removeItem("schoolar-verifier");
+        send("google", { code, verifier }, () => go("account"));
+      } else if (
+        hash.has("access_token") &&
+        ["recovery", "magiclink"].includes(hash.get("type") || "")
+      ) {
+        recovery.current = hash.get("access_token")!;
+        show("reset");
+      } else if (hash.get("type") === "signup" && hash.has("access_token"))
+        inform("Email confirmed. Log in to continue.");
+      else warn("The link expired or sign-in was canceled. Please try again.");
+    }
     window.addEventListener("hashchange", check);
     return () => window.removeEventListener("hashchange", check);
   }, []);
@@ -285,7 +317,13 @@ export default function Schoolar({ initial }: { initial: State }) {
     wait(true);
     warn("");
     try {
+      inform("");
+      if (action === "reset") form.set("access_token", recovery.current);
       const r = await act(form);
+      if ("notice" in r && typeof r.notice === "string") {
+        inform(r.notice);
+        return;
+      }
       if (r.state) {
         set(r.state);
         done?.(r.state);
@@ -800,40 +838,108 @@ export default function Schoolar({ initial }: { initial: State }) {
                   next?.(s);
                 })}
               >
-                <h2>{modal === "signup" ? "Sign up" : "Log in"}</h2>
+                <h2>
+                  {modal === "forgot"
+                    ? "Forgot password?"
+                    : modal === "reset"
+                      ? "Choose a new password"
+                      : modal === "signup"
+                        ? "Sign up"
+                        : "Log in"}
+                </h2>
+                {notice && <p role="status">{notice}</p>}
                 {modal === "signup" && (
                   <label>
                     Full name
                     <input name="name" required maxLength={60} />
                   </label>
                 )}
-                <label>
-                  Email
-                  <input type="email" required name="email" />
-                </label>
-                <label>
-                  Password
-                  <input
-                    required
-                    type="password"
-                    name="password"
-                    placeholder="At least 8 characters"
-                    minLength={8}
-                  />
-                </label>
+                {modal !== "reset" && (
+                  <label>
+                    Email
+                    <input type="email" required name="email" />
+                  </label>
+                )}
+                {modal !== "forgot" && (
+                  <label>
+                    Password
+                    <input
+                      required
+                      type="password"
+                      name="password"
+                      placeholder="At least 8 characters"
+                      minLength={8}
+                    />
+                  </label>
+                )}
                 <button disabled={loading} className="btn dark">
-                  {modal === "signup" ? "Create account" : "Log in"}{" "}
+                  {modal === "forgot"
+                    ? "Send reset link"
+                    : modal === "reset"
+                      ? "Update password"
+                      : modal === "signup"
+                        ? "Create account"
+                        : "Log in"}{" "}
                   <ArrowRight size={18} />
                 </button>
+                {modal === "login" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      inform("");
+                      warn("");
+                      show("forgot");
+                    }}
+                  >
+                    Forgot password?
+                  </button>
+                )}
+                {(modal === "login" || modal === "signup") && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={(e) => {
+                        const form = e.currentTarget.form!;
+                        const input = form.elements.namedItem(
+                          "email",
+                        ) as HTMLInputElement;
+                        if (input.reportValidity())
+                          send("resend", { email: input.value });
+                      }}
+                    >
+                      Resend verification email
+                    </button>
+                    <button
+                      className="btn"
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          if (!(await googleLogin()))
+                            warn(
+                              "Google sign-in is currently unavailable. Use your email to continue.",
+                            );
+                        } catch {
+                          warn(
+                            "Unable to connect to Google. Please try again.",
+                          );
+                        }
+                      }}
+                    >
+                      Continue with Google
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     warn("");
+                    inform("");
                     show(modal === "login" ? "signup" : "login");
                   }}
                 >
-                  {modal === "signup"
-                    ? "Already registered? Log in"
+                  {modal !== "login"
+                    ? "Back to login"
                     : "New to Schoolar? Sign up"}
                 </button>
               </form>

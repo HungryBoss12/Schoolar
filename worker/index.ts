@@ -7,6 +7,7 @@ import type {
 import { timingSafeEqual } from "node:crypto";
 import { schema, service, type Database } from "../server/service";
 
+import { emailAction, verifiedIdentity } from "./identity";
 import { supabaseAuth } from "./auth";
 import { Postgres } from "./postgres";
 interface Env {
@@ -138,6 +139,38 @@ export class School {
         form = await request.formData();
       } catch {
         return new Response(null, { status: 400 });
+      }
+      if (this.env.SUPABASE_SYNC_SECRET) {
+        const action = String(form.get("action"));
+        if (["signup", "forgot", "resend"].includes(action))
+          return Response.json(await emailAction(form, this.db), { headers });
+        const email = String(form.get("email") || "")
+          .trim()
+          .toLowerCase();
+        const account =
+          action === "login"
+            ? this.db
+                .prepare("select auth_id from users where email=?")
+                .get(email)
+            : null;
+        if (
+          action === "google" ||
+          action === "reset" ||
+          (action === "login" && (!account || account.auth_id))
+        ) {
+          const uid = await verifiedIdentity(form, this.db);
+          if (!uid)
+            return Response.json(
+              {
+                error:
+                  action === "login"
+                    ? "Check your credentials and confirm your email before logging in."
+                    : "Unable to complete sign-in. Use a fresh link and try again.",
+              },
+              { headers },
+            );
+          return Response.json(await api.startSession(uid), { headers });
+        }
       }
       return Response.json(await api.act(form), { headers });
     }

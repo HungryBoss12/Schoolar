@@ -199,17 +199,7 @@ export function service(
             "update users set auth_id=?,password=null,salt=null where id=?",
           ).run(linked, uid);
       }
-      const key = randomBytes(32).toString("hex");
-      db.prepare("DELETE FROM sessions WHERE token=? OR expires<=?").run(
-        token,
-        Date.now(),
-      );
-      db.prepare("INSERT INTO sessions VALUES(?,?,?)").run(
-        key,
-        uid,
-        Date.now() + 2592000000,
-      );
-      session.set(key);
+      return startSession(uid);
     } else if (action === "logout") {
       db.prepare("DELETE FROM sessions WHERE token=?").run(token);
       session.set("");
@@ -377,5 +367,19 @@ export function service(
     return { state: await loadState() };
   }
 
-  return { act, loadState, busySlots };
+  async function startSession(uid: number) {
+    const key = randomBytes(32).toString("hex");
+    db.prepare("DELETE FROM sessions WHERE token=? OR expires<=?").run(
+      session.get(),
+      Date.now(),
+    );
+    db.prepare("INSERT INTO sessions VALUES(?,?,?)").run(
+      key,
+      uid,
+      Date.now() + 2592000000,
+    );
+    session.set(key);
+    return { state: await loadState() };
+  }
+  return { act, loadState, busySlots, startSession };
 }

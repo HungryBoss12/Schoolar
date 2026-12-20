@@ -19,7 +19,7 @@ const subjectIcons: Record<string, typeof Atom> = {
   English: BookOpen,
   IELTS: Headphones,
 };
-const exam = [
+export const exam = [
   [
     "Listening",
     "Listen to the recording played in the room. Enter your answers in the 40 numbered spaces and check the save indicator.",

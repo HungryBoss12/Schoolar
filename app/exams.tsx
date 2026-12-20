@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { sections, type Exam, type State } from "./model";
 import { act } from "schoolar-api";
-import { Clock, Armchair, CalendarDays } from "lucide-react";
+import { exam } from "./landing";
+import {
+  Headphones,
+  BookOpen,
+  PenLine,
+  Mic,
+  Plus,
+  Clock,
+  Armchair,
+  CalendarDays,
+} from "lucide-react";
 
 type Props = {
   state: State;
@@ -288,17 +298,44 @@ export default function Exams(props: Props) {
     return () => clearInterval(timer);
   }, [user?.id]);
   return (
-    <section>
-      <h2>IELTS mock tests</h2>
-      <p>
-        {user?.admin
-          ? "Schedule a room and assign seats by registered student email. Verify each student in person. Supply the question papers and listening audio in the room. Advance sections for everyone together."
-          : "Sit a timed, in-person IELTS mock at your school. Your invigilator assigns your seat and starts each section. Sign in with the email you gave the school."}
-      </p>
+    <section className={user ? "sittings" : "mock-entry"}>
       {!user ? (
-        login
+        <>
+          <div className="seat-entry">
+            <Armchair size={34} />
+            <h2>Find your seat</h2>
+            <p>
+              Log in with the email you gave your school to see your room, seat
+              and start time.
+            </p>
+            {login}
+          </div>
+          <div className="parts">
+            <h2>What to expect</h2>
+            <p>Your invigilator starts each section in the exam room.</p>
+            {exam.map(([name, info], i) => {
+              const Icon = [Headphones, BookOpen, PenLine, Mic][i];
+              return (
+                <details name="parts" key={name}>
+                  <summary>
+                    <Icon size={21} />
+                    {name}
+                    <Plus size={18} />
+                  </summary>
+                  <p>{info}</p>
+                </details>
+              );
+            })}
+          </div>
+        </>
       ) : (
         <>
+          <h2>{user.admin ? "Manage sittings" : "My sittings"}</h2>
+          <p>
+            {user.admin
+              ? "Assign seats by email and verify students in person. Provide the papers and audio, then start each section for the room."
+              : "Check your room and seat below. Your invigilator will start each section."}
+          </p>
           {user.admin && (
             <details className="panel">
               <summary>

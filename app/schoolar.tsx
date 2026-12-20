@@ -2,6 +2,8 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
   ArrowRight,
+  Headphones,
+  Sparkles,
   ArrowUpRight,
   FileText,
   Heart,
@@ -47,6 +49,43 @@ function Logo() {
       </svg>
       Schoolar
     </span>
+  );
+}
+function PageBanner({ mock, compact }: { mock: boolean; compact: boolean }) {
+  const Icon = mock ? Headphones : GraduationCap;
+  return (
+    <div className={"page-banner" + (compact ? " compact" : "")}>
+      <div className="frame">
+        <div>
+          <h1>
+            {mock ? "IELTS " : "Find "}
+            <em>
+              <span>
+                {mock ? "mock tests" : "tutors"}
+                <svg aria-hidden="true" viewBox="0 0 300 24">
+                  <path d="M2 19Q100 -7 294 9Q302 11 294 13Q141 5 4 23Z" />
+                </svg>
+              </span>
+            </em>
+          </h1>
+          {!compact && (
+            <p>
+              {mock
+                ? "Take a timed, in-person mock at your school."
+                : "Compare certificates and hourly rates, then book a one-on-one lesson."}
+            </p>
+          )}
+        </div>
+        {!compact && (
+          <div className="banner-art" aria-hidden="true">
+            <img src={mock ? "/study-3.webp" : "/study-0.webp"} alt="" />
+            <Icon />
+            <Sparkles />
+          </div>
+        )}
+      </div>
+      <div className="tear" />
+    </div>
   );
 }
 function Hero({ go, proof }: { go: (page: Page) => void; proof: boolean }) {
@@ -403,6 +442,7 @@ export default function Schoolar({ initial }: { initial: State }) {
       </div>
     );
   }
+  const directory = page === "tutors" || page === "mocks";
   const visible = tutors
     .filter(
       (t) =>
@@ -469,6 +509,13 @@ export default function Schoolar({ initial }: { initial: State }) {
             </button>
           </div>
         </header>
+        {directory && (
+          <PageBanner
+            key={page}
+            mock={page === "mocks"}
+            compact={page === "mocks" && !!user}
+          />
+        )}
         {page === "home" && (
           <>
             <Hero go={go} proof={tutors.some((t) => t.id < 0)} />
@@ -501,12 +548,12 @@ export default function Schoolar({ initial }: { initial: State }) {
         )}
         {page === "tutors" && (
           <>
-            <h2>Find tutors</h2>
             <div className="filters">
               <label>
                 <Search size={20} />
                 <input
                   type="search"
+                  aria-label="Search tutors"
                   value={query}
                   onChange={(e) => search(e.target.value)}
                   placeholder="Search by name, subject or certificate"
@@ -534,10 +581,39 @@ export default function Schoolar({ initial }: { initial: State }) {
               </select>
               <button
                 className={"btn " + (saved ? "dark" : "")}
+                aria-pressed={saved}
                 onClick={() => only(!saved)}
               >
-                <Heart size={18} /> Saved
+                <Heart size={18} fill={saved ? "currentColor" : "none"} /> Saved
               </button>
+            </div>
+            <div className="between results">
+              <h2 aria-live="polite">
+                {saved
+                  ? "Saved"
+                  : subject === "All subjects"
+                    ? query.trim()
+                      ? "Matching"
+                      : "Available"
+                    : subject}{" "}
+                {visible.length === 1 ? "tutor" : "tutors"}{" "}
+                <small>{visible.length}</small>
+              </h2>
+              {(saved ||
+                query ||
+                subject !== "All subjects" ||
+                sort !== "Featured") && (
+                <button
+                  onClick={() => {
+                    search("");
+                    filter("All subjects");
+                    only(false);
+                    order("Featured");
+                  }}
+                >
+                  Reset filters
+                </button>
+              )}
             </div>
             {visible.length ? (
               cards(visible)
@@ -713,8 +789,16 @@ export default function Schoolar({ initial }: { initial: State }) {
           </section>
         )}
       </main>
-      <footer className={page === "home" ? "home-footer" : "frame between"}>
-        {page === "home" && (
+      <footer
+        className={
+          directory
+            ? "home-footer directory-footer"
+            : page === "home"
+              ? "home-footer"
+              : "frame between"
+        }
+      >
+        {(directory || page === "home") && (
           <div className="frame footer-links">
             <button onClick={() => go("tutors")}>Browse tutors</button>
             <button onClick={() => go("mocks")}>School mocks</button>
@@ -734,7 +818,9 @@ export default function Schoolar({ initial }: { initial: State }) {
             </button>
           </div>
         )}
-        <div className={page === "home" ? "frame between" : "between"}>
+        <div
+          className={directory || page === "home" ? "frame between" : "between"}
+        >
           <Logo />
           <span>
             © Schoolar{" "}

@@ -8,7 +8,7 @@ const keys = {
   lessons: ["id"],
   exams: ["id"],
   seats: ["exam", "number"],
-  papers: ["exam", "email"],
+  papers: ["exam", "email", "part"],
 } as const;
 type Table = keyof typeof keys;
 const tables = Object.keys(keys) as Table[];

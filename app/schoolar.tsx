@@ -445,28 +445,108 @@ export default function Schoolar({ initial }: { initial: State }) {
         )}
         {page === "home" && (
           <>
-            <div className="between title">
-              <h2>
-                Featured tutors
-                <svg
-                  viewBox="0 0 38 38"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                >
-                  <path d="M4 18 9 4M13 24l16-15M20 33l14-4" />
-                </svg>
-              </h2>
-              <button onClick={() => go("tutors")}>
-                View all tutors <ArrowRight size={18} />
+            <section className="landing-about">
+              <div className="about-portrait" aria-hidden="true">
+                <img src="/student.webp" alt="" loading="lazy" />
+              </div>
+              <div>
+                <span className="section-label">About Schoolar</span>
+                <h2>Support from students who know the subject</h2>
+                <p>
+                  Get one-to-one help from a student tutor, or sit an IELTS mock
+                  with your school under timed exam conditions.
+                </p>
+                <ul className="about-features">
+                  {[
+                    "Reviewed certificates",
+                    "Hourly lessons",
+                    "Assigned exam seats",
+                    "Timed answer sheets",
+                  ].map((feature) => (
+                    <li key={feature}>
+                      <BadgeCheck size={19} /> {feature}
+                    </li>
+                  ))}
+                </ul>
+                <button className="btn dark" onClick={() => go("tutors")}>
+                  Explore tutoring <ArrowRight size={18} />
+                </button>
+              </div>
+            </section>
+            <section className="landing-subjects">
+              <div>
+                <span className="section-label">Subjects</span>
+                <h2>What would you like to learn?</h2>
+                <p>
+                  Browse available tutors by subject and choose a time that fits
+                  your schedule.
+                </p>
+              </div>
+              <div className="subject-grid">
+                {Array.from(new Set(tutors.map((tutor) => tutor.subject))).map(
+                  (name) => (
+                    <button
+                      key={name}
+                      onClick={() => {
+                        go("tutors");
+                        filter(name);
+                      }}
+                    >
+                      <GraduationCap size={25} />
+                      {name}
+                    </button>
+                  ),
+                )}
+              </div>
+            </section>
+            <section className="landing-tutors">
+              <div className="between title">
+                <h2>
+                  Featured tutors
+                  <svg
+                    viewBox="0 0 38 38"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  >
+                    <path d="M4 18 9 4M13 24l16-15M20 33l14-4" />
+                  </svg>
+                </h2>
+                <button onClick={() => go("tutors")}>
+                  View all tutors <ArrowRight size={18} />
+                </button>
+              </div>
+              {cards(tutors.slice(0, 4))}
+              {!tutors.length && (
+                <button className="btn dark" onClick={() => go("teach")}>
+                  Become the first tutor
+                </button>
+              )}
+            </section>
+            <section className="landing-mocks">
+              <span className="section-label">For schools</span>
+              <h2>Sit an IELTS mock with your school</h2>
+              <p>
+                Your invigilator assigns your seat and runs each section. Sign
+                in to see your sitting and complete your answer sheets when the
+                section opens.
+              </p>
+              <button className="btn dark" onClick={() => go("mocks")}>
+                View IELTS mocks <ArrowRight size={18} />
               </button>
-            </div>
-            {cards(tutors.slice(0, 4))}
-            {!tutors.length && (
+            </section>
+            <section className="landing-teach">
+              <div>
+                <h2>Teach what you know</h2>
+                <p>
+                  Apply with your certificate, share your availability and set
+                  an hourly rate.
+                </p>
+              </div>
               <button className="btn dark" onClick={() => go("teach")}>
-                Become the first tutor
+                Become a tutor <ArrowRight size={18} />
               </button>
-            )}
+            </section>
           </>
         )}
         {page === "tutors" && (

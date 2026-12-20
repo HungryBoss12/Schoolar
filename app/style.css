@@ -997,3 +997,129 @@ summary {
     min-height: 44px;
   }
 }
+
+.home > section {
+  max-width: none;
+}
+.landing-about,
+.landing-subjects {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 0.85fr 1fr;
+  gap: clamp(32px, 6vw, 90px);
+  padding: clamp(40px, 6vw, 85px) 4%;
+}
+.about-portrait {
+  aspect-ratio: 1;
+  max-width: 360px;
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  width: 100%;
+  display: grid;
+  align-items: end;
+}
+.about-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 15% 3% 2%;
+  border-radius: 52% 48% 59% 41% / 45% 59% 41% 55%;
+  background: linear-gradient(35deg, #78d6ce 60%, #9fe6bd 60%);
+  z-index: -1;
+}
+.about-portrait img {
+  width: 100%;
+  display: block;
+  border-radius: 0 0 40% 40%;
+}
+.section-label {
+  color: #076956;
+  font-size: 0.83rem;
+  font-weight: 800;
+  display: block;
+  margin-bottom: 10px;
+}
+.about-features {
+  padding: 0;
+  margin: 0 0 26px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.about-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.landing-subjects {
+  background: white;
+  box-shadow: 0 0 0 100vmax white;
+  clip-path: inset(0 -100vmax);
+}
+.subject-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.subject-grid button {
+  background: #d8f4ec;
+  border-radius: 16px;
+  min-height: 90px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 10px;
+}
+.subject-grid button:hover {
+  background: #aef0d9;
+}
+.landing-tutors {
+  background: #002f29;
+  color: white;
+  box-shadow: 0 0 0 100vmax #002f29;
+  clip-path: inset(0 -100vmax);
+  padding: clamp(46px, 7vw, 90px) 0;
+}
+.landing-tutors .title button,
+.landing-tutors .title svg {
+  color: var(--mint);
+}
+.landing-tutors .card,
+.landing-tutors .like {
+  color: var(--ink);
+}
+.landing-mocks {
+  padding: clamp(46px, 8vw, 100px) 0;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+.landing-mocks p {
+  max-width: 56ch;
+}
+.landing-teach {
+  padding: clamp(24px, 5vw, 60px);
+  border-radius: 24px;
+  background: #9ce7d5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.landing-teach p {
+  margin-bottom: 0;
+}
+@media (max-width: 700px) {
+  .landing-about,
+  .landing-subjects {
+    grid-template-columns: 1fr;
+  }
+  .about-portrait {
+    max-width: 275px;
+  }
+  .landing-teach {
+    flex-wrap: wrap;
+  }
+}

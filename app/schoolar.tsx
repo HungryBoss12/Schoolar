@@ -532,7 +532,7 @@ export default function Schoolar({ initial }: { initial: State }) {
                 section opens.
               </p>
               <button className="btn dark" onClick={() => go("mocks")}>
-                View IELTS mocks <ArrowRight size={18} />
+                Open your sittings <ArrowRight size={18} />
               </button>
             </section>
             <section className="landing-teach">
@@ -544,7 +544,7 @@ export default function Schoolar({ initial }: { initial: State }) {
                 </p>
               </div>
               <button className="btn dark" onClick={() => go("teach")}>
-                Become a tutor <ArrowRight size={18} />
+                Apply to tutor <ArrowRight size={18} />
               </button>
             </section>
           </>

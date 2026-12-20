@@ -75,3 +75,7 @@ unset ADMIN_SETUP_TOKEN
 ```
 
 Use the main account URL and refresh the dashboard after promotion. Before using real student data, verify the school’s identity, privacy and backup requirements and test CPU limits for password hashing and simultaneous submissions on the chosen Workers plan.
+
+### GitHub Actions deployment
+
+Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub Actions repository secrets. Under **Actions → Deploy Schoolar to Cloudflare**, select **Run workflow** on `main`. The job builds the Worker, checks Wrangler bindings, runs Chromium against local Cloudflare storage and publishes using the secrets. Changes to the workflow file itself on main also trigger this job. See the **Publish the Worker** log for the URL.

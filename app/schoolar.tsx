@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
+  ArrowDown,
   ArrowRight,
   Headphones,
   Sparkles,
@@ -137,6 +138,21 @@ function Hero({ go, proof }: { go: (page: Page) => void; proof: boolean }) {
           </div>
         )}
       </div>
+      <button
+        className="hero-scroll"
+        aria-label="Scroll to About Schoolar"
+        onClick={() => {
+          const content = document.querySelector<HTMLElement>("main.home");
+          content?.focus({ preventScroll: true });
+          content?.scrollIntoView({
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "instant"
+              : "smooth",
+          });
+        }}
+      >
+        <ArrowDown size={21} />
+      </button>
       <div className="art" aria-hidden="true">
         <div className="circle" />
         <svg
@@ -503,6 +519,7 @@ export default function Schoolar({ initial }: { initial: State }) {
             <button
               className="mobile"
               aria-label="Menu"
+              aria-expanded={menu}
               onClick={() => toggle(!menu)}
             >
               {menu ? <X /> : <Menu />}
@@ -523,7 +540,7 @@ export default function Schoolar({ initial }: { initial: State }) {
           </>
         )}
       </div>
-      <main className={"frame " + page} key={page}>
+      <main className={"frame " + page} key={page} tabIndex={-1}>
         {error && !modal && (
           <button className="alert" onClick={() => warn("")}>
             {error} ×
@@ -553,10 +570,10 @@ export default function Schoolar({ initial }: { initial: State }) {
                 <Search size={20} />
                 <input
                   type="search"
-                  aria-label="Search tutors"
+                  aria-label="Search tutors by name, subject or certificate"
                   value={query}
                   onChange={(e) => search(e.target.value)}
-                  placeholder="Search by name, subject or certificate"
+                  placeholder="Search tutors"
                 />
               </label>
               <select

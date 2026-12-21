@@ -238,6 +238,10 @@ em svg {
   color: white;
   font-weight: 700;
 }
+.proof > div:first-child {
+  display: flex;
+  flex: none;
+}
 .proof img {
   width: 41px;
   height: 41px;
@@ -713,12 +717,21 @@ summary {
 }
 @media (max-width: 920px) {
   .mobile {
-    display: block;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline: -8px -10px;
   }
   nav {
     display: none;
   }
+  nav.open button {
+    min-height: 44px;
+  }
   nav.open {
+    gap: 6px;
+    animation: enter .24s ease-out;
     display: grid;
     position: absolute;
     top: 90%;
@@ -952,7 +965,14 @@ summary {
 }
 @media (max-width: 360px) {
   .buttons {
-    flex-wrap: wrap;
+    flex-direction: column;
+  }
+  .buttons .btn {
+    width: min(100%, 240px);
+  }
+  .proof img {
+    width: 30px;
+    height: 30px;
   }
   .title button {
     font-size: 11px;
@@ -1562,10 +1582,78 @@ main.mocks {
     margin-bottom: 28px;
   }
   .filters input {
-    font-size: 14px;
+    font-size: 16px;
   }
   main.tutors,
   main.mocks {
     padding-top: 22px;
+  }
+}
+
+.hero-scroll {
+  position: absolute;
+  z-index: 4;
+  bottom: 56px;
+  left: calc(48% - 22px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #85efd287;
+  background: #003b33;
+  color: var(--mint);
+}
+.hero-scroll:hover,
+.hero-scroll:focus-visible {
+  background: var(--mint);
+  color: var(--ink);
+}
+@media (max-width: 740px) {
+  .hero-scroll {
+    left: auto;
+    right: 0;
+    bottom: 36px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-scroll svg {
+    animation: scroll-cue 1.8s ease-in-out 3;
+  }
+  @keyframes scroll-cue {
+    50% { transform: translateY(4px); }
+  }
+  @supports (animation-timeline: scroll()) {
+    .hero .student {
+      animation: hero-depth linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 640px;
+    }
+    @keyframes hero-depth {
+      to { translate: 0 56px; }
+    }
+  }
+}
+
+@media (max-width: 520px) {
+  .tutors .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .filters label,
+  .filters .btn {
+    grid-column: 1 / -1;
+  }
+  .filters select,
+  .filters .btn {
+    max-width: none;
+    width: 100%;
+    min-height: 44px;
+  }
+  .results {
+    flex-wrap: wrap;
+  }
+  .results button {
+    min-height: 44px;
   }
 }

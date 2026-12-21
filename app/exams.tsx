@@ -320,17 +320,21 @@ export default function Exams(props: Props) {
       {!user ? (
         <>
           <div className="seat-entry">
-            <Armchair size={34} />
-            <h2>Find your seat</h2>
-            <p>
-              Log in with the email you gave your school to see your room, seat
-              and start time.
-            </p>
-            {login}
+            <div className="pass-header">
+              <Armchair size={24} /> School exam pass
+            </div>
+            <div className="pass-copy">
+              <h2>Find your seat</h2>
+              <p>
+                Log in with the email you gave your school to see your room,
+                seat and start time.
+              </p>
+            </div>
+            <div className="pass-action">{login}</div>
           </div>
           <div className="parts">
             <h2>What to expect</h2>
-            <p>Your invigilator starts each section in the exam room.</p>
+            <p>Open each section to see how it works.</p>
             {exam.map(([name, info], i) => {
               const Icon = [Headphones, BookOpen, PenLine, Mic][i];
               return (

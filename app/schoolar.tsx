@@ -4,7 +4,8 @@ import {
   ArrowRight,
   ArrowUp,
   Headphones,
-  Sparkles,
+  Clock3,
+  ShieldCheck,
   ArrowUpRight,
   Heart,
   Star,
@@ -20,8 +21,8 @@ import {
 import { type State, type Tutor } from "./model";
 import { act, busySlots, loadState } from "schoolar-api";
 import { googleLogin } from "./google";
-import Landing from "./landing";
-import Hero from "./hero";
+import Landing, { Subjects } from "./landing";
+import Hero, { Marks } from "./hero";
 import Exams from "./exams";
 
 const navigation = {
@@ -63,17 +64,25 @@ function Logo() {
     </span>
   );
 }
-function PageBanner({ mock, compact }: { mock: boolean; compact: boolean }) {
-  const Icon = mock ? Headphones : GraduationCap;
+function PageBanner({
+  mock,
+  compact,
+  children,
+}: {
+  mock: boolean;
+  compact: boolean;
+  children: React.ReactNode;
+}) {
+  const Icon = mock ? Headphones : ShieldCheck;
   return (
     <div className={"page-banner" + (compact ? " compact" : "")}>
       <div className="frame">
         <div>
           <h1>
-            {mock ? "IELTS " : "Find "}
+            {mock ? "IELTS " : "Find a "}
             <em>
               <span>
-                {mock ? "mock tests" : "tutors"}
+                {mock ? "mock tests" : "tutor"}
                 <svg aria-hidden="true" viewBox="0 0 300 24">
                   <path d="M2 19Q100 -7 294 9Q302 11 294 13Q141 5 4 23Z" />
                 </svg>
@@ -83,16 +92,20 @@ function PageBanner({ mock, compact }: { mock: boolean; compact: boolean }) {
           {!compact && (
             <p>
               {mock
-                ? "Take a timed, in-person mock at your school."
-                : "Compare certificates and hourly rates, then book a one-on-one lesson."}
+                ? "Check your seat and take all four sections at school. Your invigilator runs the session."
+                : "Choose a certified student tutor and book an hour that works for you."}
             </p>
           )}
+          {children}
         </div>
         {!compact && (
           <div className="banner-art" aria-hidden="true">
             <img src={mock ? "/study-3.webp" : "/study-0.webp"} alt="" />
-            <Icon />
-            <Sparkles />
+            <Marks />
+            <span className="photo-note">
+              <Icon size={22} />
+              {mock ? "In-person mock" : "Reviewed certificates"}
+            </span>
           </div>
         )}
       </div>
@@ -166,7 +179,7 @@ export default function Schoolar({ initial }: { initial: State }) {
     >(""),
     [teacher, select] = useState<Tutor | null>(null);
   const [query, search] = useState(""),
-    [subject, filter] = useState("All subjects"),
+    [subject, filter] = useState(""),
     [saved, only] = useState(false),
     [sort, order] = useState("Featured");
   const [error, warn] = useState(""),
@@ -239,7 +252,7 @@ export default function Schoolar({ initial }: { initial: State }) {
     window.scrollTo(0, 0);
     if (p === "tutors") {
       search("");
-      filter("All subjects");
+      filter("");
       only(false);
     }
   }
@@ -332,6 +345,12 @@ export default function Schoolar({ initial }: { initial: State }) {
                       <b>${t.rate}</b> / hr
                     </span>
                   </div>
+                  {page === "tutors" && (
+                    <span className="view-lesson">
+                      <Clock3 size={16} /> 60 min <b>View times</b>{" "}
+                      <ArrowRight size={16} />
+                    </span>
+                  )}
                 </div>
               </button>
               <button
@@ -352,7 +371,7 @@ export default function Schoolar({ initial }: { initial: State }) {
     .filter(
       (t) =>
         (!saved || favorites.includes(t.id)) &&
-        (subject === "All subjects" || subject === t.subject) &&
+        (!subject || subject === t.subject) &&
         [t.name, t.subject, t.certificate]
           .join(" ")
           .toLowerCase()
@@ -372,11 +391,15 @@ export default function Schoolar({ initial }: { initial: State }) {
   );
   return (
     <>
-      <div className={"top " + (page === "home" ? "landing" : "")}>
+      <div
+        className={
+          "top " + (page === "home" ? "landing" : directory ? "directory" : "")
+        }
+      >
         <header
           className="frame"
           onKeyDown={(event) => {
-            if (page === "home" && menu && event.key === "Escape") {
+            if (menu && event.key === "Escape") {
               toggle(false);
               event.currentTarget
                 .querySelector<HTMLButtonElement>(".mobile")
@@ -420,7 +443,7 @@ export default function Schoolar({ initial }: { initial: State }) {
               aria-label="Menu"
               aria-expanded={menu}
               onClick={(event) => {
-                if (page === "home" && !menu && event.detail === 0) {
+                if (!menu && event.detail === 0) {
                   const header = event.currentTarget.closest("header");
                   requestAnimationFrame(() =>
                     header
@@ -440,7 +463,20 @@ export default function Schoolar({ initial }: { initial: State }) {
             key={page}
             mock={page === "mocks"}
             compact={page === "mocks" && !!user}
-          />
+          >
+            {page === "tutors" && (
+              <label className="tutor-search">
+                <Search size={20} />
+                <input
+                  type="search"
+                  aria-label="Search tutors by name, subject or certificate"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                  placeholder="Name, subject or certificate"
+                />
+              </label>
+            )}
+          </PageBanner>
         )}
         {page === "home" && <Hero go={go} />}
       </div>
@@ -453,50 +489,37 @@ export default function Schoolar({ initial }: { initial: State }) {
         {page === "home" && <Landing tutors={tutors} go={go} cards={cards} />}
         {page === "tutors" && (
           <>
-            <div className="filters">
-              <label>
-                <Search size={20} />
-                <input
-                  type="search"
-                  aria-label="Search tutors by name, subject or certificate"
-                  value={query}
-                  onChange={(e) => search(e.target.value)}
-                  placeholder="Search tutors"
-                />
-              </label>
-              <select
-                aria-label="Subject"
-                value={subject}
-                onChange={(e) => filter(e.target.value)}
-              >
-                {["All subjects", ...new Set(tutors.map((t) => t.subject))].map(
-                  (s) => (
-                    <option key={s}>{s}</option>
-                  ),
-                )}
-              </select>
-              <select
-                aria-label="Sort"
-                value={sort}
-                onChange={(e) => order(e.target.value)}
-              >
-                <option>Featured</option>
-                <option>Lowest price</option>
-                <option>Highest price</option>
-              </select>
-              <button
-                className={"btn " + (saved ? "dark" : "")}
-                aria-pressed={saved}
-                onClick={() => only(!saved)}
-              >
-                <Heart size={18} fill={saved ? "currentColor" : "none"} /> Saved
-              </button>
+            <div className="directory-tools">
+              <Subjects
+                subjects={Array.from(new Set(tutors.map((t) => t.subject)))}
+                active={subject}
+                pick={filter}
+              />
+              <div className="sort-tools">
+                <select
+                  aria-label="Sort"
+                  value={sort}
+                  onChange={(e) => order(e.target.value)}
+                >
+                  <option>Featured</option>
+                  <option>Lowest price</option>
+                  <option>Highest price</option>
+                </select>
+                <button
+                  className="saved-filter"
+                  aria-pressed={saved}
+                  onClick={() => only(!saved)}
+                >
+                  <Heart size={18} fill={saved ? "currentColor" : "none"} />{" "}
+                  Saved
+                </button>
+              </div>
             </div>
             <div className="between results">
               <h2 aria-live="polite">
                 {saved
                   ? "Saved"
-                  : subject === "All subjects"
+                  : !subject
                     ? query.trim()
                       ? "Matching"
                       : "Available"
@@ -504,14 +527,11 @@ export default function Schoolar({ initial }: { initial: State }) {
                 {visible.length === 1 ? "tutor" : "tutors"}{" "}
                 <small>{visible.length}</small>
               </h2>
-              {(saved ||
-                query ||
-                subject !== "All subjects" ||
-                sort !== "Featured") && (
+              {(saved || query || subject || sort !== "Featured") && (
                 <button
                   onClick={() => {
                     search("");
-                    filter("All subjects");
+                    filter("");
                     only(false);
                     order("Featured");
                   }}

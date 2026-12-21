@@ -41,6 +41,38 @@ const questions = [
 ];
 type Go = (page: "tutors" | "mocks" | "teach") => void;
 
+export function Subjects({
+  subjects,
+  active,
+  pick,
+}: {
+  subjects: string[];
+  active: string;
+  pick: (value: string) => void;
+}) {
+  return (
+    <div className="picks" role="group" aria-label="Subject">
+      {["", ...subjects].map((name) => {
+        const Icon = !name
+          ? LayoutGrid
+          : Object.hasOwn(subjectIcons, name)
+            ? subjectIcons[name]
+            : BookOpen;
+        return (
+          <button
+            key={name}
+            aria-pressed={active === name}
+            onClick={() => pick(name)}
+          >
+            <Icon size={16} />
+            {name || "All subjects"}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Landing({
   tutors,
   go,
@@ -64,25 +96,7 @@ export default function Landing({
           </button>
         </div>
         {subjects.length > 0 && (
-          <div className="picks">
-            {["", ...subjects].map((name) => {
-              const Icon = !name
-                ? LayoutGrid
-                : Object.hasOwn(subjectIcons, name)
-                  ? subjectIcons[name]
-                  : BookOpen;
-              return (
-                <button
-                  key={name}
-                  aria-pressed={active === name}
-                  onClick={() => pick(name)}
-                >
-                  <Icon size={16} />
-                  {name || "All subjects"}
-                </button>
-              );
-            })}
-          </div>
+          <Subjects subjects={subjects} active={active} pick={pick} />
         )}
         <div key={active} className="matches">
           {list.length ? (

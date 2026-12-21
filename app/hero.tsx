@@ -30,7 +30,7 @@ const parts = ["Listening", "Reading", "Writing", "Speaking"];
 // 8.2 seconds per scene. Keep each duration distinct so a new beat resets the clock.
 const beats = [3600, 3000, 1600, 1300, 6900];
 
-function Marks() {
+export function Marks() {
   return (
     <div className="study-marks" aria-hidden="true">
       <svg

@@ -463,3 +463,18 @@ main.mocks {
     padding: 10px;
   }
 }
+.directory-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: #006653;
+}
+.directory-loading::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mint);
+  border: 4px solid #d7f8ee;
+}

@@ -487,7 +487,12 @@ export default function Schoolar({ initial }: { initial: State }) {
           </button>
         )}
         {page === "home" && <Landing tutors={tutors} go={go} cards={cards} />}
-        {page === "tutors" && (
+        {directory && state.serverTime === 0 && !error && (
+          <div className="directory-loading" role="status">
+            {page === "tutors" ? "Loading tutors…" : "Loading exam details…"}
+          </div>
+        )}
+        {page === "tutors" && state.serverTime !== 0 && (
           <>
             <div className="directory-tools">
               <Subjects
@@ -551,7 +556,7 @@ export default function Schoolar({ initial }: { initial: State }) {
             )}
           </>
         )}
-        {page === "mocks" && (
+        {page === "mocks" && state.serverTime !== 0 && (
           <Exams
             state={state}
             refresh={() => loadState().then(set)}

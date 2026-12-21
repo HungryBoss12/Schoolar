@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
   ArrowRight,
+  ArrowUp,
   Headphones,
   Sparkles,
   ArrowUpRight,
@@ -38,6 +39,18 @@ const date = (v: number) =>
     hour: "numeric",
     minute: "2-digit",
   });
+function scrollToSection(destination: "top" | "faq") {
+  const target = document.querySelector<HTMLElement>(
+    destination === "top" ? "header button" : ".handbook summary",
+  );
+  target?.focus({ preventScroll: true });
+  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "instant"
+    : "smooth";
+  if (destination === "top") window.scrollTo({ top: 0, behavior });
+  else target?.scrollIntoView({ block: "center", behavior });
+}
+
 function Logo() {
   return (
     <span className="logo">
@@ -375,13 +388,10 @@ export default function Schoolar({ initial }: { initial: State }) {
             <Logo />
           </button>
           <nav aria-label="Main navigation" className={menu ? "open" : ""}>
-            {page === "home" && (
-              <span className="nav-guide" aria-hidden="true" />
-            )}
             {(["home", "tutors", "mocks", "teach"] as Page[]).map((k) => (
               <button
                 key={k}
-                className={page === k ? "active" : ""}
+                aria-current={page === k ? "page" : undefined}
                 onClick={() => go(k)}
               >
                 {navigation[k]}
@@ -684,43 +694,63 @@ export default function Schoolar({ initial }: { initial: State }) {
           </section>
         )}
       </main>
-      <footer
-        className={
-          directory
-            ? "home-footer directory-footer"
-            : page === "home"
-              ? "home-footer campus-footer"
-              : "frame between"
-        }
-      >
-        {(directory || page === "home") && (
-          <div className="frame footer-links">
-            <button onClick={() => go("tutors")}>Browse tutors</button>
-            <button onClick={() => go("mocks")}>School mocks</button>
-            <button onClick={() => go("teach")}>Teach on Schoolar</button>
-            <button
-              onClick={() =>
-                window.scrollTo({
-                  top: 0,
-                  behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                    .matches
-                    ? "instant"
-                    : "smooth",
-                })
-              }
-            >
-              Back to top ↑
+      <footer className="school-footer">
+        <div className="frame">
+          <div className="footer-grid">
+            <div className="footer-brand">
+              <button aria-label="Return home" onClick={() => go("home")}>
+                <Logo />
+              </button>
+              <p>
+                Learn from peers.
+                <br />
+                <em>Grow together.</em>
+              </p>
+            </div>
+            <div className="footer-group">
+              <h2>Explore</h2>
+              <button onClick={() => go("tutors")}>Browse tutors</button>
+              <button onClick={() => go("mocks")}>School mocks</button>
+              <button onClick={() => go("teach")}>Teach on Schoolar</button>
+            </div>
+            <div className="footer-group">
+              <h2>My Schoolar</h2>
+              {user ? (
+                <button onClick={() => go("account")}>My dashboard</button>
+              ) : (
+                <>
+                  <button onClick={() => auth()}>Sign in</button>
+                  <button onClick={() => auth(undefined, "signup")}>
+                    Join Schoolar
+                  </button>
+                </>
+              )}
+              {page === "home" ? (
+                <button onClick={() => scrollToSection("faq")}>
+                  Student FAQs
+                </button>
+              ) : (
+                <button onClick={() => go("home")}>Homepage</button>
+              )}
+            </div>
+            <img
+              className="footer-art"
+              src="/open-book.svg"
+              alt=""
+              width="300"
+              height="196"
+              loading="lazy"
+            />
+          </div>
+          <div className="footer-base">
+            <span>
+              © Schoolar
+              {tutors.some((t) => t.id < 0) && " · Demo profiles and reviews"}
+            </span>
+            <button onClick={() => scrollToSection("top")}>
+              Back to top <ArrowUp size={16} />
             </button>
           </div>
-        )}
-        <div
-          className={directory || page === "home" ? "frame between" : "between"}
-        >
-          <Logo />
-          <span>
-            © Schoolar{" "}
-            {tutors.some((t) => t.id < 0) && "· Demo profiles and reviews"}
-          </span>
         </div>
       </footer>
       <dialog

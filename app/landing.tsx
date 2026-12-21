@@ -7,9 +7,6 @@ import {
   Calculator,
   Headphones,
   LayoutGrid,
-  CalendarDays,
-  PenLine,
-  Mic,
   Plus,
 } from "lucide-react";
 import type { Tutor } from "./model";
@@ -20,38 +17,25 @@ const subjectIcons: Record<string, typeof Atom> = {
   English: BookOpen,
   IELTS: Headphones,
 };
-export const exam = [
+const questions = [
   [
-    "Listening",
-    "Listen to the recording played in the room. Enter your answers in the 40 numbered spaces and check the save indicator.",
+    "How do I book a lesson?",
+    "Choose a tutor, pick an available time and confirm your booking. Each lesson lasts one hour. You’ll find your bookings and your tutor’s contact details in your dashboard.",
   ],
   [
-    "Reading",
-    "Use the passages and questions provided by your invigilator. You can revisit any of the 40 answers until you submit or time runs out.",
+    "How do I pay my tutor?",
+    "Each tutor lists an hourly rate on their profile. Agree on a payment method and meeting place directly with your tutor.",
   ],
   [
-    "Writing",
-    "Write your responses to both tasks in the separate text boxes. Your drafts save as you type. Submit once you’ve reviewed both responses.",
-  ],
-  [
-    "Speaking",
-    "Meet your examiner in person. Follow their prompts for the interview, individual talk and discussion.",
-  ],
-];
-const guides = [
-  [
-    "Tutoring",
-    "What to bring to your first lesson",
+    "What should I bring to my first lesson?",
     "Pick one problem you got stuck on. Bring your attempt, even if it’s only a few lines, and mark where you lost track. Ask your tutor to watch you try a second example before the hour ends.",
   ],
   [
-    "Study skills",
-    "How to check your understanding",
+    "How can I check what I’ve learned?",
     "Close your notes and explain the idea in your own words. Write down any missing steps. Check those steps against your notes, then try a different problem without looking back.",
   ],
   [
-    "IELTS",
-    "Before the mock starts",
+    "Where can I find my IELTS mock seat?",
     "Sign in with the email you shared with your school. Open IELTS mock tests and check your room, time and seat. If your sitting is missing, ask the invigilator to check your email before seating closes.",
   ],
 ];
@@ -66,7 +50,6 @@ export default function Landing({
   go: Go;
   cards: (list: Tutor[]) => ReactNode;
 }) {
-  const [part, setPart] = useState(0);
   const [subject, pick] = useState("");
   const subjects = Array.from(new Set(tutors.map((t) => t.subject)));
   const active = subjects.includes(subject) ? subject : "";
@@ -111,54 +94,16 @@ export default function Landing({
           )}
         </div>
       </section>
-      <section className="sitting-tour">
-        <div>
-          <span className="eyebrow">
-            <CalendarDays size={17} /> School exams
-          </span>
-          <h2>IELTS mock tests</h2>
-          <p>
-            Check your assigned seat and take a timed mock at school. Your
-            invigilator starts each section.
-          </p>
-          <button className="btn secondary" onClick={() => go("mocks")}>
-            View my sittings <ArrowRight size={18} />
-          </button>
-        </div>
-        <div className="exam-preview">
-          <div className="exam-options">
-            {exam.map(([name], i) => {
-              const Icon = [Headphones, BookOpen, PenLine, Mic][i];
-              return (
-                <button
-                  key={name}
-                  aria-pressed={part === i}
-                  onClick={() => setPart(i)}
-                >
-                  <Icon size={21} />
-                  {name}
-                </button>
-              );
-            })}
-          </div>
-          <div aria-live="polite" key={part} className="part-copy">
-            <strong>
-              0{part + 1} &nbsp; / &nbsp; {exam[part][0]}
-            </strong>
-            <p>{exam[part][1]}</p>
-          </div>
-        </div>
-      </section>
       <section className="handbook">
         <div>
           <span className="eyebrow">
-            <BookOpen size={18} /> Student resources
+            <BookOpen size={18} /> Student guide
           </span>
-          <h2>Study guides</h2>
+          <h2>Frequently asked questions</h2>
         </div>
         <div>
-          {guides.map(([tag, title, body]) => (
-            <details key={tag} name="guides">
+          {questions.map(([title, body]) => (
+            <details key={title} name="questions">
               <summary>
                 {title}
                 <Plus size={21} />
@@ -179,9 +124,11 @@ export default function Landing({
           </button>
         </div>
         <img
-          src="/study-2.webp"
+          src="/peer-lesson.webp"
+          width="1080"
+          height="720"
           loading="lazy"
-          alt="Two students working through an equation"
+          alt="A peer tutor explaining a problem in a notebook"
         />
       </section>
     </>

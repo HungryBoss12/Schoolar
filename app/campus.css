@@ -1,43 +1,5 @@
-main.home,
-.campus-footer {
-  --blue: #275af2;
-  --navy: #111f40;
-  --muted: #50607a;
-  --ink: var(--navy);
-  --line: #dfe5f0;
-  color: var(--navy);
-}
 body:has(main.home) {
-  background: #fff;
-}
-.campus-footer .logo svg,
-.section-heading button,
-.eyebrow {
-  color: var(--blue);
-}
-.home .primary {
-  color: white;
-  background: var(--blue);
-  box-shadow: 0 4px 10px #1842c91c;
-}
-.home .primary:hover {
-  background: #1646d1;
-}
-.eyebrow,
-.section-heading button,
-.picks button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.secondary {
   background: white;
-  color: var(--navy);
-  box-shadow: 0 3px 12px #14296912;
-}
-.secondary:hover:not(:disabled) {
-  background: #f1f5ff;
 }
 .home section {
   max-width: none;
@@ -49,9 +11,7 @@ body:has(main.home) {
 .home h2 {
   font-size: clamp(33px, 3vw, 48px);
   letter-spacing: -0.055em;
-}
-.home p {
-  color: var(--muted);
+  line-height: 1.09;
 }
 .section-heading,
 .picks {
@@ -63,11 +23,23 @@ body:has(main.home) {
 .section-heading {
   justify-content: space-between;
 }
+.section-heading button,
+.eyebrow,
+.picks button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.section-heading button,
+.eyebrow {
+  color: #006653;
+}
 .section-heading button {
   min-height: 44px;
 }
 .section-heading button:hover {
-  transform: translateX(4px);
+  color: #003b33;
 }
 .picks {
   margin: 23px 0 28px;
@@ -77,101 +49,33 @@ body:has(main.home) {
   border-radius: 30px;
   font-size: 14px;
   padding: 10px 18px;
-  min-height: 43px;
+  min-height: 44px;
 }
-.picks button:hover,
-.exam-options button:hover {
-  background: #eef4ff;
+.picks button:hover {
+  background: #edf9f4;
 }
 .picks button[aria-pressed="true"] {
-  background: var(--navy);
-  border-color: var(--navy);
+  background: var(--green);
+  border-color: var(--green);
   color: white;
 }
-.matches article {
-  animation: enter 0.38s backwards;
-}
-.matches article:nth-child(2) {
-  animation-delay: 0.05s;
-}
-.matches article:nth-child(3) {
-  animation-delay: 0.1s;
-}
-.matches article:nth-child(4) {
-  animation-delay: 0.15s;
-}
-.home .card {
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 20px #14296908;
-}
-.home .card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 24px #14296914;
-}
-.home .info h3 svg {
-  fill: var(--blue);
-}
-.sitting-tour,
 .handbook,
 .teach-banner {
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
   gap: 7%;
-  align-items: center;
+  align-items: start;
 }
-.sitting-tour,
-.teach-banner {
-  border-radius: 32px;
-  overflow: hidden;
+.handbook {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(44px, 5vw, 72px);
 }
-.sitting-tour {
-  padding: 5%;
-  background: linear-gradient(120deg, #14244d, #1d44aa);
-  color: white;
+.handbook h2 {
+  max-width: 13ch;
 }
 .eyebrow {
   font-weight: 650;
-  margin-bottom: 14px;
-}
-.sitting-tour .eyebrow,
-.sitting-tour > div:first-child p {
-  color: #d5e6ff;
-}
-.exam-preview {
-  color: var(--navy);
-  background: white;
-  border-radius: 22px;
-  padding: 22px;
-}
-.exam-options {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-.exam-options button {
-  border-radius: 14px;
-  display: grid;
-  justify-items: center;
-  font-size: 14px;
-  gap: 8px;
-  padding: 14px 0;
-}
-.exam-options button[aria-pressed="true"] {
-  background: #e9f0ff;
-  color: #174bd8;
-}
-.part-copy {
-  padding: 24px 6px 0;
-  border-top: 1px solid var(--line);
-  margin-top: 18px;
-  min-height: 148px;
-  animation: enter 0.35s;
-}
-.part-copy p {
-  margin: 8px 0;
-}
-.handbook {
-  align-items: start;
+  margin-bottom: 4px;
 }
 .handbook details {
   border-bottom: 1px solid var(--line);
@@ -184,73 +88,51 @@ body:has(main.home) {
   font-size: 19px;
   padding: 21px 0;
 }
-.handbook summary svg {
-  transition: transform 0.3s;
+.handbook summary::-webkit-details-marker {
+  display: none;
 }
-.handbook details[open] svg {
-  transform: rotate(45deg);
+.handbook summary svg {
+  color: #006653;
 }
 .handbook details p {
-  animation: enter 0.35s;
-  margin-top: 0;
+  margin: 0 32px 22px 0;
+  line-height: 1.65;
 }
 .teach-banner {
-  background: #edf3ff;
-  grid-template-columns: 1fr 0.8fr;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #e0f7ee;
+  grid-template-columns: 1fr 1fr;
   gap: 0;
+  align-items: center;
 }
 .teach-banner div {
-  padding: 10%;
+  padding: clamp(32px, 4.5vw, 72px);
+}
+.teach-banner p {
+  max-width: 38ch;
+  line-height: 1.6;
 }
 .teach-banner img {
   width: 100%;
   height: 100%;
-  max-height: 380px;
+  max-height: 390px;
   object-fit: cover;
 }
-.campus-footer {
-  background: #101e3b;
+.home .primary {
+  background: var(--green);
   color: white;
-  margin: 0;
-  padding: 54px 0 34px;
 }
-.campus-footer .logo svg,
-.campus-footer button:hover {
-  color: #a6c4ff;
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .home section {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 26%;
-    }
-    @keyframes reveal {
-      from {
-        opacity: 0.4;
-        transform: translateY(22px);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-  }
-}
-@media (max-width: 1050px) {
-  .sitting-tour {
-    gap: 4%;
-    padding: 4%;
-  }
+.home .primary:hover:not(:disabled) {
+  background: #00594b;
 }
 @media (max-width: 920px) {
-  .sitting-tour,
   .handbook {
     grid-template-columns: 1fr;
-    gap: 26px;
+    gap: 12px;
   }
-  .sitting-tour {
-    padding: 32px;
+  .handbook h2 {
+    max-width: none;
   }
 }
 @media (max-width: 740px) {
@@ -268,37 +150,17 @@ body:has(main.home) {
     font-size: 13px;
     padding: 8px 12px;
   }
-  .sitting-tour {
-    padding: 26px 18px;
-  }
-  .exam-preview {
-    padding: 12px;
-  }
-  .exam-options {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .exam-options button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-  }
-  .exam-options svg {
-    width: 16px;
-  }
-  .part-copy {
-    min-height: 188px;
-  }
   .handbook summary {
     font-size: 17px;
   }
   .teach-banner {
     grid-template-columns: 1fr;
   }
-  .teach-banner img {
-    max-height: 220px;
+  .teach-banner div {
+    padding: 28px;
   }
-  .campus-footer .footer-links {
-    gap: 16px;
+  .teach-banner img {
+    max-height: 280px;
+    height: auto;
   }
 }

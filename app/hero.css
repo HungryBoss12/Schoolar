@@ -7,17 +7,6 @@
   --slide: 520ms;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --smooth: cubic-bezier(0.64, 0, 0.25, 1);
-  --bounce: linear(
-    0,
-    0.09 8%,
-    0.34 18%,
-    0.68 30%,
-    0.92 42%,
-    1.028 55%,
-    1.036 64%,
-    1.012 82%,
-    1
-  );
   --cream: #fffef9;
   --dark-mint: #00604f;
   background:
@@ -28,7 +17,6 @@
 .landing button {
   min-width: 44px;
   min-height: 44px;
-  transition: transform var(--swap) var(--bounce);
 }
 .landing button:focus-visible {
   outline: 3px solid var(--mint);
@@ -51,34 +39,6 @@
 }
 .landing.past-top header::before {
   opacity: 1;
-}
-.landing nav {
-  position: relative;
-}
-.landing nav .active:after {
-  display: none;
-}
-.nav-guide {
-  position: absolute;
-  left: 0;
-  bottom: 1px;
-  width: 1px;
-  height: 3px;
-  background: var(--mint);
-  border-radius: 50%;
-  transform-origin: left;
-  transition: transform var(--swap) var(--out);
-  pointer-events: none;
-}
-.landing header .btn svg,
-.promise-actions svg {
-  transition: transform var(--swap) var(--out);
-}
-.landing header .btn:hover svg {
-  transform: translate(2px, -2px);
-}
-.landing button:not(:disabled):active {
-  transform: scale(0.97);
 }
 .booking-hero {
   position: relative;
@@ -183,15 +143,6 @@ em.word-mask {
 .promise-actions button {
   min-height: 56px;
 }
-.promise-actions button:hover:not(:disabled):not(:active) {
-  transform: translate(
-    calc(var(--mx, 0) * 5px),
-    calc(var(--my, 0) * 4px - 2px)
-  );
-}
-.promise-actions .mint:hover svg {
-  transform: translateX(4px);
-}
 .assurance {
   font-size: 14px;
   color: #ceece3;
@@ -235,8 +186,6 @@ em.word-mask {
   bottom: -1px;
 }
 .try-stage {
-  --mx: 0;
-  --my: 0;
   container-type: inline-size;
   width: 100%;
   max-width: 565px;
@@ -254,14 +203,6 @@ em.word-mask {
   height: calc(57cqw + 158px);
   position: relative;
   isolation: isolate;
-}
-.stage-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, #85efd225, transparent 56%);
-  opacity: 0;
-  transition: opacity var(--swap);
 }
 .mint-disc {
   position: absolute;
@@ -437,7 +378,7 @@ em.word-mask {
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   position: relative;
-  margin: 14px 0 11px;
+  margin: 11px 0 7px;
 }
 .sample-slots button {
   position: relative;
@@ -465,45 +406,19 @@ em.word-mask {
   color: #3a5a53;
   font-size: 13px;
 }
-.demo-cursor {
-  position: absolute;
-  top: 60%;
-  left: 53%;
-  pointer-events: none;
-}
 .lesson-ticket {
-  position: relative;
   background: #e1f8f0;
   border-radius: 10px;
   color: #12413b;
-  text-align: center;
-  padding: 7px;
+  padding: 3px;
   font-size: 12px;
-  border-top: 1px dashed #76b9a8;
 }
 .lesson-ticket > * {
   justify-content: center;
   gap: 6px;
 }
 .lesson-ticket strong {
-  font-size: 15px;
-  letter-spacing: -0.02em;
-}
-.lesson-ticket span:last-child {
-  margin-top: 3px;
-  font-weight: 650;
-}
-.lesson-sample:has(.lesson-ticket) {
-  transform: translateY(-44px);
-}
-.paper-stage:has(.lesson-ticket) {
-  --crop: calc(100% - 202px);
-}
-.verified:has(+ .paper-stage .lesson-ticket) {
-  transform: translateY(-38px);
-}
-.lesson-sample {
-  transition: transform var(--swap) var(--out);
+  font-size: 13px;
 }
 .stage-tools {
   justify-content: center;
@@ -526,7 +441,7 @@ em.word-mask {
   background: var(--mint);
   border-radius: 28px;
   z-index: -1;
-  transition: transform var(--slide) var(--bounce);
+  transition: transform var(--slide) var(--out);
 }
 .scene-options button {
   position: relative;
@@ -548,7 +463,7 @@ em.word-mask {
   color: var(--ink);
   pointer-events: none;
   clip-path: inset(0 0% 0 0% round 24px);
-  transition: clip-path var(--slide) var(--bounce);
+  transition: clip-path var(--slide) var(--out);
 }
 .scene-options button:first-child[aria-pressed="false"] span {
   clip-path: inset(0 -100% 0 100% round 24px);
@@ -688,9 +603,6 @@ em.word-mask {
   }
   .landing nav button {
     text-align: left;
-  }
-  .nav-guide {
-    display: none;
   }
   .promise-actions button {
     font-size: 13px;
@@ -854,9 +766,6 @@ em.word-mask {
     top: calc(100% + 5px);
   }
 
-  .verified:has(+ .paper-stage .lesson-ticket) {
-    transform: translateY(-43px);
-  }
   .paper-stage {
     left: 0;
     width: 100%;
@@ -894,11 +803,6 @@ em.word-mask {
   .sample-slots button {
     font-size: 11px;
   }
-  .lesson-ticket {
-    font-size: 11px;
-    padding: 6px 0;
-  }
-  .lesson-ticket strong,
   .preview-title {
     font-size: 14px;
   }
@@ -940,12 +844,6 @@ em.word-mask {
   }
   .landing header .actions {
     animation-delay: 220ms;
-  }
-  .landing .logo svg {
-    animation: hat var(--enter) var(--bounce) 240ms backwards;
-  }
-  .nav-guide {
-    animation: ink 460ms var(--out) 300ms backwards;
   }
   .word-mask > span {
     animation: unfold var(--enter) var(--out) backwards;
@@ -991,7 +889,7 @@ em.word-mask {
   .paper-badge,
   .verified,
   .paper-stage {
-    animation: deal 620ms var(--bounce) 360ms backwards;
+    animation: deal 620ms var(--out) 360ms backwards;
   }
   .paper-badge {
     --from: -24px;
@@ -1009,38 +907,10 @@ em.word-mask {
   .verified path {
     animation: check-on var(--swap) var(--smooth) 740ms backwards;
   }
-  .sample-slots button[aria-pressed="true"] {
-    animation: select-slot var(--swap) var(--bounce);
-  }
-  .sample-slots button[aria-pressed="true"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 2px solid #00ac89;
-    border-radius: inherit;
-    animation: echo 580ms var(--out) both;
-    pointer-events: none;
-  }
-  .demo-cursor {
-    animation: pick-time 3600ms var(--smooth) both;
-  }
   .sample-rate,
   .lesson-ticket,
-  .lesson-ticket > *,
   .sample-answers {
-    animation: show-up var(--swap) var(--out) backwards;
-  }
-  .lesson-ticket {
-    animation: unroll 550ms var(--bounce) backwards;
-  }
-  .lesson-ticket > *:nth-child(1) {
-    animation-delay: var(--card);
-  }
-  .lesson-ticket > *:nth-child(2) {
-    animation-delay: calc(2 * var(--card));
-  }
-  .lesson-ticket > *:nth-child(3) {
-    animation-delay: calc(3 * var(--card));
+    animation: preview-fade var(--swap) var(--out);
   }
   .lesson-sample,
   .exam-sample {
@@ -1065,7 +935,7 @@ em.word-mask {
     animation: ring-turn 8s linear infinite;
   }
   .answer-cells .answered:before {
-    animation: stamp var(--swap) var(--bounce)
+    animation: stamp var(--swap) var(--out)
       calc(650ms + var(--index, 0) * 350ms) backwards;
   }
   .answered:nth-child(2) {
@@ -1103,19 +973,12 @@ em.word-mask {
   .pencil-rays {
     animation-delay: 3.4s;
   }
-  .scroll-paper svg {
-    animation: cue 1.9s ease-in-out 1.2s 3;
-  }
-  .cert-anchor {
-    animation: soft-float 9s ease-in-out 1.2s infinite;
-  }
   .try-stage[data-idle="true"]
-    :is(.cert-anchor, .pencil-stars, .pencil-rays, .plane-tip, .trail),
+    :is(.pencil-stars, .pencil-rays, .plane-tip, .trail),
   .try-stage[data-idle="true"] .clock-dial:before,
-  .try-stage[data-paused="true"] :is(.demo-cursor, .save-state),
+  .try-stage[data-paused="true"] .save-state,
   .try-stage[data-paused="true"] .answered:before,
-  .booking-hero:has([data-idle="true"])::before,
-  .booking-hero:has([data-idle="true"]) .scroll-paper svg {
+  .booking-hero:has([data-idle="true"])::before {
     animation-play-state: paused;
   }
   @supports (animation-timeline: scroll()) {
@@ -1136,51 +999,11 @@ em.word-mask {
       --depth: 36px;
     }
   }
-  @media (hover: hover) and (pointer: fine) {
-    .stage-depth {
-      transform: perspective(1000px) rotateY(calc(var(--mx) * 5deg))
-        rotateX(calc(var(--my) * -4deg));
-    }
-    .stage-light {
-      transform: translate(calc(var(--mx) * 44%), calc(var(--my) * 44%));
-    }
-    .try-stage:hover .stage-light {
-      opacity: 1;
-    }
-    .portrait img {
-      transform: translate(calc(var(--mx) * 6px), calc(var(--my) * 5px));
-    }
-    .study-marks {
-      translate: calc(var(--mx) * 11px) calc(var(--my) * 10px);
-    }
-    .paper-badge,
-    .verified,
-    .paper-stage {
-      transition: transform var(--swap) var(--bounce);
-    }
-    .paper-badge:hover,
-    .paper-stage:has(button:hover) {
-      transform: scale(1.015);
-    }
-    .paper-stage:has(button:hover) .sheet {
-      border-color: var(--mint);
-      background: #f7fff9;
-    }
-    .paper-badge:hover,
-    .verified:hover {
-      border-color: var(--mint);
-    }
-  }
 }
 @keyframes arrive-nav {
   from {
     opacity: 0;
     transform: translateY(-9px);
-  }
-}
-@keyframes hat {
-  from {
-    transform: rotate(-14deg);
   }
 }
 @keyframes unfold {
@@ -1224,53 +1047,6 @@ em.word-mask {
     clip-path: inset(0 100% 0 0);
   }
   to {
-    clip-path: inset(0);
-  }
-}
-@keyframes select-slot {
-  from {
-    transform: scale(0.97);
-  }
-}
-@keyframes echo {
-  from {
-    opacity: 0.7;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.13);
-  }
-}
-@keyframes pick-time {
-  0%,
-  45% {
-    opacity: 0;
-    transform: translate(220%, 80%);
-  }
-  55% {
-    opacity: 1;
-  }
-  85% {
-    transform: translate(0, 0);
-  }
-  96% {
-    opacity: 1;
-    transform: scale(0.86);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1);
-  }
-}
-@keyframes unroll {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-    clip-path: inset(0 0 100%);
-  }
-  to {
-    opacity: 1;
     clip-path: inset(0);
   }
 }
@@ -1339,16 +1115,6 @@ em.word-mask {
     transform: scale(0.87) rotate(6deg);
   }
 }
-@keyframes cue {
-  50% {
-    transform: translateY(4px);
-  }
-}
-@keyframes soft-float {
-  50% {
-    translate: 0 -4px;
-  }
-}
 @keyframes study-depth {
   to {
     transform: translateY(var(--depth));
@@ -1360,19 +1126,12 @@ em.word-mask {
     transition: none !important;
     animation: none !important;
   }
-  .landing .demo-cursor {
-    display: none;
-  }
-  .landing button:not(:disabled):active,
-  .landing .btn:hover:not(:disabled):not(:active) {
-    transform: none;
-  }
   [data-manual="true"] :is(.lesson-sample, .exam-sample) {
     animation: preview-fade 120ms ease-out !important;
   }
-  @keyframes preview-fade {
-    from {
-      opacity: 0;
-    }
+}
+@keyframes preview-fade {
+  from {
+    opacity: 0;
   }
 }

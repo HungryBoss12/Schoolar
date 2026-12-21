@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { sections, type Exam, type State } from "./model";
 import { act } from "schoolar-api";
-import { exam } from "./landing";
 import {
   Headphones,
   BookOpen,
@@ -24,6 +23,25 @@ type Props = {
   login: ReactNode;
   loading: boolean;
 };
+const exam = [
+  [
+    "Listening",
+    "Listen to the recording played in the room. Enter your answers in the 40 numbered spaces and check the save indicator.",
+  ],
+  [
+    "Reading",
+    "Use the passages and questions provided by your invigilator. You can revisit any of the 40 answers until you submit or time runs out.",
+  ],
+  [
+    "Writing",
+    "Write your responses to both tasks in the separate text boxes. Your drafts save as you type. Submit once you’ve reviewed both responses.",
+  ],
+  [
+    "Speaking",
+    "Meet your examiner in person. Follow their prompts for the interview, individual talk and discussion.",
+  ],
+];
+
 function Sheet({ exam, refresh }: { exam: Exam; refresh: Props["refresh"] }) {
   const { part } = exam,
     paper = exam.seats[0].papers.find((p) => p.part === part);

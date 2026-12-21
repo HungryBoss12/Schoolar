@@ -11,7 +11,6 @@ import {
   FileText,
   GraduationCap,
   MessageCircle,
-  MousePointer2,
   Pause,
   Play,
   ShieldCheck,
@@ -19,7 +18,7 @@ import {
   Headphones,
   RotateCcw,
 } from "lucide-react";
-import { useDepth, useHeroSurface, usePreviewClock } from "./hero-motion";
+import { useHeroSurface, usePreviewClock } from "./hero-motion";
 import "./hero.css";
 
 const SAMPLE = {
@@ -230,7 +229,6 @@ function Preview() {
       }}
     >
       <div className="stage-depth">
-        <div className="stage-light" />
         <div className="mint-disc" />
         <Marks />
         <div className="portrait">
@@ -311,15 +309,6 @@ function Preview() {
                     {time}
                   </button>
                 ))}
-                {beat === 0 && !manual && !reduced && (
-                  <MousePointer2
-                    className="demo-cursor"
-                    aria-hidden
-                    size={25}
-                    fill="#062f2a"
-                    stroke="white"
-                  />
-                )}
               </div>
               {slot === null ? (
                 <div className="sample-rate">
@@ -330,11 +319,8 @@ function Preview() {
                 <div key={slot} className="lesson-ticket">
                   <strong>
                     <Check size={16} />
-                    Book 60-minute lesson
+                    60-minute lesson · {SAMPLE.slots[slot]}
                   </strong>
-                  <span>
-                    Certified tutor · {SAMPLE.slots[slot]} · Rate shown upfront
-                  </span>
                   <span>
                     <MessageCircle size={14} />
                     Direct tutor contact
@@ -402,7 +388,6 @@ export default function Hero({
 }) {
   const root = useRef<HTMLDivElement>(null);
   useHeroSurface(root);
-  useDepth(root);
   return (
     <div ref={root} className="booking-hero">
       <div className="notebook" aria-hidden />

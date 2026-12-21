@@ -1,16 +1,13 @@
 "use client";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   Headphones,
   Sparkles,
   ArrowUpRight,
-  FileText,
   Heart,
   Star,
   BadgeCheck,
-  Award,
   Menu,
   X,
   Search,
@@ -23,6 +20,7 @@ import { type State, type Tutor } from "./model";
 import { act, busySlots, loadState } from "schoolar-api";
 import { googleLogin } from "./google";
 import Landing from "./landing";
+import Hero from "./hero";
 import Exams from "./exams";
 
 const navigation = {
@@ -86,128 +84,6 @@ function PageBanner({ mock, compact }: { mock: boolean; compact: boolean }) {
         )}
       </div>
       <div className="tear" />
-    </div>
-  );
-}
-function Hero({ go, proof }: { go: (page: Page) => void; proof: boolean }) {
-  return (
-    <div className="hero frame">
-      <div className="intro">
-        <h1>
-          Learn from peers.
-          <br />
-          <em>
-            Grow{" "}
-            <span>
-              together.
-              <svg viewBox="0 0 300 24">
-                <path d="M2 19Q100 -7 294 9Q302 11 294 13Q141 5 4 23Z" />
-              </svg>
-            </span>
-          </em>
-        </h1>
-        <p>
-          Book hourly lessons with certified student tutors or take an IELTS
-          mock test at your school.
-        </p>
-        <div className="buttons">
-          <button className="btn mint" onClick={() => go("tutors")}>
-            Find a tutor <ArrowRight size={20} />
-          </button>
-          <button className="btn outline" onClick={() => go("mocks")}>
-            <FileText size={19} /> IELTS mock tests
-          </button>
-        </div>
-        {proof && (
-          <div className="proof">
-            <div>
-              {[2, 1, 0, 3].map((n) => (
-                <img key={n} src={"/" + n + ".webp"} alt="" />
-              ))}
-            </div>
-            <div>
-              <div className="stars">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} size={16} fill="currentColor" />
-                ))}
-              </div>
-              <span>
-                <b>4.9/5</b> from 249 student reviews
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
-      <button
-        className="hero-scroll"
-        aria-label="Scroll to About Schoolar"
-        onClick={() => {
-          const content = document.querySelector<HTMLElement>("main.home");
-          content?.focus({ preventScroll: true });
-          content?.scrollIntoView({
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-              ? "instant"
-              : "smooth",
-          });
-        }}
-      >
-        <ArrowDown size={21} />
-      </button>
-      <div className="art" aria-hidden="true">
-        <div className="circle" />
-        <svg
-          className="plane"
-          viewBox="0 0 180 163"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path
-            strokeDasharray="5 7"
-            d="M4 159C25 112 102 148 90 109C77 74 22 130 86 126Q131 121 128 72"
-          />
-          <path
-            strokeWidth="3"
-            d="m100 36 75-29-24 65-17-19-14 14 2-22Z M122 45 174 8l-40 45m-14 14 10-18"
-          />
-        </svg>
-        <svg
-          className="shines"
-          viewBox="0 0 80 100"
-          fill="none"
-          stroke="#ffda80"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        >
-          <path d="M48 3Q46 35 21 40Q44 41 48 77Q51 42 74 39Q49 35 48 3Z M15 58Q13 75 3 79Q14 80 15 95Q16 81 27 78Q17 76 15 58Z" />
-        </svg>
-        <img
-          className="student"
-          src="/student.webp"
-          alt=""
-          fetchPriority="high"
-        />
-        <svg
-          className="rays"
-          viewBox="0 0 66 60"
-          fill="none"
-          stroke="#ffda80"
-          strokeWidth="5"
-          strokeLinecap="round"
-        >
-          <path d="M5 27 17 5M18 37 53 16M29 51l30-1" />
-        </svg>
-        <div className="credential">
-          <span>
-            <Award size={30} />
-          </span>
-          <div>
-            IELTS Band 8.5<small>Certified tutor</small>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -484,11 +360,24 @@ export default function Schoolar({ initial }: { initial: State }) {
   return (
     <>
       <div className={"top " + (page === "home" ? "landing" : "")}>
-        <header className="frame">
+        <header
+          className="frame"
+          onKeyDown={(event) => {
+            if (page === "home" && menu && event.key === "Escape") {
+              toggle(false);
+              event.currentTarget
+                .querySelector<HTMLButtonElement>(".mobile")
+                ?.focus();
+            }
+          }}
+        >
           <button onClick={() => go("home")} aria-label="Schoolar home">
             <Logo />
           </button>
-          <nav className={menu ? "open" : ""}>
+          <nav aria-label="Main navigation" className={menu ? "open" : ""}>
+            {page === "home" && (
+              <span className="nav-guide" aria-hidden="true" />
+            )}
             {(["home", "tutors", "mocks", "teach"] as Page[]).map((k) => (
               <button
                 key={k}
@@ -520,7 +409,17 @@ export default function Schoolar({ initial }: { initial: State }) {
               className="mobile"
               aria-label="Menu"
               aria-expanded={menu}
-              onClick={() => toggle(!menu)}
+              onClick={(event) => {
+                if (page === "home" && !menu && event.detail === 0) {
+                  const header = event.currentTarget.closest("header");
+                  requestAnimationFrame(() =>
+                    header
+                      ?.querySelector<HTMLButtonElement>("nav button")
+                      ?.focus(),
+                  );
+                }
+                toggle(!menu);
+              }}
             >
               {menu ? <X /> : <Menu />}
             </button>
@@ -533,12 +432,7 @@ export default function Schoolar({ initial }: { initial: State }) {
             compact={page === "mocks" && !!user}
           />
         )}
-        {page === "home" && (
-          <>
-            <Hero go={go} proof={tutors.some((t) => t.id < 0)} />
-            <div className="tear" />
-          </>
-        )}
+        {page === "home" && <Hero go={go} />}
       </div>
       <main className={"frame " + page} key={page} tabIndex={-1}>
         {error && !modal && (
@@ -546,23 +440,7 @@ export default function Schoolar({ initial }: { initial: State }) {
             {error} ×
           </button>
         )}
-        {page === "home" && (
-          <Landing
-            tutors={tutors}
-            go={go}
-            choose={(subject) => {
-              go("tutors");
-              filter(subject);
-            }}
-          >
-            {cards(tutors.slice(0, 4))}
-            {!tutors.length && (
-              <button className="btn mint" onClick={() => go("teach")}>
-                Become the first tutor
-              </button>
-            )}
-          </Landing>
-        )}
+        {page === "home" && <Landing tutors={tutors} go={go} cards={cards} />}
         {page === "tutors" && (
           <>
             <div className="filters">
@@ -811,7 +689,7 @@ export default function Schoolar({ initial }: { initial: State }) {
           directory
             ? "home-footer directory-footer"
             : page === "home"
-              ? "home-footer"
+              ? "home-footer campus-footer"
               : "frame between"
         }
       >

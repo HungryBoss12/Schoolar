@@ -6,9 +6,10 @@ import {
   BookOpen,
   Calculator,
   Headphones,
-  GraduationCap,
-  Clock3,
-  Check,
+  LayoutGrid,
+  CalendarDays,
+  PenLine,
+  Mic,
   Plus,
 } from "lucide-react";
 import type { Tutor } from "./model";
@@ -54,157 +55,134 @@ const guides = [
     "Sign in with the email you shared with your school. Open IELTS mock tests and check your room, time and seat. If your sitting is missing, ask the invigilator to check your email before seating closes.",
   ],
 ];
+type Go = (page: "tutors" | "mocks" | "teach") => void;
+
 export default function Landing({
   tutors,
   go,
-  choose,
-  children,
+  cards,
 }: {
   tutors: Tutor[];
-  go: (page: "tutors" | "mocks" | "teach") => void;
-  choose: (subject: string) => void;
-  children: ReactNode;
+  go: Go;
+  cards: (list: Tutor[]) => ReactNode;
 }) {
   const [part, setPart] = useState(0);
+  const [subject, pick] = useState("");
   const subjects = Array.from(new Set(tutors.map((t) => t.subject)));
+  const active = subjects.includes(subject) ? subject : "";
+  const list = tutors.filter((t) => !active || active === t.subject);
   return (
     <>
-      <section className="chapter about">
-        <div className="photo-stack">
-          <img src="/study-0.webp" alt="Two students studying together" />
-          <div className="lesson-note">
-            <Clock3 />
-            <div>
-              60 minutes<small>One-to-one lesson</small>
-            </div>
-          </div>
-        </div>
-        <div>
-          <span className="kicker">About Schoolar</span>
-          <h2>Learn with someone who’s been there</h2>
-          <p>
-            Bring a tricky assignment or a topic you want to revisit. Choose a
-            student tutor whose experience, schedule and hourly rate work for
-            you.
-          </p>
-          <ul>
-            {[
-              "Reviewed certificates",
-              "Hourly rates upfront",
-              "Flexible time slots",
-              "Direct tutor contact",
-            ].map((label) => (
-              <li key={label}>
-                <Check size={18} />
-                {label}
-              </li>
-            ))}
-          </ul>
-          <button className="btn dark" onClick={() => go("tutors")}>
-            Explore tutoring <ArrowRight size={18} />
+      <section className="discover">
+        <div className="section-heading">
+          <h2>Featured tutors</h2>
+          <button onClick={() => go("tutors")}>
+            View all tutors <ArrowRight size={17} />
           </button>
         </div>
-      </section>
-      {!!subjects.length && (
-        <section className="chapter topics band">
-          <div>
-            <span className="kicker">Subjects</span>
-            <h2>What would you like to learn?</h2>
-          </div>
-          <div className="tiles">
-            {subjects.map((name) => {
-              const Icon = Object.hasOwn(subjectIcons, name)
-                ? subjectIcons[name]
-                : GraduationCap;
+        {subjects.length > 0 && (
+          <div className="picks">
+            {["", ...subjects].map((name) => {
+              const Icon = !name
+                ? LayoutGrid
+                : Object.hasOwn(subjectIcons, name)
+                  ? subjectIcons[name]
+                  : BookOpen;
               return (
-                <button key={name} onClick={() => choose(name)}>
-                  <span>
-                    <Icon size={34} strokeWidth={1.5} />
-                  </span>
+                <button
+                  key={name}
+                  aria-pressed={active === name}
+                  onClick={() => pick(name)}
+                >
+                  <Icon size={16} />
+                  {name || "All subjects"}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div key={active} className="matches">
+          {list.length ? (
+            cards(list.slice(0, 4))
+          ) : (
+            <p>
+              Tutor profiles will appear here once your school approves them.
+            </p>
+          )}
+        </div>
+      </section>
+      <section className="sitting-tour">
+        <div>
+          <span className="eyebrow">
+            <CalendarDays size={17} /> School exams
+          </span>
+          <h2>IELTS mock tests</h2>
+          <p>
+            Check your assigned seat and take a timed mock at school. Your
+            invigilator starts each section.
+          </p>
+          <button className="btn secondary" onClick={() => go("mocks")}>
+            View my sittings <ArrowRight size={18} />
+          </button>
+        </div>
+        <div className="exam-preview">
+          <div className="exam-options">
+            {exam.map(([name], i) => {
+              const Icon = [Headphones, BookOpen, PenLine, Mic][i];
+              return (
+                <button
+                  key={name}
+                  aria-pressed={part === i}
+                  onClick={() => setPart(i)}
+                >
+                  <Icon size={21} />
                   {name}
                 </button>
               );
             })}
           </div>
-        </section>
-      )}
-      <section className="chapter faculty band">
-        <div className="between title">
-          <div>
-            <span className="kicker">Peer tutoring</span>
-            <h2>Meet your tutors</h2>
+          <div aria-live="polite" key={part} className="part-copy">
+            <strong>
+              0{part + 1} &nbsp; / &nbsp; {exam[part][0]}
+            </strong>
+            <p>{exam[part][1]}</p>
           </div>
-          <button onClick={() => go("tutors")}>
-            View all tutors <ArrowRight size={18} />
-          </button>
         </div>
-        {children}
       </section>
-      <section className="chapter mock-tour">
+      <section className="handbook">
         <div>
-          <span className="kicker">School IELTS mocks</span>
-          <h2>Inside the exam room</h2>
-          <p>
-            Your school assigns your seat. The invigilator starts each section
-            and controls the timer.
-          </p>
-          <div className="exam-switch">
-            {exam.map(([name], i) => (
-              <button
-                key={name}
-                aria-pressed={i === part}
-                onClick={() => setPart(i)}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="exam-text" key={part} aria-live="polite">
-            {exam[part][1]}
-          </p>
-          <button className="btn dark" onClick={() => go("mocks")}>
-            View my sittings <ArrowRight size={18} />
-          </button>
+          <span className="eyebrow">
+            <BookOpen size={18} /> Student resources
+          </span>
+          <h2>Study guides</h2>
         </div>
-        <img
-          src="/study-3.webp"
-          alt="Student writing during a supervised exam"
-          loading="lazy"
-        />
-      </section>
-      <section className="chapter guides band">
-        <span className="kicker">Student resources</span>
-        <h2>Study guides</h2>
-        <div className="guide-grid">
-          {guides.map(([tag, title, body], i) => (
-            <details name="guides" key={tag}>
+        <div>
+          {guides.map(([tag, title, body]) => (
+            <details key={tag} name="guides">
               <summary>
-                <img
-                  src={"/study-" + [0, 2, 1][i] + ".webp"}
-                  loading="lazy"
-                  alt=""
-                />
-                <small>{tag}</small>
-                <h3>
-                  {title}
-                  <Plus size={22} />
-                </h3>
+                {title}
+                <Plus size={21} />
               </summary>
               <p>{body}</p>
             </details>
           ))}
         </div>
       </section>
-      <section className="chapter join">
+      <section className="teach-banner">
         <div>
-          <h2>Share what you know</h2>
+          <h2>Teach what you know.</h2>
           <p>
-            Set your hourly rate and submit a certificate for school review.
+            Set your hourly rate and submit your certificate for school review.
           </p>
+          <button className="btn primary" onClick={() => go("teach")}>
+            Apply to teach <ArrowUpRight size={18} />
+          </button>
         </div>
-        <button className="btn dark" onClick={() => go("teach")}>
-          Apply to tutor <ArrowUpRight size={19} />
-        </button>
+        <img
+          src="/study-2.webp"
+          loading="lazy"
+          alt="Two students working through an equation"
+        />
       </section>
     </>
   );

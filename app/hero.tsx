@@ -4,8 +4,6 @@ import { useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowDown,
-  Award,
-  CalendarDays,
   Check,
   Clock3,
   FileText,
@@ -14,7 +12,6 @@ import {
   Pause,
   Play,
   ShieldCheck,
-  Armchair,
   Headphones,
   RotateCcw,
 } from "lucide-react";
@@ -57,7 +54,7 @@ export function Marks() {
         className="pencil-stars"
         viewBox="0 0 80 100"
         fill="none"
-        stroke="#ffda80"
+        stroke="var(--gold)"
         strokeWidth="3"
         strokeLinejoin="round"
       >
@@ -67,7 +64,7 @@ export function Marks() {
         className="pencil-rays"
         viewBox="0 0 66 60"
         fill="none"
-        stroke="#ffda80"
+        stroke="var(--gold)"
         strokeWidth="5"
         strokeLinecap="round"
       >
@@ -96,7 +93,7 @@ function Room({
           <strong>
             {started ? "Section in progress" : "Waiting to start"}
           </strong>
-          <small>Invigilator controls the timer</small>
+          <small>Your invigilator controls the timer</small>
         </div>
       </div>
       <div
@@ -197,7 +194,7 @@ function Preview() {
   const status = mock
     ? "IELTS mock. Seat assigned by your school. " +
       parts[part] +
-      ". Invigilator controls the timer."
+      ". Your invigilator controls the timer."
     : slot === null
       ? "Tutoring. Choose a sample time to preview a lesson."
       : "Sample 60-minute lesson at " +
@@ -209,7 +206,6 @@ function Preview() {
       role="region"
       aria-label="Sample preview"
       className="try-stage"
-      data-manual={manual}
       data-scene={mock ? "exam" : "lesson"}
       data-paused={!visible || (!manual && !running)}
       data-idle={!running}
@@ -228,111 +224,10 @@ function Preview() {
         if (!e.currentTarget.contains(e.relatedTarget)) focus(false);
       }}
     >
-      <div className="stage-depth">
-        <div className="mint-disc" />
-        <Marks />
-        <div className="portrait">
-          <img
-            src="/student.webp"
-            alt=""
-            width="1080"
-            height="1080"
-            fetchPriority="high"
-          />
-        </div>
-        <div className="cert-anchor">
-          <div className="paper-badge">
-            <span>{mock ? <Armchair /> : <Award />}</span>
-            <div key={String(mock)}>
-              {mock ? "Room & seat" : SAMPLE.credential}
-              <small>
-                {mock ? "Seat assigned by your school" : "Certified tutor"}
-              </small>
-            </div>
-          </div>
-        </div>
-        {!mock && (
-          <div className="verified">
-            <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden>
-              <circle cx="10" cy="10" r="10" fill="#006753" />
-              <path
-                d="M5 10l3.5 3.5L15 7"
-                fill="none"
-                stroke="white"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Reviewed certificate
-          </div>
-        )}
-        <div className="paper-stage">
-          <div className="sheet" />
-          {mock ? (
-            <div key="exam" className="exam-sample" data-started={started}>
-              <Room
-                started={started}
-                part={part}
-                select={(i) => {
-                  setManual(true);
-                  setBeat(4);
-                  select(i);
-                }}
-              />
-            </div>
-          ) : (
-            <div key="lesson" className="lesson-sample">
-              <div className="preview-title">
-                <CalendarDays size={18} />
-                Flexible time slots{" "}
-                <span className="lesson-length">
-                  <Clock3 size={14} />
-                  60 min
-                </span>
-              </div>
-              <div
-                className="sample-slots"
-                role="group"
-                aria-label="Preview a 60-minute lesson"
-              >
-                {SAMPLE.slots.map((time, i) => (
-                  <button
-                    key={time}
-                    aria-pressed={slot === i}
-                    onClick={() => {
-                      setManual(true);
-                      choose(slot === i ? null : i);
-                    }}
-                  >
-                    {slot === i && <Check size={15} />}
-                    {time}
-                  </button>
-                ))}
-              </div>
-              {slot === null ? (
-                <div className="sample-rate">
-                  <ShieldCheck size={16} />
-                  Hourly rate shown upfront
-                </div>
-              ) : (
-                <div key={slot} className="lesson-ticket">
-                  <strong>
-                    <Check size={16} />
-                    60-minute lesson · {SAMPLE.slots[slot]}
-                  </strong>
-                  <span>
-                    <MessageCircle size={14} />
-                    Direct tutor contact
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
       <div className="stage-tools">
-        <span className="sample-label">Sample preview</span>
+        <span className="sample-label">
+          <span>Sample </span>preview
+        </span>
         <div className="scene-options" role="group" aria-label="Preview mode">
           {["Tutoring", "IELTS mock"].map((name, i) => {
             const exam = i === 1;
@@ -374,7 +269,76 @@ function Preview() {
           )}
         </button>
       </div>
-      <span className="preview-status" aria-live="polite" aria-atomic="true">
+      <div className="paper-stage">
+        {mock ? (
+          <div key="exam" className="exam-sample" data-started={started}>
+            <Room
+              started={started}
+              part={part}
+              select={(i) => {
+                setManual(true);
+                setBeat(4);
+                select(i);
+              }}
+            />
+          </div>
+        ) : (
+          <div key="lesson" className="lesson-sample">
+            <div className="preview-title">
+              <img src="/0.webp" alt="" width="40" height="40" />
+              <div>
+                Flexible time slots
+                <small>{SAMPLE.credential} · Certified tutor</small>
+              </div>
+              <span className="lesson-length">
+                <Clock3 size={14} />
+                60 min
+              </span>
+            </div>
+            <div
+              className="sample-slots"
+              role="group"
+              aria-label="Preview a 60-minute lesson"
+            >
+              {SAMPLE.slots.map((time, i) => (
+                <button
+                  key={time}
+                  aria-pressed={slot === i}
+                  onClick={() => {
+                    setManual(true);
+                    choose(slot === i ? null : i);
+                  }}
+                >
+                  <Check size={14} aria-hidden="true" />
+                  {time}
+                </button>
+              ))}
+            </div>
+            {slot === null ? (
+              <div className="sample-rate">
+                <ShieldCheck size={16} />
+                Hourly rate shown upfront
+              </div>
+            ) : (
+              <div key={slot} className="lesson-ticket">
+                <strong>
+                  <Check size={16} />
+                  60-minute lesson · {SAMPLE.slots[slot]}
+                </strong>
+                <span>
+                  <MessageCircle size={14} />
+                  Direct tutor contact
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      <span
+        className="preview-status"
+        aria-live={manual ? "polite" : "off"}
+        aria-atomic="true"
+      >
         {status}
       </span>
     </div>
@@ -390,10 +354,14 @@ export default function Hero({
   useHeroSurface(root);
   return (
     <div ref={root} className="booking-hero">
-      <div className="notebook" aria-hidden />
       <div className="frame hero-layout">
         <div className="promise">
           <h1>
+            <svg className="starlight" viewBox="0 0 100 30" aria-hidden="true">
+              <path d="M4 11Q4 15 7 15Q4 15 4 19Q4 15 1 15Q4 15 4 11" />
+              <path d="M9 9Q9 11 10.5 11Q9 11 9 13Q9 11 7.5 11Q9 11 9 9" />
+              <path d="M94 4Q94 7 96.4 7Q94 7 94 10Q94 7 91.6 7Q94 7 94 4" />
+            </svg>
             <span className="word-mask">
               <span>Learn</span> <span>from</span> <span>peers.</span>
             </span>{" "}
@@ -408,8 +376,8 @@ export default function Hero({
             </em>
           </h1>
           <p>
-            Book hourly lessons with certified student tutors or take an IELTS
-            mock test at your school.
+            Book one-on-one lessons with certified student tutors or take an
+            IELTS mock test at your school.
           </p>
           <div className="promise-actions">
             <button className="btn mint" onClick={() => go("tutors")}>
@@ -419,11 +387,20 @@ export default function Hero({
               <FileText size={19} /> IELTS mock tests
             </button>
           </div>
-          <div className="assurance">
-            <ShieldCheck size={18} />
-            One-to-one lessons <b aria-hidden /> Direct tutor contact
-          </div>
         </div>
+        <picture className="campus-night" aria-hidden="true">
+          <source
+            media="(max-width: 640px)"
+            srcSet="/campus-night-mobile.webp"
+          />
+          <img
+            src="/campus-night.webp"
+            alt=""
+            width="1983"
+            height="793"
+            fetchPriority="high"
+          />
+        </picture>
         <Preview />
       </div>
       <button
@@ -441,7 +418,6 @@ export default function Hero({
       >
         <ArrowDown size={19} />
       </button>
-      <div className="tear" />
     </div>
   );
 }

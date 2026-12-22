@@ -1,6 +1,7 @@
 .directory {
   background:
-    radial-gradient(ellipse at 74% 52%, #06453b, transparent 54%), #002f29;
+    radial-gradient(ellipse at 74% 52%, var(--green), transparent 54%),
+    var(--ink);
 }
 .directory header button {
   min-height: 44px;
@@ -9,9 +10,7 @@
   outline: 3px solid var(--mint);
   outline-offset: 4px;
 }
-body:has(main:is(.tutors, .mocks)) {
-  background: white;
-}
+
 .page-banner {
   position: relative;
   overflow: hidden;
@@ -21,12 +20,14 @@ body:has(main:is(.tutors, .mocks)) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(#85efd233 1px, transparent 1.3px) 0 0 / 23px 23px;
+  background: radial-gradient(
+      color-mix(in srgb, var(--mint) 20%, transparent) 1px,
+      transparent 1.3px
+    )
+    0 0 / 23px 23px;
   mask-image: radial-gradient(ellipse 34% 70% at 75% 40%, black, transparent);
 }
 .page-banner .tear {
-  background: white;
-  mask: url(/edge.svg) center/100% 100% no-repeat;
   bottom: -1px;
 }
 .page-banner .frame {
@@ -42,7 +43,7 @@ body:has(main:is(.tutors, .mocks)) {
 .page-banner p {
   font-size: clamp(16px, 1.3vw, 19px);
   max-width: 40ch;
-  color: #e0f4ed;
+  color: var(--on-dark);
   margin: 28px 0 0;
 }
 .page-banner em svg {
@@ -90,7 +91,7 @@ body:has(main:is(.tutors, .mocks)) {
   aspect-ratio: 1.68;
   object-fit: cover;
   border-radius: 150px 150px 32px 32px;
-  box-shadow: 10px -9px #69d9bb;
+  box-shadow: 10px -9px var(--sea);
 }
 .banner-art .pencil-stars {
   left: -9%;
@@ -111,21 +112,21 @@ body:has(main:is(.tutors, .mocks)) {
   position: absolute;
   left: -12%;
   bottom: 7%;
-  background: #fffef9;
+  background: var(--paper);
   color: var(--ink);
   padding: 10px 16px 10px 10px;
   border-radius: 16px;
   font-size: 15px;
   font-weight: 700;
-  box-shadow: 0 8px 20px #002f2926;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--ink) 15%, transparent);
 }
 .photo-note svg,
 .parts summary svg:first-child {
-  background: #c4f8e8;
+  background: var(--soft);
   padding: 9px;
   width: 40px;
   height: 40px;
-  color: #006653;
+  color: var(--green);
   border-radius: 50%;
 }
 main.tutors,
@@ -161,23 +162,28 @@ main.mocks {
 .sort-tools select,
 .saved-filter {
   border-radius: 30px;
-  background-color: white;
-  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--rule);
   padding: 0 16px;
   min-height: 44px;
   font-size: 14px;
   font-weight: 650;
+}
+.sort-tools option {
+  background: var(--paper);
+  color: var(--ink);
 }
 .sort-tools select {
   width: auto;
   cursor: pointer;
 }
 .saved-filter:hover {
-  background: #edf9f4;
+  background: var(--rule);
 }
 .saved-filter[aria-pressed="true"] {
-  background: var(--green);
-  color: white;
+  background: var(--mint);
+  color: var(--ink);
 }
 .results {
   min-height: 44px;
@@ -196,13 +202,13 @@ main.mocks {
   font-size: 16px;
   letter-spacing: 0;
   vertical-align: middle;
-  color: #00624e;
-  background: #d7f8ee;
+  color: var(--green);
+  background: var(--soft);
   border-radius: 30px;
   padding: 4px 10px;
 }
 .results button {
-  color: #006653;
+  color: var(--mint);
   min-height: 44px;
 }
 .tutors .card {
@@ -227,7 +233,7 @@ main.mocks {
   margin-top: 14px;
   border-top: 1px solid var(--line);
   padding-top: 13px;
-  color: #42625c;
+  color: var(--muted);
   font-weight: 500;
   font-size: 14px;
   gap: 5px;
@@ -238,7 +244,7 @@ main.mocks {
 }
 .view-lesson b,
 .view-lesson svg:last-child {
-  color: #006653;
+  color: var(--green);
 }
 .mock-entry {
   max-width: none;
@@ -248,13 +254,13 @@ main.mocks {
   align-items: start;
 }
 .seat-entry {
-  background: #ddf7ee;
+  background: var(--mint);
   border-radius: 26px;
   --pad: clamp(24px, 3vw, 48px);
 }
 .pass-header {
   padding: var(--pad) var(--pad) 0;
-  color: #006653;
+  color: var(--green);
   font-weight: 700;
 }
 .pass-copy {
@@ -268,12 +274,12 @@ main.mocks {
 .pass-action {
   position: relative;
   padding: 26px var(--pad);
-  border-top: 2px dashed #89cbb9;
+  border-top: 2px dashed var(--line);
 }
 .pass-action::before,
 .pass-action::after {
   content: "";
-  background: white;
+  background: var(--green);
   position: absolute;
   top: -15px;
   width: 28px;
@@ -289,18 +295,19 @@ main.mocks {
 .pass-action .btn {
   width: 100%;
 }
-.pass-action .btn:hover {
-  background: #006653;
+.pass-action .btn:hover:not(:disabled) {
+  color: var(--paper);
+  background: var(--green);
 }
 .parts h2,
 .sittings h2 {
   margin-top: 0;
 }
 .parts details {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 .parts details:last-child {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
 }
 .parts summary {
   gap: 16px;
@@ -327,15 +334,15 @@ main.mocks {
 .sittings > .panel {
   border-radius: 22px;
   padding: clamp(18px, 3vw, 36px);
-  box-shadow: 0 7px 26px #002f2909;
+  box-shadow: 0 7px 26px color-mix(in srgb, var(--ink) 4%, transparent);
   overflow-wrap: anywhere;
 }
 .sittings > .panel > h3:first-child {
   margin-top: 0;
 }
 .sittings > details.panel {
-  background: #e4faf2;
-  border-color: #bfe6db;
+  background: var(--soft);
+  border-color: var(--line);
 }
 .sittings > .panel > .status {
   border-radius: 16px;
@@ -468,7 +475,7 @@ main.mocks {
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  color: #006653;
+  color: var(--mint);
 }
 .directory-loading::before {
   content: "";
@@ -476,5 +483,5 @@ main.mocks {
   height: 16px;
   border-radius: 50%;
   background: var(--mint);
-  border: 4px solid #d7f8ee;
+  border: 4px solid var(--soft);
 }

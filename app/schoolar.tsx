@@ -334,7 +334,12 @@ export default function Schoolar({ initial }: { initial: State }) {
                     <span className="rating">
                       {t.rating ? (
                         <>
-                          <Star size={16} fill="#ffba36" stroke="#ffba36" />{" "}
+                          <Star
+                            size={16}
+                            fill="var(--gold)"
+                            stroke="var(--ink)"
+                            strokeWidth={1.4}
+                          />{" "}
                           {t.rating} <small>({t.reviews})</small>
                         </>
                       ) : (
@@ -720,62 +725,79 @@ export default function Schoolar({ initial }: { initial: State }) {
         )}
       </main>
       <footer className="school-footer">
-        <div className="frame">
-          <div className="footer-grid">
-            <div className="footer-brand">
-              <button aria-label="Return home" onClick={() => go("home")}>
-                <Logo />
-              </button>
-              <p>
-                Learn from peers.
-                <br />
-                <em>Grow together.</em>
-              </p>
-            </div>
-            <div className="footer-group">
-              <h2>Explore</h2>
-              <button onClick={() => go("tutors")}>Browse tutors</button>
-              <button onClick={() => go("mocks")}>School mocks</button>
-              <button onClick={() => go("teach")}>Teach on Schoolar</button>
-            </div>
-            <div className="footer-group">
-              <h2>My Schoolar</h2>
-              {user ? (
-                <button onClick={() => go("account")}>My dashboard</button>
-              ) : (
-                <>
-                  <button onClick={() => auth()}>Sign in</button>
-                  <button onClick={() => auth(undefined, "signup")}>
-                    Join Schoolar
-                  </button>
-                </>
-              )}
-              {page === "home" ? (
-                <button onClick={() => scrollToSection("faq")}>
-                  Student FAQs
-                </button>
-              ) : (
-                <button onClick={() => go("home")}>Homepage</button>
-              )}
-            </div>
+        <div className="riverside">
+          <picture>
+            <source
+              media="(max-width: 600px)"
+              srcSet="/riverside-mobile.webp"
+            />
             <img
-              className="footer-art"
-              src="/open-book.svg"
+              src="/riverside.webp"
+              width="2172"
+              height="724"
               alt=""
-              width="300"
-              height="196"
               loading="lazy"
             />
+          </picture>
+          <button
+            className="footer-wordmark"
+            aria-label="Return home"
+            onClick={() => go("home")}
+          >
+            Schoolar
+          </button>
+          <svg
+            className="footer-stars"
+            aria-hidden="true"
+            viewBox="0 0 56 64"
+            fill="currentColor"
+          >
+            <path d="M19 15Q20 37 38 39Q20 41 19 63Q17 41 0 39Q17 37 19 15" />
+            <path d="M44 0Q45 13 56 14Q45 15 44 28Q43 15 32 14Q43 13 44 0" />
+          </svg>
+        </div>
+        <div className="frame footer-grid">
+          <p className="footer-motto">
+            Learn from peers.
+            <br />
+            <em>Grow together.</em>
+          </p>
+          <div className="footer-group">
+            <h2>Explore</h2>
+            <button onClick={() => go("tutors")}>Browse tutors</button>
+            <button onClick={() => go("mocks")}>School mocks</button>
+            <button onClick={() => go("teach")}>Teach on Schoolar</button>
           </div>
-          <div className="footer-base">
+          <div className="footer-group">
+            <h2>My Schoolar</h2>
+            {user ? (
+              <button onClick={() => go("account")}>My dashboard</button>
+            ) : (
+              <>
+                <button onClick={() => auth()}>Sign in</button>
+                <button onClick={() => auth(undefined, "signup")}>
+                  Join Schoolar
+                </button>
+              </>
+            )}
+            {page === "home" ? (
+              <button onClick={() => scrollToSection("faq")}>
+                Student FAQs
+              </button>
+            ) : (
+              <button onClick={() => go("home")}>Homepage</button>
+            )}
+          </div>
+          <button className="footer-top" onClick={() => scrollToSection("top")}>
             <span>
-              © Schoolar
-              {tutors.some((t) => t.id < 0) && " · Demo profiles and reviews"}
+              <ArrowUp size={23} aria-hidden="true" />
             </span>
-            <button onClick={() => scrollToSection("top")}>
-              Back to top <ArrowUp size={16} />
-            </button>
-          </div>
+            Back to top
+          </button>
+          <small className="footer-credit">
+            © Schoolar
+            {tutors.some((t) => t.id < 0) && " · Demo profiles and reviews"}
+          </small>
         </div>
       </footer>
       <dialog

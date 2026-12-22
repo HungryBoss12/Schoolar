@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -6,6 +6,10 @@ import {
   BookOpen,
   Calculator,
   Headphones,
+  GraduationCap,
+  ClipboardCheck,
+  Check,
+  RotateCcw,
   LayoutGrid,
   Plus,
 } from "lucide-react";
@@ -73,6 +77,148 @@ export function Subjects({
   );
 }
 
+const lessonSteps = [
+  [
+    "Choose a peer tutor",
+    "Compare subjects, certificates and hourly rates. Read each tutor’s profile to see how they teach.",
+  ],
+  [
+    "Book an hour",
+    "Pick an available time and confirm your booking. You’ll find your tutor’s contact details in your dashboard.",
+  ],
+  [
+    "Bring a question",
+    "Send your tutor a problem you’ve tried. Agree on where to meet and how to pay them directly.",
+  ],
+];
+
+function LessonGuide({ go }: { go: Go }) {
+  return (
+    <section className="lesson-guide" aria-labelledby="lesson-heading">
+      <img
+        src="/library-lesson.webp"
+        width="1254"
+        height="1254"
+        loading="lazy"
+        alt="Two students working through a problem in the school library"
+      />
+      <div>
+        <span className="eyebrow">
+          <GraduationCap size={19} /> Peer tutoring
+        </span>
+        <h2 id="lesson-heading">
+          Your first <em>lesson</em>
+        </h2>
+        <ol>
+          {lessonSteps.map(([title, body], i) => (
+            <li key={title}>
+              <span aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <button className="btn mint" onClick={() => go("tutors")}>
+          Compare tutors <ArrowRight size={19} />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+const examPrep = [
+  "Sign in with the email you gave your school.",
+  "Check your room, seat and start time.",
+  "Review the instructions for all four sections.",
+];
+const checklistKey = "schoolar:mock-checklist:v1";
+
+function ExamGuide({ go }: { go: Go }) {
+  const [checked, setChecked] = useState<number[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(checklistKey) ?? "[]");
+      if (Array.isArray(saved)) {
+        setChecked(examPrep.map((_, i) => i).filter((i) => saved.includes(i)));
+      }
+    } catch {
+      // The checklist also works when storage is disabled.
+    }
+  }, []);
+  function update(next: number[]) {
+    setChecked(next);
+    try {
+      sessionStorage.setItem(checklistKey, JSON.stringify(next));
+    } catch {
+      // Keep progress in memory for this visit.
+    }
+  }
+  return (
+    <section className="exam-guide" aria-labelledby="exam-heading">
+      <div>
+        <span className="eyebrow">
+          <Headphones size={18} /> IELTS mock tests
+        </span>
+        <h2 id="exam-heading">
+          Ready for <em>exam day?</em>
+        </h2>
+        <p>
+          Your school assigns your seat and provides the test materials. When
+          you arrive, wait for your invigilator to start each section.
+        </p>
+        <button className="btn mint" onClick={() => go("mocks")}>
+          Check my sitting <ArrowUpRight size={19} />
+        </button>
+      </div>
+      <div className="prep" role="group" aria-labelledby="prep-heading">
+        <div className="prep-heading">
+          <ClipboardCheck aria-hidden size={22} />
+          <h3 id="prep-heading">Mock checklist</h3>
+          <span role="status">
+            {checked.length} of {examPrep.length}
+          </span>
+        </div>
+        <div className="prep-track" aria-hidden="true">
+          <div
+            style={{
+              transform: "scaleX(" + checked.length / examPrep.length + ")",
+            }}
+          />
+        </div>
+        {examPrep.map((task, i) => (
+          <label key={task}>
+            <input
+              type="checkbox"
+              checked={checked.includes(i)}
+              onChange={(e) =>
+                update(
+                  e.target.checked
+                    ? [...checked, i]
+                    : checked.filter((n) => n !== i),
+                )
+              }
+            />
+            <span aria-hidden="true">
+              <Check size={16} strokeWidth={3} />
+            </span>
+            {task}
+          </label>
+        ))}
+        <button
+          className="prep-reset"
+          onClick={() => update([])}
+          disabled={!checked.length}
+        >
+          <RotateCcw size={15} />
+          Reset checklist
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export default function Landing({
   tutors,
   go,
@@ -108,6 +254,8 @@ export default function Landing({
           )}
         </div>
       </section>
+      <LessonGuide go={go} />
+      <ExamGuide go={go} />
       <section className="handbook">
         <div>
           <span className="eyebrow">

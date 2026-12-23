@@ -1,8 +1,7 @@
 export async function credential(password: string) {
   // Preserve the original 256-character limit without bcrypt truncation.
   const bytes = new TextEncoder().encode(password);
-  return;
-  bytes.length > 72 || password.startsWith("long:")
+  return bytes.length > 72 || password.startsWith("long:")
     ? "long:" +
       Buffer.from(await crypto.subtle.digest("SHA-256", bytes)).toString("hex")
     : password;

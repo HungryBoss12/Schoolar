@@ -402,12 +402,53 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .lesson-guide img,
-    .exam-guide .prep {
-      animation: enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 42%;
+  .home [data-arrived] {
+    animation: arrive 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  .discover article[data-arrived]:nth-child(even) {
+    animation-delay: 100ms;
+  }
+  @media (min-width: 921px) {
+    .discover article[data-arrived]:nth-child(3) {
+      animation-delay: 200ms;
     }
+    .discover article[data-arrived]:nth-child(4) {
+      animation-delay: 300ms;
+    }
+    .prep[data-arrived] {
+      animation-delay: 100ms;
+    }
+  }
+  @media (max-width: 360px) {
+    .discover article[data-arrived]:nth-child(even) {
+      animation-delay: 0ms;
+    }
+  }
+  .lesson-guide img[data-arrived],
+  .teach-banner[data-arrived] {
+    --rise: 24px;
+    animation-duration: 600ms;
+  }
+  .lesson-guide li[data-arrived]::before {
+    transform-origin: top;
+    animation: draw-step 380ms ease-out 100ms backwards;
+  }
+  .handbook details[data-arrived] {
+    --rise: 8px;
+    animation-duration: 300ms;
+  }
+  main.home [data-arrived]:has(:focus-visible) {
+    animation-delay: -1s;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 14px));
+  }
+}
+@keyframes draw-step {
+  from {
+    transform: scaleY(0);
   }
 }

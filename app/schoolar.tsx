@@ -13,7 +13,6 @@ import {
   Menu,
   X,
   Search,
-  Check,
   GraduationCap,
   CalendarDays,
   UserRound,
@@ -817,7 +816,8 @@ export default function Schoolar({ initial }: { initial: State }) {
               book={(start) => {
                 const fn = () =>
                   send("book", { id: teacher.id, start }, () => go("account"));
-                user ? fn() : auth(fn);
+                if (user) fn();
+                else auth(fn);
               }}
             />
           ) : (

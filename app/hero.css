@@ -680,6 +680,18 @@ em.word-mask {
   .campus-night {
     animation: enter 800ms ease-out;
   }
+  /* Let the scenery lag behind the page without moving the preview controls. */
+  @supports (animation-timeline: scroll(root)) and (animation-range: 0 85vh) {
+    .campus-night {
+      animation:
+        enter 800ms ease-out,
+        campus-drift linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range:
+        normal,
+        0 85vh;
+    }
+  }
   .campus-night::before {
     animation: enter 2200ms ease-in-out 2 alternate;
   }
@@ -740,6 +752,11 @@ em.word-mask {
   .try-stage[data-paused="true"] .save-state,
   .try-stage[data-paused="true"] .answered:before {
     animation-play-state: paused;
+  }
+}
+@keyframes campus-drift {
+  to {
+    transform: translateY(8%) scale(1.055);
   }
 }
 @keyframes hero-in {

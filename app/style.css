@@ -242,7 +242,7 @@ main.frame {
   animation: enter 0.45s both;
 }
 main.home {
-  padding-top: 46px;
+  padding: 0;
   min-height: auto;
 }
 h2 {
@@ -614,16 +614,11 @@ summary {
   }
   .buttons {
     justify-content: center;
-  }
-  .buttons {
     gap: 10px;
   }
   .tear {
     height: 30px;
     mask-size: 150% 100%;
-  }
-  main.home {
-    padding-top: 28px;
   }
   .title {
     margin-bottom: 22px;
@@ -765,9 +760,6 @@ summary {
   to {
     clip-path: inset(0);
   }
-}
-main.home {
-  padding: 0;
 }
 .card:hover {
   box-shadow: 0 0 0 2px var(--sea);
@@ -991,19 +983,29 @@ main.home {
     }
     .footer-wordmark,
     .footer-stars {
-      animation: footer-light linear both;
+      animation: footer-light ease-out both;
       animation-timeline: --campus;
-      animation-range: entry 0% entry 55%;
+      animation-range: entry 8% entry 64%;
+    }
+    .footer-stars {
+      animation-name: footer-spark;
+      animation-range: entry 35% entry 70%;
     }
   }
 }
 @keyframes footer-light {
   from {
     opacity: 0.3;
-    translate: 0 10px;
+    translate: 0 22%;
   }
   to {
     opacity: 1;
     translate: 0 0;
+  }
+}
+@keyframes footer-spark {
+  from {
+    opacity: 0;
+    transform: rotate(-20deg) scale(0.55);
   }
 }

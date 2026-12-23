@@ -96,6 +96,7 @@ function LessonGuide({ go }: { go: Go }) {
   return (
     <section className="lesson-guide" aria-labelledby="lesson-heading">
       <img
+        data-reveal=""
         src="/library-lesson.webp"
         width="1254"
         height="1254"
@@ -103,15 +104,17 @@ function LessonGuide({ go }: { go: Go }) {
         alt="Two students working through a problem in the school library"
       />
       <div>
-        <span className="eyebrow">
-          <GraduationCap size={19} /> Peer tutoring
-        </span>
-        <h2 id="lesson-heading">
-          Your first <em>lesson</em>
-        </h2>
+        <div data-reveal="">
+          <span className="eyebrow">
+            <GraduationCap size={19} /> Peer tutoring
+          </span>
+          <h2 id="lesson-heading">
+            Your first <em>lesson</em>
+          </h2>
+        </div>
         <ol>
           {lessonSteps.map(([title, body], i) => (
-            <li key={title}>
+            <li key={title} data-reveal="">
               <span aria-hidden="true">{i + 1}</span>
               <div>
                 <h3>{title}</h3>
@@ -157,7 +160,7 @@ function ExamGuide({ go }: { go: Go }) {
   }
   return (
     <section className="exam-guide" aria-labelledby="exam-heading">
-      <div>
+      <div data-reveal="">
         <span className="eyebrow">
           <Headphones size={18} /> IELTS mock tests
         </span>
@@ -172,7 +175,12 @@ function ExamGuide({ go }: { go: Go }) {
           Check my sitting <ArrowUpRight size={19} />
         </button>
       </div>
-      <div className="prep" role="group" aria-labelledby="prep-heading">
+      <div
+        className="prep"
+        data-reveal=""
+        role="group"
+        aria-labelledby="prep-heading"
+      >
         <div className="prep-heading">
           <ClipboardCheck aria-hidden size={22} />
           <h3 id="prep-heading">Mock checklist</h3>
@@ -229,13 +237,39 @@ export default function Landing({
   cards: (list: Tutor[]) => ReactNode;
 }) {
   const [subject, pick] = useState("");
+  // Reveal each block once. Content stays visible without JS or on a deep jump.
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          if (
+            !reduced.matches &&
+            entry.boundingClientRect.top > window.innerHeight / 2
+          ) {
+            entry.target.setAttribute("data-arrived", "");
+          }
+        }
+      },
+      { rootMargin: "0px 0px 12px" },
+    );
+    document
+      .querySelectorAll(
+        "main.home :is([data-reveal], .discover article, .picks)",
+      )
+      .forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [tutors.length]);
   const subjects = Array.from(new Set(tutors.map((t) => t.subject)));
   const active = subjects.includes(subject) ? subject : "";
   const list = tutors.filter((t) => !active || active === t.subject);
   return (
     <>
       <section className="discover">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal="">
           <h2>Featured tutors</h2>
           <button onClick={() => go("tutors")}>
             View all tutors <ArrowRight size={17} />
@@ -257,7 +291,7 @@ export default function Landing({
       <LessonGuide go={go} />
       <ExamGuide go={go} />
       <section className="handbook">
-        <div>
+        <div data-reveal="">
           <span className="eyebrow">
             <BookOpen size={18} /> Student guide
           </span>
@@ -265,7 +299,7 @@ export default function Landing({
         </div>
         <div>
           {questions.map(([title, body]) => (
-            <details key={title} name="questions">
+            <details key={title} name="questions" data-reveal="">
               <summary>
                 {title}
                 <Plus size={21} />
@@ -275,7 +309,7 @@ export default function Landing({
           ))}
         </div>
       </section>
-      <section className="teach-banner">
+      <section className="teach-banner" data-reveal="">
         <div>
           <h2>Teach what you know.</h2>
           <p>

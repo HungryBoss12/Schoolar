@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Visit http://localhost:3000. Account and exam data persist in `data/schoolar.db`. Set `SCHOOLAR_DB` to change the path. Use the same setting for the admin script and create the destination directory first.
+Visit http://localhost:2332. The commands `npm run dev`, `npm start`, and `npm run worker:dev` share port 2332, so run one at a time.
+
+Account and exam data persist in `data/schoolar.db`. Set `SCHOOLAR_DB` to change the path. Use the same setting for the admin script and create the destination directory first.
 
 ## School administrator
 

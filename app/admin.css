@@ -1,0 +1,89 @@
+.admin-kpis {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-bottom: 20px;
+}
+.admin-kpi {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 16px;
+}
+.admin-kpi strong {
+  display: block;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.admin-stepper li[aria-current="step"] {
+  color: var(--gold);
+}
+.admin-preview {
+  display: grid;
+  gap: 8px;
+}
+.admin-modal {
+  margin-top: 16px;
+}
+.admin-badge {
+  display: inline-flex;
+  padding: 4px 10px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 13px;
+}
+.admin-inbox {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(280px, 1.4fr);
+}
+.admin-inbox-card {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.admin-inbox-card.is-active {
+  outline: 2px solid var(--green);
+}
+.admin-inspector ul {
+  margin: 0;
+  padding-left: 18px;
+}
+@media (max-width: 800px) {
+  .admin-inbox {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-inbox-card {
+    transition: none;
+  }
+}

@@ -1,0 +1,59 @@
+.workspace-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 24px;
+}
+.workspace-nav a {
+  color: var(--mint);
+  text-decoration: none;
+  font-weight: 650;
+}
+.workspace-grid {
+  display: grid;
+  gap: 16px;
+}
+.tutor-feed {
+  display: grid;
+  gap: 16px;
+}
+.status-badge {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 13px;
+}
+.workspace-filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.slot-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chat-log {
+  display: grid;
+  gap: 8px;
+  max-height: 320px;
+  overflow: auto;
+}
+.chat-log p {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.tab-row {
+  display: flex;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-nav a,
+  .status-badge {
+    transition: none;
+  }
+}

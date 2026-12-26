@@ -13,6 +13,8 @@ import {
   LayoutGrid,
   Plus,
 } from "lucide-react";
+import { changeResults } from "./motion";
+import { EmptyState } from "./first-session";
 import type { Tutor } from "./model";
 
 const subjectIcons: Record<string, typeof Atom> = {
@@ -28,7 +30,7 @@ const questions = [
   ],
   [
     "How do I pay my tutor?",
-    "Each tutor lists an hourly rate on their profile. Agree on a payment method and meeting place directly with your tutor.",
+    "Each tutor lists an hourly rate. After the tutor accepts, pay with Click or mark a direct payment.",
   ],
   [
     "What should I bring to my first lesson?",
@@ -39,8 +41,8 @@ const questions = [
     "Close your notes and explain the idea in your own words. Write down any missing steps. Check those steps against your notes, then try a different problem without looking back.",
   ],
   [
-    "Where can I find my IELTS mock seat?",
-    "Sign in with the email you shared with your school. Open IELTS mock tests and check your room, time and seat. If your sitting is missing, ask the invigilator to check your email before seating closes.",
+    "How do I sit an IELTS or SAT mock?",
+    "Sign in with a tester account, then enter the test code from your admin. IELTS runs Listening, Reading, and Writing. Digital SAT runs EBRW M1, EBRW M2, Math M1, and Math M2.",
   ],
 ];
 type Go = (page: "tutors" | "mocks" | "teach") => void;
@@ -66,7 +68,7 @@ export function Subjects({
           <button
             key={name}
             aria-pressed={active === name}
-            onClick={() => pick(name)}
+            onClick={() => changeResults(() => pick(name))}
           >
             <Icon size={16} />
             {name || "All subjects"}
@@ -79,16 +81,16 @@ export function Subjects({
 
 const lessonSteps = [
   [
-    "Choose a peer tutor",
-    "Compare subjects, certificates and hourly rates. Read each tutor’s profile to see how they teach.",
+    "Choose a verified tutor",
+    "Platform Admins approve tutors. Compare subjects, certificates, and hourly rates on each profile.",
   ],
   [
-    "Book an hour",
-    "Pick an available time and confirm your booking. You’ll find your tutor’s contact details in your dashboard.",
+    "Lock a one-hour slot",
+    "Pick an available time. The slot stays held while the tutor reviews the booking.",
   ],
   [
-    "Bring a question",
-    "Send your tutor a problem you’ve tried. Agree on where to meet and how to pay them directly.",
+    "Pay and message",
+    "After acceptance, pay with Click or directly. Use 1:1 chat for the lesson details.",
   ],
 ];
 
@@ -132,9 +134,9 @@ function LessonGuide({ go }: { go: Go }) {
 }
 
 const examPrep = [
-  "Sign in with the email you gave your school.",
-  "Check your room, seat and start time.",
-  "Review the instructions for all four sections.",
+  "Sign in with your tester account.",
+  "Enter the IELTS or SAT test code.",
+  "Finish each timed section before the server timer ends.",
 ];
 const checklistKey = "schoolar:mock-checklist:v1";
 
@@ -162,17 +164,18 @@ function ExamGuide({ go }: { go: Go }) {
     <section className="exam-guide" aria-labelledby="exam-heading">
       <div data-reveal="">
         <span className="eyebrow">
-          <Headphones size={18} /> IELTS mock tests
+          <Headphones size={18} /> IELTS and SAT mocks
         </span>
         <h2 id="exam-heading">
           Ready for <em>exam day?</em>
         </h2>
         <p>
-          Your school assigns your seat and provides the test materials. When
-          you arrive, wait for your invigilator to start each section.
+          Sign in as a tester and enter the code for a live sitting. IELTS covers
+          Listening, Reading, and Writing. Digital SAT covers EBRW M1, EBRW M2,
+          Math M1, and Math M2.
         </p>
         <button className="btn mint" onClick={() => go("mocks")}>
-          Check my sitting <ArrowUpRight size={19} />
+          Open mock tests <ArrowUpRight size={19} />
         </button>
       </div>
       <div
@@ -184,7 +187,7 @@ function ExamGuide({ go }: { go: Go }) {
         <div className="prep-heading">
           <ClipboardCheck aria-hidden size={22} />
           <h3 id="prep-heading">Mock checklist</h3>
-          <span role="status">
+          <span key={checked.length} role="status">
             {checked.length} of {examPrep.length}
           </span>
         </div>
@@ -227,11 +230,44 @@ function ExamGuide({ go }: { go: Go }) {
   );
 }
 
+export function MockDesk() {
+  return (
+    <section className="exam-guide" aria-labelledby="mock-desk-heading">
+      <div>
+        <span className="eyebrow">
+          <Headphones size={18} /> Tester entry
+        </span>
+        <h2 id="mock-desk-heading">
+          Sit a timed <em>mock</em>
+        </h2>
+        <p>
+          Testers sign in, then enter the code for an IELTS or Digital SAT
+          sitting. Timers run on the server. IELTS Writing is reviewed after
+          submit. SAT objective answers score when you submit.
+        </p>
+        <button className="btn mint" onClick={() => location.assign("/login")}>
+          Sign in to enter a code <ArrowRight size={19} />
+        </button>
+      </div>
+      <div className="prep">
+        <div className="prep-heading">
+          <ClipboardCheck aria-hidden size={22} />
+          <h3>What the sitting includes</h3>
+        </div>
+        <p>IELTS: Listening, Reading, Writing.</p>
+        <p>SAT: EBRW M1, EBRW M2, Math M1, Math M2.</p>
+      </div>
+    </section>
+  );
+}
+
 export default function Landing({
+  ready,
   tutors,
   go,
   cards,
 }: {
+  ready: boolean;
   tutors: Tutor[];
   go: Go;
   cards: (list: Tutor[]) => ReactNode;
@@ -271,20 +307,22 @@ export default function Landing({
       <section className="discover">
         <div className="section-heading" data-reveal="">
           <h2>Featured tutors</h2>
-          <button onClick={() => go("tutors")}>
-            View all tutors <ArrowRight size={17} />
-          </button>
+          {tutors.length > 0 && (
+            <button onClick={() => go("tutors")}>
+              View all tutors <ArrowRight size={17} />
+            </button>
+          )}
         </div>
         {subjects.length > 0 && (
           <Subjects subjects={subjects} active={active} pick={pick} />
         )}
-        <div key={active} className="matches">
+        <div className="matches">
           {list.length ? (
             cards(list.slice(0, 4))
+          ) : ready ? (
+            <EmptyState kind="roster" action={() => go("teach")} />
           ) : (
-            <p>
-              Tutor profiles will appear here once your school approves them.
-            </p>
+            <p role="status">Loading tutors…</p>
           )}
         </div>
       </section>
@@ -313,7 +351,7 @@ export default function Landing({
         <div>
           <h2>Teach what you know.</h2>
           <p>
-            Set your hourly rate and submit your certificate for school review.
+            Set your hourly rate and submit your certificate for Platform Admin review.
           </p>
           <button className="btn primary" onClick={() => go("teach")}>
             Apply to teach <ArrowUpRight size={18} />

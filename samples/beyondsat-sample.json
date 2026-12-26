@@ -1,0 +1,85 @@
+{
+  "title": "Schoolar Beyond SAT sample",
+  "description": "Original sample fixture for importer checks. Not an official SAT paper.",
+  "modules": {
+    "ebrw_m1": {
+      "duration_seconds": 1920,
+      "passages": [
+        {
+          "id": "p1",
+          "title": "Library hours",
+          "stimulus": "The school library now opens at 7:30 on weekdays so students can read before first period."
+        }
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": "According to the passage, why did the library change its hours?",
+          "kind": "mcq",
+          "choices": [
+            "To host evening clubs",
+            "To let students read before first period",
+            "To shorten the school day",
+            "To close on weekdays"
+          ],
+          "correct_answer": "To let students read before first period",
+          "explanation": "The passage says the library opens early so students can read before first period."
+        },
+        {
+          "id": "e2",
+          "prompt": "Which word best matches the library's new weekday opening time?",
+          "kind": "mcq",
+          "options": ["Noon", "7:30", "Midnight", "3:00"],
+          "answer": "7:30"
+        }
+      ]
+    },
+    "ebrw_m2": {
+      "duration_seconds": 1920,
+      "passages": [],
+      "questions": [
+        {
+          "id": "e3",
+          "prompt": "A student writes: \"The results was clear.\" Which revision fixes the verb?",
+          "kind": "mcq",
+          "choices": [
+            "The results was clear.",
+            "The results were clear.",
+            "The results is clear.",
+            "The results be clear."
+          ],
+          "correct_answer": "The results were clear."
+        }
+      ]
+    },
+    "math_m1": {
+      "duration_seconds": 2100,
+      "questions": [
+        {
+          "id": "m1",
+          "prompt": "If 3x + 6 = 18, what is the value of x?",
+          "kind": "mcq",
+          "choices": ["2", "4", "6", "8"],
+          "correct_answer": "4"
+        },
+        {
+          "id": "m2",
+          "prompt": "A rectangle is 5 cm long and 3 cm wide. What is its area in square centimeters?",
+          "kind": "grid-in",
+          "correct_answer": "15"
+        }
+      ]
+    },
+    "math_m2": {
+      "duration_seconds": 2100,
+      "questions": [
+        {
+          "id": "m3",
+          "prompt": "What is 20% of 50?",
+          "kind": "spr",
+          "answer": "10"
+        }
+      ]
+    }
+  }
+}

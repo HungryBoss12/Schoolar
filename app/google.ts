@@ -19,7 +19,7 @@ export async function googleLogin() {
       "/authorize?" +
       new URLSearchParams({
         provider: "google",
-        redirect_to: location.origin + "/",
+        redirect_to: location.origin + "/auth/callback",
         code_challenge: challenge,
         code_challenge_method: "s256",
       }),

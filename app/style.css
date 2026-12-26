@@ -12,6 +12,13 @@
   --rule: color-mix(in srgb, var(--mint) 36%, transparent);
 }
 
+@media (forced-colors: none) {
+  :root {
+    scrollbar-color: var(--sea) var(--ink);
+    scrollbar-width: thin;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -40,10 +47,10 @@ button {
   padding: 0;
   font-weight: 650;
   transition:
-    background 0.2s,
-    color 0.2s,
-    border-color 0.2s,
-    box-shadow 0.2s;
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    border-color 160ms ease-out,
+    opacity 160ms ease-out;
 }
 /* Light surfaces invert body copy and primary actions together. */
 .card,
@@ -239,7 +246,6 @@ em svg {
 main.frame {
   min-height: 70vh;
   padding: 58px 0 90px;
-  animation: enter 0.45s both;
 }
 main.home {
   padding: 0;
@@ -370,10 +376,6 @@ section {
 }
 section h2 {
   margin-top: 12px;
-}
-section,
-.inside {
-  animation: enter 0.35s;
 }
 dialog {
   border: none;
@@ -555,15 +557,14 @@ summary {
     height: 44px;
     margin-inline: -8px -10px;
   }
-  nav {
+  nav:not(.open) {
     display: none;
   }
-  nav.open button {
+  nav button {
     min-height: 44px;
   }
-  nav.open {
+  nav {
     gap: 6px;
-    animation: enter 0.24s ease-out;
     display: grid;
     position: absolute;
     top: 90%;
@@ -761,8 +762,17 @@ summary {
     clip-path: inset(0);
   }
 }
-.card:hover {
-  box-shadow: 0 0 0 2px var(--sea);
+.card::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 24px;
+  border: 2px solid var(--sea);
+  pointer-events: none;
+  opacity: 0;
+}
+.card:hover::after {
+  opacity: 1;
 }
 /* Preserve native disclosure semantics and animate the variable-height answer. */
 :is(.handbook, .parts) summary:hover,

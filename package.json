@@ -8,11 +8,14 @@
     "build": "next build",
     "start": "next start --port 2332",
     "check": "tsc --noEmit",
+    "verify:beyondsat": "node scripts/verify-beyondsat.mjs",
     "admin": "node scripts/admin.mjs",
-    "worker:build": "SCHOOLAR_TARGET=worker next build",
+    "worker:build": "node scripts/worker-build.mjs",
     "worker:dev": "npm run worker:build && wrangler dev --port 2332",
     "deploy": "npm run worker:build && wrangler deploy",
-    "worker:test": "npm run check && node scripts/test.mjs --worker",
+    "test:e2e": "playwright test",
+    "test:smoke": "playwright test -c playwright.prod.config.ts",
+    "worker:test": "npm run check && npm run worker:build && playwright test",
     "worker:admin": "node scripts/worker-admin.mjs"
   },
   "repository": {
@@ -29,13 +32,16 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
+    "@supabase/supabase-js": "2.121.0",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.32"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

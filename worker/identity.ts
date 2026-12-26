@@ -42,6 +42,10 @@ export async function emailAction(form: FormData, db: Database) {
     .prepare("select auth_id from users where email=?")
     .get(email);
   const redirect = "?redirect_to=" + encodeURIComponent(origin);
+  const notice =
+    action === "forgot"
+      ? "If your account exists, check your inbox for a password reset link."
+      : "If verification is needed, follow the link in your email.";
   let res: Response;
   if (action === "signup") {
     if (
@@ -51,7 +55,7 @@ export async function emailAction(form: FormData, db: Database) {
       password.length > 256
     )
       return { error: "Enter your name and a password of 8–256 characters." };
-    if (existing) return { error: "This email is registered. Log in instead." };
+    if (existing) return { notice };
     res = await auth("/signup" + redirect, {
       email,
       password: await credential(password),
@@ -69,18 +73,13 @@ export async function emailAction(form: FormData, db: Database) {
     return {
       error: "Supabase could not send the email. Please try again later.",
     };
-  return {
-    notice:
-      action === "forgot"
-        ? "If your account exists, check your inbox for a password reset link."
-        : "Check your inbox and follow the confirmation link before logging in.",
-  };
+  return { notice };
 }
 export async function verifiedIdentity(form: FormData, db: Database) {
   const action = form.get("action");
   const reset = action === "reset";
   let token = String(form.get("access_token") || "");
-  if (!reset) {
+  if (!reset && action !== "confirm") {
     const result =
       action === "google"
         ? await auth("/token?grant_type=pkce", {
@@ -91,7 +90,15 @@ export async function verifiedIdentity(form: FormData, db: Database) {
             email: String(form.get("email")).trim().toLowerCase(),
             password: await credential(String(form.get("password") || "")),
           });
-    if (!result.ok) return null;
+    if (!result.ok) {
+      if (
+        action === "login" &&
+        ((await result.json().catch(() => null)) as { code?: string } | null)
+          ?.code === "email_not_confirmed"
+      )
+        return "unverified";
+      return null;
+    }
     token = ((await result.json()) as { access_token: string }).access_token;
   }
   if (!token) return null;
@@ -100,6 +107,12 @@ export async function verifiedIdentity(form: FormData, db: Database) {
   const user = (await check.json()) as Identity;
   if (!user.email_confirmed_at || !user.email) return null;
   const email = user.email.toLowerCase();
+  // Only resume a signup for the same address the browser submitted.
+  if (
+    action === "confirm" &&
+    email !== String(form.get("email")).trim().toLowerCase()
+  )
+    return null;
   const account = db
     .prepare("select id,auth_id from users where email=?")
     .get(email);
@@ -122,15 +135,16 @@ export async function verifiedIdentity(form: FormData, db: Database) {
     db.prepare(
       "update users set auth_id=?,salt=null,password=null where id=?",
     ).run(user.id, account.id);
-    return Number(account.id);
+    return { uid: Number(account.id), created: false };
   }
   const name =
     String(user.user_metadata?.full_name || "")
       .trim()
       .slice(0, 60) || email.split("@")[0];
-  return Number(
+  const uid = Number(
     db
       .prepare("insert into users(name,email,auth_id) values(?,?,?)")
       .run(name, email, user.id).lastInsertRowid,
   );
+  return { uid, created: true };
 }

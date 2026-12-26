@@ -1,0 +1,404 @@
+/* Navigation uses one viewport snapshot. The header stays anchored while the
+   old page recedes and the next page comes into focus. */
+:root {
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(page-forward, page-back) header {
+    view-transition-name: schoolar-header;
+  }
+  :root:active-view-transition-type(
+      page-forward,
+      page-back
+    )::view-transition-group(schoolar-header) {
+    animation: none;
+  }
+  ::view-transition-old(schoolar-header) {
+    animation: fade-away 100ms ease-out both;
+  }
+  ::view-transition-new(schoolar-header) {
+    animation: enter 130ms ease-out both;
+  }
+  :root:active-view-transition-type(
+      page-forward,
+      page-back
+    )::view-transition-old(root) {
+    animation: page-out 195ms ease-out both;
+  }
+  :root:active-view-transition-type(
+      page-forward,
+      page-back
+    )::view-transition-new(root) {
+    animation: page-in 320ms var(--settle) both;
+  }
+  :root:active-view-transition-type(page-back)::view-transition-image-pair(
+      root
+    ) {
+    --direction: -1;
+  }
+  /* Allow another click during the transition. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  /* Keep tutors identifiable as filters or sorting move them around. */
+  :root:active-view-transition-type(tutor-results) .cards article {
+    view-transition-name: match-element;
+    view-transition-class: tutor-tile;
+  }
+  :root:active-view-transition-type(tutor-results)::view-transition-group(*) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--settle);
+  }
+  :root:active-view-transition-type(tutor-results)::view-transition-old(root),
+  :root:active-view-transition-type(tutor-results)::view-transition-new(root) {
+    animation-duration: 140ms;
+  }
+  /* Unlike ordinary pseudo-elements, view-transition snapshots have a
+     pseudo-element tree where :only-child matches unpaired snapshots. */
+  /* stylelint-disable selector-no-unmatchable */
+  ::view-transition-old(.tutor-tile):only-child {
+    animation: tile-out 140ms ease-out both;
+  }
+  ::view-transition-new(.tutor-tile):only-child {
+    animation: detail-in 220ms var(--settle) 40ms backwards;
+  }
+
+  /* stylelint-enable selector-no-unmatchable */
+
+  :root:active-view-transition-type(auth-change) dialog[open] {
+    view-transition-name: account-form;
+  }
+  ::view-transition-group(account-form) {
+    animation-duration: 230ms;
+    animation-timing-function: var(--settle);
+  }
+  ::view-transition-old(account-form),
+  ::view-transition-new(account-form) {
+    animation-duration: 160ms;
+  }
+  :root:active-view-transition-type(auth-change)::view-transition-old(root),
+  :root:active-view-transition-type(auth-change)::view-transition-new(root) {
+    animation: none;
+  }
+
+  /* These also provide entrances on initial loads and older browsers. */
+  .page-banner h1,
+  .intent-step > h1,
+  .teach-gate > div > h1,
+  .application-flow > .between,
+  .dashboard > .between,
+  .sittings > h2 {
+    animation: detail-in 300ms var(--settle);
+  }
+  .page-banner .frame > div > p,
+  .teach-gate > div > p,
+  .intent-step > p,
+  .dashboard > p {
+    animation: detail-in 300ms var(--settle) 40ms backwards;
+  }
+  .banner-art,
+  .teach-gate ol,
+  .tutor-search,
+  .application-form,
+  .intent-options > button,
+  .dashboard > .btn,
+  .dashboard > .first-lesson,
+  .dashboard > .panel:has(> b),
+  .seat-entry,
+  .directory-tools,
+  .sittings > .panel {
+    animation: detail-in 320ms var(--settle) 65ms backwards;
+  }
+  .intent-options > button + button,
+  .application-preview,
+  .teach-gate .entry-actions,
+  .parts,
+  .tutors .cards {
+    animation: detail-in 320ms var(--settle) 105ms backwards;
+  }
+  .photo-note {
+    animation: mark-in 260ms var(--settle) 200ms backwards;
+  }
+  .first-lesson li,
+  .teach-gate li,
+  .parts details,
+  .application-review > div {
+    animation: detail-in 230ms var(--settle) 55ms backwards;
+  }
+  :is(
+    .first-lesson li,
+    .teach-gate li,
+    .parts details,
+    .application-review > div
+  ):nth-of-type(2) {
+    animation-delay: 85ms;
+  }
+  :is(
+    .first-lesson li,
+    .teach-gate li,
+    .parts details,
+    .application-review > div
+  ):nth-of-type(n + 3) {
+    animation-delay: 115ms;
+  }
+
+  /* Native dialogs keep their focus trap and Escape handling. */
+  dialog[open] {
+    animation: dialog-in 230ms var(--settle);
+  }
+  dialog[open]::backdrop {
+    animation: enter 170ms ease-out;
+  }
+  dialog[data-closing]::backdrop {
+    animation: fade-away 120ms ease-out both;
+  }
+  .auth-flow :is(h2, form, .inbox-actions),
+  .auth-flow h2 + p,
+  .auth-note,
+  .entry-help [role="alert"]:not(:empty),
+  #time-error:not(:empty),
+  main > [role="alert"],
+  .intent-step .entry-actions .btn,
+  .sittings details[open] > :not(summary),
+  .sittings .row.status,
+  .sittings form > .between small span {
+    animation: detail-in 190ms var(--settle);
+  }
+  .sittings form > .between small span,
+  .results small {
+    display: inline-block;
+  }
+  .auth-flow .entry-icon,
+  .application-status > svg,
+  .entry-empty > svg {
+    animation: mark-in 230ms var(--settle) 60ms backwards;
+  }
+  .password-field button svg,
+  .cycle svg,
+  .actions .mobile svg,
+  .prep-heading [role="status"],
+  .results small,
+  .picks [aria-pressed="true"] svg,
+  .saved-filter[aria-pressed="true"] svg,
+  .intent-options [aria-pressed="true"] > svg,
+  .prep input:checked + span svg {
+    animation: mark-in 190ms var(--settle);
+  }
+  .like.liked svg {
+    animation: mark-in 240ms var(--settle);
+  }
+  .like:not(.liked) svg {
+    animation: enter 170ms ease-out;
+  }
+  dialog .btn[data-ready="true"] svg {
+    animation: mark-in 200ms var(--settle);
+  }
+  .directory-loading,
+  .dashboard > [role="status"]:only-child,
+  .teach > [role="status"]:only-child {
+    animation: breathe 850ms ease-in-out infinite alternate;
+  }
+  [aria-busy="true"] button[type="submit"] {
+    position: relative;
+    overflow: hidden;
+  }
+  [aria-busy="true"] button[type="submit"]::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--mint);
+    animation: sending 950ms ease-in-out infinite;
+  }
+  .slot-grid label,
+  .intent-options button,
+  :is(input, textarea, select),
+  summary {
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+  .tutor-search svg,
+  .entry-field label,
+  .step-meta small {
+    transition:
+      color 160ms ease-out,
+      opacity 160ms ease-out;
+  }
+  .tutor-search:focus-within svg,
+  .entry-field:focus-within label {
+    color: var(--green);
+  }
+  .step-meta small:empty {
+    opacity: 0;
+  }
+  .seats button.selected,
+  .sample-slots button[aria-pressed="true"] {
+    animation: press-in 160ms ease-out;
+  }
+  button:enabled:active > svg {
+    opacity: 0.68;
+  }
+  .card::after,
+  button > svg {
+    transition: opacity 140ms ease-out;
+  }
+  .btn:enabled:active,
+  .sort-tools button:active,
+  .picks button:active,
+  .like:active {
+    animation: press-in 150ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .picture img {
+      transition: transform 350ms var(--settle);
+    }
+    .card:hover .picture img {
+      transform: scale(1.025);
+    }
+    .btn svg,
+    .view-lesson svg:last-child,
+    .section-heading button svg,
+    .first-lesson button svg,
+    .footer-top svg,
+    .scroll-paper svg {
+      transition:
+        transform 210ms var(--settle),
+        opacity 140ms ease-out;
+    }
+    .btn:enabled:hover .lucide-arrow-right,
+    .card:hover .view-lesson svg:last-child,
+    .section-heading button:hover svg,
+    .first-lesson button:hover svg {
+      transform: translateX(3px);
+    }
+    .btn:enabled:hover .lucide-arrow-up-right {
+      transform: translate(2px, -2px);
+    }
+    .footer-top:hover svg {
+      transform: translateY(-2px);
+    }
+    .scroll-paper:hover svg {
+      transform: translateY(2px);
+    }
+    .dismiss svg {
+      transition: transform 180ms var(--settle);
+    }
+    .dismiss:hover svg {
+      transform: rotate(12deg);
+    }
+    .footer-group button:hover,
+    .application-review button:hover,
+    .dashboard button:not(.btn):hover,
+    .entry-actions button:not(.btn):hover {
+      opacity: 0.78;
+    }
+  }
+
+  @media (max-width: 920px) {
+    header nav {
+      transform-origin: top;
+      transition:
+        opacity 150ms ease-out,
+        transform 200ms var(--settle),
+        display 200ms allow-discrete;
+    }
+    header nav:not(.open) {
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.99);
+    }
+    @starting-style {
+      header nav.open {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.99);
+      }
+    }
+    nav.open button {
+      animation: detail-in 200ms var(--settle) backwards;
+    }
+    nav.open button:nth-child(2) {
+      animation-delay: 25ms;
+    }
+    nav.open button:nth-child(3) {
+      animation-delay: 50ms;
+    }
+    nav.open button:nth-child(4) {
+      animation-delay: 75ms;
+    }
+  }
+}
+@keyframes breathe {
+  from {
+    opacity: 0.65;
+  }
+}
+@keyframes sending {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-12px * var(--direction, 1)));
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(18px * var(--direction, 1)));
+  }
+}
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes tile-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.975);
+  }
+}
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@keyframes mark-in {
+  from {
+    opacity: 0.15;
+    transform: scale(0.82);
+  }
+}
+@keyframes press-in {
+  from {
+    opacity: 0.78;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after,
+  *::backdrop,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}

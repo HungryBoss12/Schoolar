@@ -138,6 +138,10 @@ export function service(
       db
         .prepare("SELECT * FROM applications WHERE id=? AND status='approved'")
         .get(target);
+    if (["forgot", "resend", "reset", "confirm", "google"].includes(action))
+      return error(
+        "Email links and Google sign-in need Supabase. Use your local password to log in.",
+      );
     if (action === "signup" || action === "login") {
       const email = value("email").toLowerCase(),
         name = value("name"),
@@ -156,7 +160,9 @@ export function service(
       if (signup && (!name || name.length > 60))
         return error("Enter your full name.");
       if (signup && account)
-        return error("This email is registered. Log in instead.");
+        return error(
+          "Could not create an account. Try logging in or resetting your password.",
+        );
       const invalid = () => error("Incorrect email or password.");
       if (!signup && !account) return invalid();
       let uid = Number(account?.id);
@@ -180,7 +186,10 @@ export function service(
                 "INSERT OR IGNORE INTO users(name,email,salt,password) VALUES(?,?,?,?)",
               )
               .run(name, email, salt, hash);
-            if (!created.changes) return error("Email already registered.");
+            if (!created.changes)
+              return error(
+                "Could not create an account. Try logging in or resetting your password.",
+              );
             uid = Number(created.lastInsertRowid);
           }
         }

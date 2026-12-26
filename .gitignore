@@ -7,3 +7,11 @@ data/
 out/
 .wrangler/
 .dev.vars*
+.env.e2e
+supabase/.temp/
+e2e/.run-state.json
+e2e/.auth/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

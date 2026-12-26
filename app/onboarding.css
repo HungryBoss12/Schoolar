@@ -1,0 +1,792 @@
+/* Shared controls for account entry and tutor onboarding. */
+:is(
+    .auth-flow,
+    .teach-gate,
+    .intent-step,
+    .application-flow,
+    .dashboard,
+    .entry-empty
+  )
+  button {
+  min-height: 44px;
+}
+:is(
+    .auth-flow,
+    .teach-gate,
+    .intent-step,
+    .application-flow,
+    .dashboard,
+    .entry-empty
+  )
+  .btn {
+  min-height: 52px;
+}
+.entry-actions,
+.inbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+.entry-actions > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.entry-actions > .btn {
+  margin-left: auto;
+}
+.entry-field {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.entry-field label {
+  font-size: 15px;
+}
+.entry-field :is(input, textarea) {
+  border-color: var(--muted);
+  font-size: 16px;
+}
+.entry-field [aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+  border-color: var(--ink);
+}
+.entry-help {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.entry-help:not([hidden]) {
+  padding-top: 3px;
+}
+.entry-help span[role="alert"],
+.step-content > [role="alert"] {
+  font-weight: 650;
+  font-size: 14px;
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  position: static;
+  background: var(--paper);
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 0;
+}
+.entry-help span[role="alert"]:empty,
+.step-content > [role="alert"]:empty {
+  display: none;
+}
+/* These receive programmatic focus for route and step announcements. */
+main.frame[tabindex="-1"]:focus,
+.step-content h2:focus,
+.auth-flow h2:focus {
+  outline: none;
+  box-shadow: none;
+}
+.entry-field :is(input, textarea):focus-visible,
+.slot-grid label:has(:focus-visible) {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.auth-flow {
+  overflow-wrap: anywhere;
+}
+.inside:has(.auth-flow) {
+  padding: 32px;
+}
+.inside:has(.auth-flow) .dismiss {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  top: 10px;
+  right: 10px;
+  border-radius: 50%;
+}
+.auth-flow h2 {
+  padding-right: 34px;
+  letter-spacing: -0.045em;
+  font-size: 34px;
+}
+.auth-flow p {
+  margin: 10px 0 22px;
+  line-height: 1.45;
+}
+.auth-flow .auth-note {
+  position: static;
+  padding: 10px 14px;
+  color: var(--ink);
+  border-radius: 12px;
+  font-size: 15px;
+}
+.auth-note[role="status"] {
+  background: var(--soft);
+}
+.auth-flow form {
+  margin: 0;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.auth-flow .google-entry {
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.google-entry span {
+  font-size: 21px;
+  font-weight: 850;
+}
+.or-email {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  margin: 17px 0;
+  color: var(--muted);
+}
+.or-email:before,
+.or-email:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-right: 54px;
+}
+.password-field button {
+  position: absolute;
+  right: 5px;
+  width: 44px;
+  top: 4px;
+  border-radius: 10px;
+}
+.auth-switch,
+.text-action {
+  font-size: 14px;
+}
+.text-action {
+  margin-block: -10px;
+}
+.auth-switch {
+  width: 100%;
+  margin-block: -6px;
+  font-weight: 500;
+}
+.auth-switch b,
+.text-action,
+.inbox-actions button:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.inbox-actions {
+  flex-direction: column;
+  gap: 8px;
+}
+.entry-icon,
+.entry-empty > svg,
+.application-status > svg {
+  box-sizing: content-box;
+  background: var(--soft);
+  color: var(--green);
+  padding: 12px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.entry-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 32px 20px;
+  text-wrap: balance;
+}
+.entry-empty p {
+  margin: 8px 0 19px;
+  max-width: 46ch;
+}
+.entry-empty h3,
+.application-status h3,
+.first-lesson h3 {
+  margin: 0;
+  letter-spacing: -0.035em;
+  font-size: 24px;
+}
+.dashboard .eyebrow {
+  font-size: 15px;
+  font-weight: 650;
+}
+.dashboard .between h2 {
+  margin: 0;
+  min-width: 0;
+}
+.dashboard .between button {
+  flex: none;
+}
+.dashboard > p {
+  margin-top: 6px;
+}
+.dashboard > h3 {
+  margin-top: 30px;
+}
+.dashboard > .entry-empty {
+  margin-top: 14px;
+}
+.application-status strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.application-status p {
+  margin: 8px 0;
+}
+.application-status .btn {
+  margin-top: 14px;
+}
+.first-lesson {
+  padding: 22px 28px 16px;
+}
+.first-lesson .between button {
+  font-size: 14px;
+  color: var(--muted);
+}
+.progress-label,
+.step-meta {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.entry-progress {
+  height: 6px;
+  border-radius: 10px;
+  background: var(--soft);
+  overflow: hidden;
+  margin: 12px 0;
+}
+.entry-progress span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transform-origin: left;
+}
+.first-lesson ol,
+.teach-gate ol {
+  list-style: none;
+}
+.first-lesson ol {
+  padding: 0;
+  margin: 0;
+}
+.first-lesson li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+}
+.first-lesson li + li,
+.teach-gate li + li {
+  border-top: 1px solid var(--line);
+}
+.first-lesson li > span:first-child,
+.option-check {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  font-size: 14px;
+}
+.first-lesson li > span:has(svg),
+[aria-pressed="true"] .option-check {
+  background: var(--mint);
+  border-color: var(--ink);
+}
+.first-lesson li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  text-align: left;
+}
+.intent-step,
+.teach-gate,
+.application-flow {
+  max-width: 1050px;
+}
+:is(.intent-step, .teach-gate, .application-flow) h1 {
+  font-size: clamp(40px, 4.5vw, 64px);
+  text-wrap: balance;
+}
+.intent-step {
+  max-width: 810px;
+  text-align: center;
+  padding-block: 25px;
+}
+.intent-step p,
+.teach-gate > div > p {
+  font-size: 18px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.intent-options,
+.teach-gate,
+.application-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.intent-options {
+  margin: 36px 0 22px;
+}
+.intent-options button {
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  position: relative;
+  padding: 26px;
+  border-radius: 22px;
+  border: 3px solid transparent;
+}
+.intent-options button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--sea);
+}
+.intent-options strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 26px 0 8px;
+}
+.intent-options span span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.option-check {
+  position: absolute;
+  right: 22px;
+  top: 24px;
+}
+.intent-step .entry-actions {
+  min-height: 52px;
+}
+.teach-gate {
+  align-items: center;
+  gap: 7%;
+  padding-block: 34px;
+}
+.teach-gate .entry-actions {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 26px;
+}
+.teach-gate .entry-actions .btn {
+  margin: 0;
+}
+.teach-gate ol {
+  padding: 8px 30px;
+  margin: 0;
+  border-radius: 24px;
+}
+.teach-gate li {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 24px 0;
+}
+.teach-gate li > svg,
+.application-preview svg:first-child {
+  color: var(--green);
+}
+.teach-gate li strong {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+.teach-gate li p {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+.application-flow {
+  scroll-margin-top: 20px;
+}
+.application-flow > .between {
+  margin-bottom: 30px;
+}
+.application-flow > .between button {
+  flex: none;
+  color: var(--mint);
+}
+.application-layout {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: clamp(22px, 4vw, 55px);
+  align-items: start;
+}
+.application-form {
+  margin: 0;
+  display: block;
+  border-radius: 24px;
+  padding: clamp(22px, 3vw, 38px);
+}
+.application-form .entry-progress {
+  margin-bottom: 28px;
+}
+.step-meta small {
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+}
+.step-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.step-content h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.2vw, 32px);
+  letter-spacing: -0.04em;
+}
+.step-content > p {
+  margin: 0;
+  font-size: 15px;
+}
+.application-form .entry-actions {
+  margin-top: 26px;
+}
+.application-preview h2 {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.application-preview .panel {
+  padding: 25px;
+  margin: 18px 0;
+  border-radius: 22px;
+}
+.application-preview h3 {
+  margin: 14px 0;
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+.application-preview p {
+  margin: 5px 0 12px;
+  font-size: 15px;
+}
+.application-preview .between {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.application-preview .between b {
+  font-size: 21px;
+}
+.bio-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.slot-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.slot-grid legend {
+  padding: 0;
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+.slot-grid label {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  gap: 0;
+  cursor: pointer;
+  padding: 7px 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.slot-grid input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.slot-grid span {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  gap: 3px;
+}
+.slot-grid small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.slot-grid label:has(:checked) {
+  background: var(--soft);
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.application-review {
+  margin: 0;
+}
+.application-review > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.application-review dt {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+.application-review dd {
+  margin: 0;
+  font-weight: 550;
+}
+.application-review dd span {
+  display: block;
+}
+.application-review dd:last-child {
+  grid-area: 1/2/3;
+}
+.application-review button {
+  font-size: 14px;
+  min-width: 50px;
+}
+@media (max-width: 850px) {
+  .teach-gate,
+  .application-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .teach-gate,
+  .application-flow {
+    max-width: 620px;
+    padding-top: 0;
+  }
+  .teach-gate {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .teach-gate > div {
+    display: contents;
+  }
+  .teach-gate .entry-actions {
+    order: 1;
+    margin: 0;
+  }
+  .teach-gate > div > p {
+    margin: 0;
+  }
+}
+@media (max-width: 620px) {
+  main.frame:is(.teach, .account) {
+    padding: 30px 0 52px;
+  }
+  .inside:has(.auth-flow) {
+    padding: 28px 20px 22px;
+  }
+  .auth-flow h2 {
+    font-size: 29px;
+  }
+  .auth-flow p {
+    margin: 8px 0 16px;
+    font-size: 15px;
+  }
+  .or-email {
+    margin-block: 14px;
+  }
+  .intent-step {
+    padding: 0;
+  }
+  .intent-step > p,
+  .teach-gate > div > p {
+    font-size: 16px;
+  }
+  .intent-options {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 24px 0 14px;
+  }
+  .intent-options button {
+    padding: 18px;
+  }
+  .intent-options strong {
+    margin: 14px 0 4px;
+    font-size: 21px;
+  }
+  .option-check {
+    top: 18px;
+    right: 18px;
+  }
+  .intent-step .entry-actions,
+  .application-form .entry-actions,
+  .teach-gate .entry-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .entry-actions > button {
+    justify-content: center;
+  }
+  :is(.entry-empty, .entry-actions, .dashboard, .application-status) .btn {
+    width: 100%;
+    padding-inline: 12px;
+  }
+  .teach-gate {
+    gap: 18px;
+  }
+  .teach-gate ol {
+    padding: 0 17px;
+  }
+  .teach-gate li {
+    gap: 12px;
+    padding: 17px 0;
+  }
+  .teach-gate li strong {
+    font-size: 17px;
+  }
+  .application-flow > .between {
+    display: block;
+    margin-bottom: 12px;
+  }
+  .application-form,
+  .first-lesson {
+    padding: 20px 16px;
+  }
+  .application-form .entry-progress {
+    margin-bottom: 20px;
+  }
+  .step-content {
+    gap: 14px;
+  }
+  .slot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .slot-grid label {
+    padding: 5px 0;
+  }
+  .entry-empty {
+    padding: 22px 16px;
+  }
+  .step-meta {
+    gap: 6px;
+  }
+  .step-meta small {
+    max-width: 58%;
+  }
+}
+.account-shell {
+  padding: 48px 0 80px;
+  color: var(--paper);
+}
+.account-shell h1 {
+  margin: 8px 0 24px;
+}
+.account-kicker {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: var(--mint);
+}
+.account-card {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 28px;
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.choice-grid {
+  display: grid;
+  gap: 12px;
+}
+.review-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.review-list div {
+  display: grid;
+  gap: 4px;
+}
+.review-list dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.review-list dd {
+  margin: 0;
+}
+.stack-fields {
+  display: grid;
+  gap: 16px;
+}
+.account-shell .step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0;
+  margin: 0 0 18px;
+  list-style: none;
+  color: var(--on-dark);
+}
+.account-shell .step-meta li[aria-current="step"] {
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entry-empty,
+  .application-status {
+    animation: entry-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .step-content {
+    --slide: 14px;
+    animation: step-in 280ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .step-back {
+    --slide: -14px;
+  }
+  .entry-progress span {
+    transition: transform 250ms ease-out;
+  }
+  .slot-grid svg,
+  .option-check svg {
+    animation: entry-in 140ms ease-out;
+  }
+  .first-lesson li > span svg {
+    transform-origin: left;
+    animation: entry-check 200ms ease-out;
+  }
+}
+@keyframes entry-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide));
+  }
+}
+@keyframes entry-check {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}

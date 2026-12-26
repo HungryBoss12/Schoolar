@@ -112,7 +112,9 @@ function Sheet({ exam, refresh }: { exam: Exam; refresh: Props["refresh"] }) {
         <button type="button" onClick={(e) => save(e.currentTarget.form!)}>
           Save draft
         </button>
-        <small>{status}</small>
+        <small aria-live="polite">
+          <span key={status}>{status}</span>
+        </small>
         <button disabled={status === "Saving…"} className="btn dark">
           Submit
         </button>
@@ -153,7 +155,7 @@ function Sitting({
           <Armchair size={20} /> Seat {e.seats[0].number}
         </h3>
       )}
-      <div className="row status">
+      <div key={e.part} className="row status">
         <Clock size={18} />
         {e.part === -1
           ? "Waiting for the invigilator"

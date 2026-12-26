@@ -151,6 +151,7 @@ em.word-mask {
 }
 .promise-actions {
   justify-content: center;
+  flex-wrap: wrap;
   gap: 14px;
 }
 .promise-actions .btn {
@@ -171,7 +172,7 @@ em.word-mask {
   left: calc(50% - 22px);
 }
 .try-stage {
-  width: min(100%, 460px);
+  width: min(100%, 520px);
   margin: clamp(28px, 2.4vw, 48px) auto 0;
   position: relative;
   padding: 10px;
@@ -210,7 +211,7 @@ em.word-mask {
   content: "";
   position: absolute;
   inset: 3px auto 3px 3px;
-  width: calc(50% - 3px);
+  width: calc((100% - 6px) / 3);
   background: var(--mint);
   border-radius: 28px;
   z-index: -1;
@@ -221,31 +222,18 @@ em.word-mask {
   border-radius: 24px;
   gap: 7px;
   justify-content: center;
-  width: 116px;
+  width: 92px;
   font-size: 14px;
   color: var(--paper);
 }
-/* The dark lettering follows the thumb so both labels stay legible mid-slide. */
-.scene-options button span {
-  display: flex;
-  gap: inherit;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  inset: 0;
+.scene-options button[aria-pressed="true"] {
   color: var(--ink);
-  pointer-events: none;
-  clip-path: inset(0 0% 0 0% round 24px);
-  transition: clip-path var(--slide) var(--out);
 }
-.scene-options button:first-child[aria-pressed="false"] span {
-  clip-path: inset(0 -100% 0 100% round 24px);
-}
-.scene-options button:last-child[aria-pressed="false"] span {
-  clip-path: inset(0 100% 0 -100% round 24px);
-}
-[data-scene="exam"] .scene-options:before {
+[data-scene="ielts"] .scene-options:before {
   transform: translateX(100%);
+}
+[data-scene="sat"] .scene-options:before {
+  transform: translateX(200%);
 }
 .paper-stage {
   background: var(--paper);
@@ -372,6 +360,9 @@ em.word-mask {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 3px;
+}
+.section-tabs.three {
+  grid-template-columns: repeat(3, 1fr);
 }
 .section-tabs button {
   font-size: 13px;
@@ -573,7 +564,7 @@ em.word-mask {
 }
 @container (max-width:435px) {
   .scene-options button {
-    width: 104px;
+    width: 78px;
     font-size: 13px;
     gap: 5px;
   }
@@ -600,11 +591,10 @@ em.word-mask {
     text-transform: uppercase;
   }
   .scene-options button {
-    width: 25cqw;
+    width: 22cqw;
     font-size: 12px;
   }
-  .scene-options button > svg,
-  .scene-options span svg {
+  .scene-options button > svg {
     display: none;
   }
   .lesson-sample {

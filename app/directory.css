@@ -348,18 +348,6 @@ main.mocks {
   border-radius: 16px;
   gap: 10px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .page-banner .frame,
-  .tutors .cards,
-  .seat-entry,
-  .sittings > .panel {
-    animation: enter 0.42s ease-out backwards;
-  }
-  .photo-note,
-  .parts {
-    animation: enter 0.46s ease-out 0.12s backwards;
-  }
-}
 @media (max-width: 1100px) {
   .directory-tools .picks {
     gap: 7px;

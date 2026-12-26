@@ -3,10 +3,20 @@ import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
 import "./campus.css";
 import "./directory.css";
+import "./onboarding.css";
+import "./workspace.css";
+import "./tester.css";
+import "./admin.css";
+import "./motion.css";
 export const metadata = {
-  title: "Schoolar — Peer tutoring & IELTS mocks",
+  title: "Schoolar — Peer tutoring, IELTS & SAT mocks",
   description:
-    "Book an hour with a certified student tutor or sit a school IELTS mock exam.",
+    "Book a verified peer tutor, or sit a timed IELTS or Digital SAT mock with a test code.",
+  openGraph: {
+    title: "Schoolar — Peer tutoring, IELTS & SAT mocks",
+    description:
+      "Book a verified peer tutor, or sit a timed IELTS or Digital SAT mock with a test code.",
+  },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

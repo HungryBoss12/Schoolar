@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, type FormEvent } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
   ArrowUp,
@@ -19,15 +19,31 @@ import {
 } from "lucide-react";
 import { type State, type Tutor } from "./model";
 import { act, busySlots, loadState } from "schoolar-api";
-import { googleLogin } from "./google";
-import Landing, { Subjects } from "./landing";
+import AuthDialog from "./auth-dialog";
+import { changeResults, reduceMotion, transitionView } from "./motion";
+import {
+  consumeCallback,
+  progress,
+  remember,
+  type AuthStart,
+  type Intent,
+  type Choice,
+} from "./entry";
+import {
+  ApplicationStatus,
+  EmptyState,
+  FirstLesson,
+  IntentStep,
+  TeachGate,
+} from "./first-session";
+import { TutorApplication } from "./tutor-application";
+import Landing, { MockDesk, Subjects } from "./landing";
 import Hero, { Marks } from "./hero";
-import Exams from "./exams";
 
 const navigation = {
   home: "Home",
   tutors: "Find tutors",
-  mocks: "IELTS mock tests",
+  mocks: "Mock tests",
   teach: "Become a tutor",
   account: "Dashboard",
 };
@@ -78,7 +94,7 @@ function PageBanner({
       <div className="frame">
         <div>
           <h1>
-            {mock ? "IELTS " : "Find a "}
+            {mock ? "IELTS & SAT " : "Find a "}
             <em>
               <span>
                 {mock ? "mock tests" : "tutor"}
@@ -91,8 +107,8 @@ function PageBanner({
           {!compact && (
             <p>
               {mock
-                ? "Check your seat and take all four sections at school. Your invigilator runs the session."
-                : "Choose a certified student tutor and book an hour that works for you."}
+                ? "Sign in as a tester and enter the code for a timed IELTS or Digital SAT sitting."
+                : "Choose a verified peer tutor and book an hour that works for you."}
             </p>
           )}
           {children}
@@ -103,7 +119,7 @@ function PageBanner({
             <Marks />
             <span className="photo-note">
               <Icon size={22} />
-              {mock ? "In-person mock" : "Reviewed certificates"}
+              {mock ? "Timed mock sitting" : "Reviewed certificates"}
             </span>
           </div>
         )}
@@ -161,6 +177,7 @@ function Booking({ t, book }: { t: Tutor; book: (start: number) => void }) {
       </p>
       <button
         className="btn dark"
+        data-ready={!!start}
         disabled={!start}
         onClick={() => book(start)}
       >
@@ -173,9 +190,7 @@ export default function Schoolar({ initial }: { initial: State }) {
   const [state, set] = useState(initial),
     [page, change] = useState<Page>("home"),
     [menu, toggle] = useState(false);
-  const [modal, show] = useState<
-      "signup" | "login" | "book" | "forgot" | "reset" | ""
-    >(""),
+  const [modal, show] = useState<"" | "book" | AuthStart>(""),
     [teacher, select] = useState<Tutor | null>(null);
   const [query, search] = useState(""),
     [subject, filter] = useState(""),
@@ -183,83 +198,159 @@ export default function Schoolar({ initial }: { initial: State }) {
     [sort, order] = useState("Featured");
   const [error, warn] = useState(""),
     [loading, wait] = useState(false);
-  const recovery = useRef("");
-  const [notice, inform] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null),
-    resume = useRef<((s: State) => void) | null>(null);
-  const { user, tutors, favorites, lessons, applications } = state;
+  const [choosing, choose] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const destination = useRef<Page>("home");
+  const navigationId = useRef(0);
+  const closing = useRef<Animation | null>(null);
+  const { user, favorites, lessons, applications } = state;
+  const tutors = state.tutors.filter((tutor) => tutor.id >= 0);
+  const application = applications.find((a) => a.id === user?.id);
   useEffect(() => {
+    let active = true;
     if (initial.serverTime === 0)
       loadState()
-        .then(set)
-        .catch(() => warn("Could not load your account. Refresh to retry."));
+        .then((s) => {
+          if (active) set((prev) => (prev.serverTime === 0 ? s : prev));
+        })
+        .catch(() => {
+          if (active) warn("Could not load your account. Refresh to retry.");
+        });
+    return () => {
+      active = false;
+    };
   }, [initial]);
-  const application = applications.find((a) => a.id === user?.id);
   function close() {
-    inform("");
-    recovery.current = "";
     show("");
     warn("");
-    resume.current = null;
+  }
+  function dismiss() {
+    const el = dialog.current!;
+    if (reduceMotion() || !el.animate) return close();
+    if (closing.current) return;
+    el.dataset.closing = "";
+    const fade = el.animate(
+      [
+        { opacity: 1, transform: "scale(1)" },
+        { opacity: 0, transform: "scale(.98)" },
+      ],
+      { duration: 120, easing: "ease-out" },
+    );
+    closing.current = fade;
+    fade.onfinish = close;
   }
   useEffect(() => {
-    if (modal) dialog.current?.showModal();
-    else dialog.current?.close();
+    closing.current?.cancel();
+    closing.current = null;
+    const el = dialog.current!;
+    delete el.dataset.closing;
+    if (modal) {
+      if (!el.open) el.showModal();
+      if (modal !== "book") el.querySelector("input")?.focus();
+    } else el.close();
   }, [modal]);
-  useEffect(() => {
-    function check() {
-      const hash = location.hash.slice(1);
-      change(Object.hasOwn(navigation, hash) ? (hash as Page) : "home");
+  function move(next: Page, source: "link" | "history" | "intent" | "saved") {
+    const requestId = ++navigationId.current;
+    const previous = destination.current;
+    destination.current = next;
+    function swap() {
+      // A second click or Back may have superseded this pending snapshot.
+      if (navigationId.current !== requestId) return;
       close();
+      choose(source === "intent");
       toggle(false);
-      window.scrollTo(0, 0);
+      change(next);
+      if (next === "tutors" && source !== "history") {
+        search("");
+        filter("");
+        only(source === "saved");
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
-    check();
-    const hash = new URLSearchParams(location.hash.slice(1));
-    const params = new URLSearchParams(location.search);
-    const code = params.get("code");
-    const verifier = sessionStorage.getItem("schoolar-verifier");
-    if (
-      code ||
-      hash.has("access_token") ||
-      hash.has("error") ||
-      params.has("error")
-    ) {
-      history.replaceState(null, "", location.pathname);
-      show("login");
-      if (code && verifier) {
-        sessionStorage.removeItem("schoolar-verifier");
-        send("google", { code, verifier }, () => go("account"));
-      } else if (
-        hash.has("access_token") &&
-        ["recovery", "magiclink"].includes(hash.get("type") || "")
-      ) {
-        recovery.current = hash.get("access_token")!;
-        show("reset");
-      } else if (hash.get("type") === "signup" && hash.has("access_token"))
-        inform("Email confirmed. Log in to continue.");
-      else warn("The link expired or sign-in was canceled. Please try again.");
-    }
-    window.addEventListener("hashchange", check);
-    return () => window.removeEventListener("hashchange", check);
-  }, []);
-  function go(p: Page) {
-    close();
-    toggle(false);
-    change(p);
-    location.hash = p;
-    window.scrollTo(0, 0);
-    if (p === "tutors") {
-      search("");
-      filter("");
-      only(false);
-    }
+    if (previous === next && !choosing) return swap();
+    const pages = Object.keys(navigation);
+    transitionView(
+      pages.indexOf(next) < pages.indexOf(previous)
+        ? "page-back"
+        : "page-forward",
+      swap,
+    );
   }
-  function auth(fn?: (s: State) => void, mode: "signup" | "login" = "login") {
+  useEffect(() => {
+    function readPage(): Page {
+      const hash = location.hash.slice(1);
+      return Object.hasOwn(navigation, hash) ? (hash as Page) : "home";
+    }
+    function navigate() {
+      const next = readPage();
+      if (destination.current !== next) move(next, "history");
+    }
+    destination.current = readPage();
+    change(destination.current);
+    const start = consumeCallback();
+    if (start) show(start);
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+  useEffect(() => {
+    if (user && page === "tutors" && tutors.length)
+      remember(user.id, { visited: true });
+  }, [page, user, tutors.length]);
+  useEffect(() => {
+    if (page !== "home")
+      document
+        .querySelector<HTMLElement>("main.frame")
+        ?.focus({ preventScroll: true });
+  }, [page, choosing]);
+  function go(p: Page, source: "link" | "intent" | "saved" = "link") {
+    location.hash = p;
+    move(p, source);
+  }
+  function auth(
+    intent: Intent = { kind: page },
+    mode: "signup" | "login" = "login",
+  ) {
     toggle(false);
     warn("");
-    resume.current = fn || null;
-    show(mode);
+    show({ mode, intent });
+  }
+  function finish(s: State, fresh: boolean) {
+    if (!s.user || !modal || modal === "book") return;
+    // A link may be opened on a shared device. Never replay another
+    // address's pending booking or save after a fallback sign-in.
+    const intent: Intent =
+      modal.email && s.user.email.toLowerCase() !== modal.email
+        ? { kind: "account" }
+        : modal.intent;
+    const id = s.user.id;
+    set(s);
+    close();
+    const ask = fresh && !progress(id).choice && !s.user.admin;
+    if (intent.kind === "teach") {
+      if (ask) remember(id, { choice: "tutor" });
+      go("teach");
+    } else if (intent.kind === "save" || intent.kind === "book") {
+      if (ask) remember(id, { choice: "student", visited: true });
+      if (intent.kind === "save") {
+        if (page !== intent.origin) go(intent.origin);
+        void send("save", { id: intent.id, saved: "yes" });
+      } else {
+        void send("book", { id: intent.id, start: intent.start }, () =>
+          go("account"),
+        );
+      }
+    } else if (intent.kind === "mocks") {
+      go("mocks");
+    } else if (ask) {
+      remember(id, { choice: "skip" });
+      go("account", "intent");
+    } else if (intent.kind === "tutors" || intent.kind === "account") {
+      if (page !== intent.kind) go(intent.kind);
+    } else if (fresh || modal.exchange || modal.mode === "reset") go("account");
+  }
+  function decide(choice: Choice) {
+    if (user) remember(user.id, { choice });
+    go(choice === "tutor" ? "teach" : "account");
   }
   async function send(
     action: string,
@@ -274,13 +365,7 @@ export default function Schoolar({ initial }: { initial: State }) {
     wait(true);
     warn("");
     try {
-      inform("");
-      if (action === "reset") form.set("access_token", recovery.current);
       const r = await act(form);
-      if ("notice" in r && typeof r.notice === "string") {
-        inform(r.notice);
-        return;
-      }
       if (r.state) {
         set(r.state);
         done?.(r.state);
@@ -291,11 +376,13 @@ export default function Schoolar({ initial }: { initial: State }) {
       wait(false);
     }
   }
-  function submit(action: string, done?: (s: State) => void) {
-    return (e: FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      send(action, new FormData(e.currentTarget), done);
-    };
+  function resetFilters() {
+    changeResults(() => {
+      search("");
+      filter("");
+      only(false);
+      order("Featured");
+    });
   }
   function cards(list: Tutor[]) {
     return (
@@ -360,9 +447,21 @@ export default function Schoolar({ initial }: { initial: State }) {
               <button
                 className={"like " + (liked ? "liked" : "")}
                 aria-label={(liked ? "Unsave " : "Save ") + t.name}
-                onClick={() => (user ? save(state) : auth(save))}
+                onClick={() =>
+                  user
+                    ? save(state)
+                    : auth({
+                        kind: "save",
+                        id: t.id,
+                        origin: page === "home" ? "home" : "tutors",
+                      })
+                }
               >
-                <Heart size={19} fill={liked ? "currentColor" : "none"} />
+                <Heart
+                  key={String(liked)}
+                  size={19}
+                  fill={liked ? "currentColor" : "none"}
+                />
               </button>
             </article>
           );
@@ -427,16 +526,20 @@ export default function Schoolar({ initial }: { initial: State }) {
           </nav>
           <div className="row actions">
             {user ? (
-              <button className="btn mint" onClick={() => go("account")}>
+              <button
+                aria-current={page === "account" ? "page" : undefined}
+                className="btn mint"
+                onClick={() => go("account")}
+              >
                 <UserRound size={17} />
                 Dashboard
               </button>
             ) : (
               <>
-                <button onClick={() => auth()}>Log in</button>
+                <button onClick={() => location.assign("/login")}>Log in</button>
                 <button
                   className="btn mint"
-                  onClick={() => auth(undefined, "signup")}
+                  onClick={() => location.assign("/register")}
                 >
                   Sign up <ArrowUpRight size={17} />
                 </button>
@@ -486,11 +589,18 @@ export default function Schoolar({ initial }: { initial: State }) {
       </div>
       <main className={"frame " + page} key={page} tabIndex={-1}>
         {error && !modal && (
-          <button className="alert" onClick={() => warn("")}>
-            {error} ×
-          </button>
+          <div role="alert">
+            <button onClick={() => warn("")}>{error} ×</button>
+          </div>
         )}
-        {page === "home" && <Landing tutors={tutors} go={go} cards={cards} />}
+        {page === "home" && (
+          <Landing
+            ready={state.serverTime !== 0}
+            tutors={tutors}
+            go={go}
+            cards={cards}
+          />
+        )}
         {directory && state.serverTime === 0 && !error && (
           <div className="directory-loading" role="status">
             {page === "tutors" ? "Loading tutors…" : "Loading exam details…"}
@@ -508,7 +618,10 @@ export default function Schoolar({ initial }: { initial: State }) {
                 <select
                   aria-label="Sort"
                   value={sort}
-                  onChange={(e) => order(e.target.value)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    changeResults(() => order(value));
+                  }}
                 >
                   <option>Featured</option>
                   <option>Lowest price</option>
@@ -517,7 +630,7 @@ export default function Schoolar({ initial }: { initial: State }) {
                 <button
                   className="saved-filter"
                   aria-pressed={saved}
-                  onClick={() => only(!saved)}
+                  onClick={() => changeResults(() => only(!saved))}
                 >
                   <Heart size={18} fill={saved ? "currentColor" : "none"} />{" "}
                   Saved
@@ -534,109 +647,74 @@ export default function Schoolar({ initial }: { initial: State }) {
                       : "Available"
                     : subject}{" "}
                 {visible.length === 1 ? "tutor" : "tutors"}{" "}
-                <small>{visible.length}</small>
+                <small key={visible.length}>{visible.length}</small>
               </h2>
-              {(saved || query || subject || sort !== "Featured") && (
-                <button
-                  onClick={() => {
-                    search("");
-                    filter("");
-                    only(false);
-                    order("Featured");
-                  }}
-                >
-                  Reset filters
-                </button>
-              )}
+              {visible.length > 0 &&
+                (saved || query || subject || sort !== "Featured") && (
+                  <button onClick={resetFilters}>Reset filters</button>
+                )}
             </div>
             {visible.length ? (
               cards(visible)
             ) : (
-              <p>
-                {saved
-                  ? "No saved tutors match. Use the heart to save a tutor."
-                  : "No tutors found. Try another subject."}
-              </p>
+              <EmptyState
+                kind={
+                  saved && !favorites.length
+                    ? "saved"
+                    : saved || query.trim() || subject
+                      ? "filtered"
+                      : "roster"
+                }
+                action={
+                  saved || query.trim() || subject
+                    ? resetFilters
+                    : () => go("teach")
+                }
+              />
             )}
           </>
         )}
-        {page === "mocks" && state.serverTime !== 0 && (
-          <Exams
-            state={state}
-            refresh={() => loadState().then(set)}
-            send={send}
-            login={login}
-            loading={loading}
-          />
+        {page === "mocks" && <MockDesk />}
+        {page === "teach" &&
+          (!state.serverTime ? (
+            <p role="status">Loading application…</p>
+          ) : !user ? (
+            <TeachGate start={(mode) => auth({ kind: "teach" }, mode)} />
+          ) : application && application.status !== "declined" ? (
+            <section>
+              <h2>
+                Become a <em>tutor</em>
+              </h2>
+              <ApplicationStatus
+                application={application}
+                reapply={() => go("teach")}
+              />
+            </section>
+          ) : (
+            <TutorApplication
+              key={user.id}
+              user={user}
+              previous={application}
+              loading={loading}
+              leave={() => go("account")}
+              submit={(data, clear) =>
+                send("apply", data, () => {
+                  clear();
+                  go("account");
+                })
+              }
+            />
+          ))}
+        {page === "account" && choosing && user && (
+          <IntentStep choose={decide} />
         )}
-        {page === "teach" && (
-          <section>
-            <h2>Become a tutor</h2>
-            <p>
-              Set your hourly rate and teach other students. School staff review
-              your certificate before publishing your profile.
-            </p>
-            {!user ? (
-              login
-            ) : application && application.status !== "declined" ? (
-              <h3>Application {application.status}</h3>
-            ) : (
-              <form onSubmit={submit("apply", () => go("account"))}>
-                <label>
-                  Subject
-                  <input
-                    required
-                    name="subject"
-                    maxLength={50}
-                    placeholder="e.g. Mathematics"
-                  />
-                </label>
-                <label>
-                  Certificate and result
-                  <input
-                    required
-                    name="certificate"
-                    maxLength={100}
-                    placeholder="e.g. SAT Math 800"
-                  />
-                </label>
-                <label>
-                  Certificate verification link
-                  <input
-                    required
-                    name="link"
-                    type="url"
-                    placeholder="https://…"
-                  />
-                </label>
-                <label>
-                  About your lessons
-                  <textarea required name="bio" maxLength={500} />
-                </label>
-                <label>
-                  Hourly rate (USD)
-                  <input name="rate" required type="number" min="1" max="500" />
-                </label>
-                <fieldset>
-                  <legend>Daily availability · UTC</legend>
-                  {Array.from({ length: 24 }, (_, i) => (
-                    <label key={i}>
-                      <input name="hours" type="checkbox" value={i} />
-                      {i}:00
-                    </label>
-                  ))}
-                </fieldset>
-                <button className="btn dark" disabled={loading}>
-                  Submit for review
-                </button>
-              </form>
-            )}
-          </section>
-        )}
-        {page === "account" && (
-          <section>
-            {user ? (
+        {page === "account" && !choosing && (
+          <section className="dashboard">
+            {!state.serverTime ? (
+              <p role="status">Loading dashboard…</p>
+            ) : user ? (
               <>
+                <span className="eyebrow">Dashboard</span>
                 <div className="between">
                   <h2>{user.name}</h2>
                   <button onClick={() => send("logout", {}, () => go("home"))}>
@@ -646,43 +724,57 @@ export default function Schoolar({ initial }: { initial: State }) {
                 <p>{user.email}</p>
                 <button className="btn dark" onClick={() => go("mocks")}>
                   <CalendarDays size={18} />
-                  {user.admin ? "Manage IELTS mocks" : "My IELTS mocks"}
+                  {user.admin ? "Manage mock tests" : "My mock tests"}
                 </button>
-                {applications.map((a) => (
-                  <div className="panel" key={a.id}>
-                    <h3>{a.name} · Tutor application</h3>
-                    <p>
-                      {a.subject} · {a.certificate} · {a.status}
-                    </p>
-                    {a.id !== user.id && user.admin && (
-                      <>
-                        <p>{a.bio}</p>
-                        <a href={a.link} target="_blank" rel="noreferrer">
-                          Review certificate ↗
-                        </a>
-                        <div className="buttons">
-                          {["approve", "decline"].map((decision) => (
-                            <button
-                              className="btn dark"
-                              key={decision}
-                              onClick={() =>
-                                send("review", { id: a.id, decision })
-                              }
-                            >
-                              {decision}
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                    {a.status === "declined" && (
-                      <button onClick={() => go("teach")}>Reapply</button>
-                    )}
-                  </div>
-                ))}
+                {!application && (
+                  <FirstLesson
+                    key={user.id}
+                    state={state}
+                    browse={(savedOnly) => {
+                      go("tutors", savedOnly ? "saved" : "link");
+                    }}
+                  />
+                )}
+                {application && (
+                  <ApplicationStatus
+                    application={application}
+                    reapply={() => go("teach")}
+                  />
+                )}
+                {applications
+                  .filter((a) => a.id !== user.id)
+                  .map((a) => (
+                    <div className="panel" key={a.id}>
+                      <h3>{a.name} · Tutor application</h3>
+                      <p>
+                        {a.subject} · {a.certificate} · {a.status}
+                      </p>
+                      {a.id !== user.id && user.admin && (
+                        <>
+                          <p>{a.bio}</p>
+                          <a href={a.link} target="_blank" rel="noreferrer">
+                            Review certificate ↗
+                          </a>
+                          <div className="buttons">
+                            {["approve", "decline"].map((decision) => (
+                              <button
+                                className="btn dark"
+                                key={decision}
+                                onClick={() =>
+                                  send("review", { id: a.id, decision })
+                                }
+                              >
+                                {decision}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  ))}
                 <h3>My lessons</h3>
                 {!lessons.length && (
-                  <p>Your booked lessons will appear here.</p>
+                  <EmptyState kind="lessons" action={() => go("tutors")} />
                 )}
                 {lessons.map((l) => (
                   <div key={l.id} className="panel">
@@ -710,8 +802,7 @@ export default function Schoolar({ initial }: { initial: State }) {
                 <button
                   className="btn"
                   onClick={() => {
-                    go("tutors");
-                    only(true);
+                    go("tutors", "saved");
                   }}
                 >
                   Saved tutors ({favorites.length}) <ArrowRight />
@@ -764,7 +855,7 @@ export default function Schoolar({ initial }: { initial: State }) {
           <div className="footer-group">
             <h2>Explore</h2>
             <button onClick={() => go("tutors")}>Browse tutors</button>
-            <button onClick={() => go("mocks")}>School mocks</button>
+            <button onClick={() => go("mocks")}>IELTS and SAT mocks</button>
             <button onClick={() => go("teach")}>Teach on Schoolar</button>
           </div>
           <div className="footer-group">
@@ -773,8 +864,8 @@ export default function Schoolar({ initial }: { initial: State }) {
               <button onClick={() => go("account")}>My dashboard</button>
             ) : (
               <>
-                <button onClick={() => auth()}>Sign in</button>
-                <button onClick={() => auth(undefined, "signup")}>
+                <button onClick={() => location.assign("/login")}>Sign in</button>
+                <button onClick={() => location.assign("/register")}>
                   Join Schoolar
                 </button>
               </>
@@ -801,13 +892,15 @@ export default function Schoolar({ initial }: { initial: State }) {
       </footer>
       <dialog
         ref={dialog}
+        aria-labelledby={modal && modal !== "book" ? "dialog-title" : undefined}
+        aria-label={modal === "book" ? "Book a lesson" : undefined}
         onCancel={close}
         onClick={(e) => {
-          if (e.target === dialog.current) close();
+          if (e.target === dialog.current) dismiss();
         }}
       >
         <div className="inside">
-          <button className="dismiss" onClick={close} aria-label="Close">
+          <button className="dismiss" onClick={dismiss} aria-label="Close">
             <X />
           </button>
           {modal === "book" && teacher ? (
@@ -817,125 +910,12 @@ export default function Schoolar({ initial }: { initial: State }) {
                 const fn = () =>
                   send("book", { id: teacher.id, start }, () => go("account"));
                 if (user) fn();
-                else auth(fn);
+                else auth({ kind: "book", id: teacher.id, start });
               }}
             />
           ) : (
-            modal && (
-              <form
-                key={modal}
-                onSubmit={submit(modal, (s) => {
-                  const next = resume.current;
-                  close();
-                  next?.(s);
-                })}
-              >
-                <h2>
-                  {modal === "forgot"
-                    ? "Forgot password?"
-                    : modal === "reset"
-                      ? "Choose a new password"
-                      : modal === "signup"
-                        ? "Sign up"
-                        : "Log in"}
-                </h2>
-                {notice && <p role="status">{notice}</p>}
-                {modal === "signup" && (
-                  <label>
-                    Full name
-                    <input name="name" required maxLength={60} />
-                  </label>
-                )}
-                {modal !== "reset" && (
-                  <label>
-                    Email
-                    <input type="email" required name="email" />
-                  </label>
-                )}
-                {modal !== "forgot" && (
-                  <label>
-                    Password
-                    <input
-                      required
-                      type="password"
-                      name="password"
-                      placeholder="At least 8 characters"
-                      minLength={8}
-                    />
-                  </label>
-                )}
-                <button disabled={loading} className="btn dark">
-                  {modal === "forgot"
-                    ? "Send reset link"
-                    : modal === "reset"
-                      ? "Update password"
-                      : modal === "signup"
-                        ? "Create account"
-                        : "Log in"}{" "}
-                  <ArrowRight size={18} />
-                </button>
-                {modal === "login" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      inform("");
-                      warn("");
-                      show("forgot");
-                    }}
-                  >
-                    Forgot password?
-                  </button>
-                )}
-                {(modal === "login" || modal === "signup") && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={loading}
-                      onClick={(e) => {
-                        const form = e.currentTarget.form!;
-                        const input = form.elements.namedItem(
-                          "email",
-                        ) as HTMLInputElement;
-                        if (input.reportValidity())
-                          send("resend", { email: input.value });
-                      }}
-                    >
-                      Resend verification email
-                    </button>
-                    <button
-                      className="btn"
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          if (!(await googleLogin()))
-                            warn(
-                              "Google sign-in is currently unavailable. Use your email to continue.",
-                            );
-                        } catch {
-                          warn(
-                            "Unable to connect to Google. Please try again.",
-                          );
-                        }
-                      }}
-                    >
-                      Continue with Google
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    warn("");
-                    inform("");
-                    show(modal === "login" ? "signup" : "login");
-                  }}
-                >
-                  {modal !== "login"
-                    ? "Back to login"
-                    : "New to Schoolar? Sign up"}
-                </button>
-              </form>
-            )
+            modal &&
+            modal !== "book" && <AuthDialog start={modal} finish={finish} />
           )}
           {error && <p role="alert">{error}</p>}
         </div>

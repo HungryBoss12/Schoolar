@@ -22,9 +22,14 @@ export default function TesterExamPage() {
 
 function ExamShell() {
   const attemptId =
-    typeof window === "undefined" ? "" : new URLSearchParams(location.search).get("id") || "";
+    typeof window === "undefined"
+      ? ""
+      : new URLSearchParams(location.search).get("id") || "";
   const [session, setSession] = useState<AttemptSession | null>(null);
-  const [answers, setAnswers] = useState<SectionAnswers>({ responses: {}, flags: {} });
+  const [answers, setAnswers] = useState<SectionAnswers>({
+    responses: {},
+    flags: {},
+  });
   const [now, setNow] = useState(Date.now());
   const [error, setError] = useState("");
   const [saveState, setSaveState] = useState("");
@@ -51,7 +56,9 @@ function ExamShell() {
         }
         setSession(next);
         if (next.current_section_key)
-          setAnswers(readSectionAnswers(next.answers, next.current_section_key));
+          setAnswers(
+            readSectionAnswers(next.answers, next.current_section_key),
+          );
       })
       .catch((cause: unknown) => setError(testingErrorMessage(cause)));
   }, [attemptId]);
@@ -102,8 +109,15 @@ function ExamShell() {
     setError("");
     try {
       if (!frozen)
-        await saveAttemptAnswers(session.attempt_id, session.current_section_key, answers);
-      const next = await advanceOrSubmitSection(session.attempt_id, session.current_section_key);
+        await saveAttemptAnswers(
+          session.attempt_id,
+          session.current_section_key,
+          answers,
+        );
+      const next = await advanceOrSubmitSection(
+        session.attempt_id,
+        session.current_section_key,
+      );
       if (next.status === "submitted" || next.status === "force_ended") {
         location.assign("/tester/results?id=" + next.attempt_id);
         return;
@@ -150,7 +164,8 @@ function ExamShell() {
         <div>
           <p className="account-kicker">{session.test.type.toUpperCase()}</p>
           <h1>
-            {session.test.title} <em>{sectionLabel(session.current_section_key)}</em>
+            {session.test.title}{" "}
+            <em>{sectionLabel(session.current_section_key)}</em>
           </h1>
         </div>
         <p className="exam-timer" aria-live="polite">
@@ -165,8 +180,12 @@ function ExamShell() {
         </p>
       )}
       {error && <p role="alert">{error}</p>}
-      {saveState && !banner && <p role="status">{saveState}</p>}
-      <section className="account-card">
+      {!banner && <p role="status">{saveState}</p>}
+      <section
+        className="account-card"
+        key={session.current_section_key}
+        data-direction="forward"
+      >
         {!session.section ? (
           <p>This section is not available.</p>
         ) : session.test.type === "ielts" ? (
@@ -184,8 +203,14 @@ function ExamShell() {
             onChange={setAnswers}
           />
         )}
-        <button type="button" className="btn dark" disabled={frozen} onClick={() => void advance()}>
-          {session.current_section_key === "writing" || session.current_section_key === "math_m2"
+        <button
+          type="button"
+          className="btn dark"
+          disabled={frozen}
+          onClick={() => void advance()}
+        >
+          {session.current_section_key === "writing" ||
+          session.current_section_key === "math_m2"
             ? "Submit test"
             : "Submit section"}
         </button>

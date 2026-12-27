@@ -2,13 +2,10 @@
 
 import { useState } from "react";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
 import { enterTestByCode, testingErrorMessage } from "../../testing";
 
 export default function TesterEnterPage() {
-  return (
-    <RoleGate allow="tester">{() => <EnterCodeForm />}</RoleGate>
-  );
+  return <RoleGate allow="tester">{() => <EnterCodeForm />}</RoleGate>;
 }
 
 function EnterCodeForm() {
@@ -21,7 +18,7 @@ function EnterCodeForm() {
     setBusy(true);
     setError("");
     try {
-      const session = await enterTestByCode(code);
+      const session = await enterTestByCode(code.replace(/[\s-]/g, ""));
       if (session.status === "submitted" || session.status === "force_ended") {
         location.assign("/tester/results?id=" + session.attempt_id);
         return;
@@ -35,7 +32,6 @@ function EnterCodeForm() {
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="tester" />
       <p className="account-kicker">Tester</p>
       <h1>
         Enter a <em>code</em>
@@ -47,13 +43,23 @@ function EnterCodeForm() {
             Test code
             <input
               value={code}
-              onChange={(event) => setCode(event.target.value)}
+              className="test-code"
+              placeholder="ABCD 1234"
+              onChange={(event) => {
+                setError("");
+                setCode(
+                  event.target.value
+                    .toUpperCase()
+                    .replace(/[\s-]/g, "")
+                    .replace(/^(.{4})(.+)/, "$1 $2"),
+                );
+              }}
               autoComplete="off"
               required
             />
           </label>
           <button className="btn dark" type="submit" disabled={busy}>
-            Start test
+            {busy ? "Checking…" : "Start test"}
           </button>
         </form>
       </section>

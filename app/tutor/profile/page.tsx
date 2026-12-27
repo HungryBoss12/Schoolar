@@ -1,16 +1,24 @@
 "use client";
+import { ConfirmAction, groupNumber } from "../../river-ui";
+import { SaveButton } from "../../river-ui";
 
 import { useEffect, useState } from "react";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
 import { supabase } from "../../supabase";
 
-type Certificate = { id: string; title: string; file_url: string; status: string };
+type Certificate = {
+  id: string;
+  title: string;
+  file_url: string;
+  status: string;
+};
 
 export default function TutorProfilePage() {
   return (
     <RoleGate allow="tutor">
-      {(profile) => <TutorProfileEditor tutorId={profile.id} initial={profile} />}
+      {(profile) => (
+        <TutorProfileEditor tutorId={profile.id} initial={profile} />
+      )}
     </RoleGate>
   );
 }
@@ -31,7 +39,9 @@ function TutorProfileEditor({
   const [name, setName] = useState(initial.full_name ?? "");
   const [bio, setBio] = useState(initial.bio ?? "");
   const [subjects, setSubjects] = useState(initial.subjects.join(", "));
-  const [contact, setContact] = useState(String(initial.contact_details.text ?? ""));
+  const [contact, setContact] = useState(
+    String(initial.contact_details.text ?? ""),
+  );
   const [rate, setRate] = useState("");
   const [certs, setCerts] = useState<Certificate[]>([]);
   const [title, setTitle] = useState("");
@@ -55,16 +65,24 @@ function TutorProfileEditor({
         .select("hourly_rate, teaching_subjects")
         .eq("user_id", tutorId)
         .maybeSingle();
-      if (tutor.data?.hourly_rate != null) setRate(String(tutor.data.hourly_rate));
+      if (tutor.data?.hourly_rate != null)
+        setRate(String(tutor.data.hourly_rate));
       if (tutor.data?.teaching_subjects?.length)
         setSubjects(tutor.data.teaching_subjects.join(", "));
       await loadCerts();
-    })().catch((cause) => setError(cause instanceof Error ? cause.message : "Could not load profile."));
+    })().catch((cause) =>
+      setError(
+        cause instanceof Error ? cause.message : "Could not load profile.",
+      ),
+    );
   }, [tutorId]);
 
   async function save() {
     try {
-      const subjectList = subjects.split(",").map((item) => item.trim()).filter(Boolean);
+      const subjectList = subjects
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
       const profileSave = await supabase()
         .from("profiles")
         .update({
@@ -79,14 +97,16 @@ function TutorProfileEditor({
         .from("tutor_profiles")
         .update({
           teaching_subjects: subjectList,
-          hourly_rate: Number(rate),
+          hourly_rate: Number(rate.replaceAll(" ", "")),
         })
         .eq("user_id", tutorId);
       if (tutorSave.error) throw tutorSave.error;
       setNotice("Profile saved.");
+      return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save.");
     }
+    return false;
   }
 
   async function addCertificate() {
@@ -113,15 +133,20 @@ function TutorProfileEditor({
     }
   }
 
+  const [editing, edit] = useState("");
+  const [draft, rename] = useState("");
   async function editCertificate(cert: Certificate) {
-    const next = prompt("Certificate title", cert.title);
+    const next = draft.trim();
     if (!next) return;
     const { error: updateError } = await supabase()
       .from("tutor_certificates")
       .update({ title: next })
       .eq("id", cert.id);
     if (updateError) setError(updateError.message);
-    else await loadCerts();
+    else {
+      edit("");
+      await loadCerts();
+    }
   }
 
   async function removeCertificate(cert: Certificate) {
@@ -140,20 +165,30 @@ function TutorProfileEditor({
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="tutor" />
+      <p className="account-kicker">Account details</p>
       <h1>
         Tutor <em>profile</em>
       </h1>
-      <section className="account-card">
+      <section className="account-card" onInput={() => setError("")}>
         {error && <p role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
+        {notice && (
+          <p
+            className={notice.includes("saved.") ? "sr-only" : ""}
+            role="status"
+          >
+            {notice}
+          </p>
+        )}
         <label>
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <label>
           Subjects
-          <input value={subjects} onChange={(e) => setSubjects(e.target.value)} />
+          <input
+            value={subjects}
+            onChange={(e) => setSubjects(e.target.value)}
+          />
         </label>
         <label>
           Bio
@@ -161,35 +196,85 @@ function TutorProfileEditor({
         </label>
         <label>
           Hourly rate
-          <input value={rate} onChange={(e) => setRate(e.target.value)} />
+          <input
+            value={groupNumber(rate)}
+            onChange={(e) => setRate(e.target.value.replace(/[\s,-]/g, ""))}
+          />
         </label>
         <label>
           Contact details
-          <textarea value={contact} onChange={(e) => setContact(e.target.value)} />
+          <textarea
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
+          />
         </label>
-        <button type="button" className="btn dark" onClick={() => void save()}>
+        <SaveButton className="btn dark" save={save}>
           Save
-        </button>
+        </SaveButton>
       </section>
-      <section className="account-card">
+      <section className="account-card" onInput={() => setError("")}>
         <h2>Certificates</h2>
-        {certs.map((cert) => (
-          <p key={cert.id}>
-            {cert.title} · {cert.status}{" "}
-            <button type="button" onClick={() => void editCertificate(cert)}>
-              Edit
-            </button>{" "}
-            <button type="button" onClick={() => void removeCertificate(cert)}>
-              Remove
-            </button>
-          </p>
-        ))}
+        {certs.map((cert) =>
+          editing === cert.id ? (
+            <form
+              key={cert.id}
+              data-direction="forward"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void editCertificate(cert);
+              }}
+            >
+              <label>
+                Certificate title
+                <input
+                  required
+                  value={draft}
+                  onChange={(e) => rename(e.target.value)}
+                />
+              </label>
+              <div className="admin-actions">
+                <button type="button" className="btn" onClick={() => edit("")}>
+                  Cancel
+                </button>
+                <button className="btn dark" disabled={!draft.trim()}>
+                  Save title
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="certificate-row" key={cert.id}>
+              {cert.title} · {cert.status}{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  rename(cert.title);
+                  edit(cert.id);
+                }}
+              >
+                Edit
+              </button>{" "}
+              <ConfirmAction
+                label="Remove"
+                question={"Remove " + cert.title + "?"}
+                confirm={() => removeCertificate(cert)}
+              />
+            </div>
+          ),
+        )}
         <label>
           Title
           <input value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
-        <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        <button type="button" className="btn dark" onClick={() => void addCertificate()}>
+        <input
+          aria-label="Certificate file"
+          type="file"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+        <button
+          type="button"
+          className="btn dark"
+          onClick={() => void addCertificate()}
+        >
           Add
         </button>
       </section>

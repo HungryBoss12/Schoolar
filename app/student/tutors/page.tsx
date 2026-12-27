@@ -3,8 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
-import { loadTutorCards, readWeekly, type TutorCard } from "../../booking";
+import { Avatar, Undo, Empty, Skeleton, groupNumber } from "../../river-ui";
+import { Heart, ArrowRight } from "lucide-react";
+import {
+  toggleTutorLike,
+  loadTutorCards,
+  readWeekly,
+  type TutorCard,
+} from "../../booking";
 
 export default function StudentTutorsPage() {
   return (
@@ -21,18 +27,39 @@ function TutorFeed({ studentId }: { studentId: string }) {
   const [likedOnly, setLikedOnly] = useState(false);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [sort, setSort] = useState("rate");
+  const [ready, loaded] = useState(false);
+  const [pending, wait] = useState(false);
+  const [undo, setUndo] = useState<TutorCard | null>(null);
+  async function like(tutor: TutorCard, revert = false) {
+    if (pending) return;
+    wait(true);
+    setError("");
+    try {
+      const liked = await toggleTutorLike(studentId, tutor.id, tutor.liked);
+      const updated = { ...tutor, liked };
+      setTutors((all) => all.map((t) => (t.id === updated.id ? updated : t)));
+      setUndo(revert ? null : updated);
+    } catch {
+      setError("Could not update your liked tutors. Try again.");
+    } finally {
+      wait(false);
+    }
+  }
   const [error, setError] = useState("");
 
   useEffect(() => {
     void loadTutorCards(studentId)
       .then(setTutors)
+      .finally(() => loaded(true))
       .catch((cause) =>
-        setError(cause instanceof Error ? cause.message : "Could not load tutors."),
+        setError(
+          cause instanceof Error ? cause.message : "Could not load tutors.",
+        ),
       );
   }, [studentId]);
 
   const visible = useMemo(() => {
-    const rateCap = Number(maxRate);
+    const rateCap = Number(maxRate.replaceAll(" ", ""));
     return tutors
       .filter((tutor) =>
         subject
@@ -41,19 +68,23 @@ function TutorFeed({ studentId }: { studentId: string }) {
             )
           : true,
       )
-      .filter((tutor) => (maxRate && rateCap > 0 ? (tutor.hourly_rate ?? 0) <= rateCap : true))
+      .filter((tutor) =>
+        maxRate && rateCap > 0 ? (tutor.hourly_rate ?? 0) <= rateCap : true,
+      )
       .filter((tutor) => (likedOnly ? tutor.liked : true))
-      .filter((tutor) => (availableOnly ? !!readWeekly(tutor.availability) : true))
+      .filter((tutor) =>
+        availableOnly ? !!readWeekly(tutor.availability) : true,
+      )
       .sort((a, b) => {
         if (sort === "likes") return Number(b.liked) - Number(a.liked);
-        if (sort === "name") return (a.full_name || "").localeCompare(b.full_name || "");
+        if (sort === "name")
+          return (a.full_name || "").localeCompare(b.full_name || "");
         return (a.hourly_rate ?? 0) - (b.hourly_rate ?? 0);
       });
   }, [tutors, subject, maxRate, likedOnly, availableOnly, sort]);
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="student" />
       <p className="account-kicker">Student</p>
       <h1>
         Find a <em>tutor</em>
@@ -66,7 +97,11 @@ function TutorFeed({ studentId }: { studentId: string }) {
         </label>
         <label>
           Max hourly rate
-          <input value={maxRate} onChange={(e) => setMaxRate(e.target.value)} />
+          <input
+            inputMode="numeric"
+            value={maxRate}
+            onChange={(e) => setMaxRate(groupNumber(e.target.value))}
+          />
         </label>
         <label>
           Sort
@@ -93,24 +128,61 @@ function TutorFeed({ studentId }: { studentId: string }) {
           Has weekly availability
         </label>
       </section>
-      <div className="tutor-feed">
-        {visible.length === 0 ? (
-          <section className="account-card">
-            <p>No published tutors match these filters.</p>
-          </section>
-        ) : (
-          visible.map((tutor) => (
-            <section className="account-card" key={tutor.id}>
+      {!ready ? (
+        <Skeleton />
+      ) : !visible.length ? (
+        <Empty>No published tutors match these filters.</Empty>
+      ) : (
+        <div className="tutor-feed">
+          {visible.map((tutor) => (
+            <section className="account-card feed-item" key={tutor.id}>
+              <div className="between">
+                <Avatar
+                  name={tutor.full_name || "Tutor"}
+                  src={tutor.avatar_url}
+                />
+                <button
+                  type="button"
+                  className="heart"
+                  disabled={pending}
+                  aria-pressed={tutor.liked}
+                  aria-label={
+                    (tutor.liked ? "Unlike " : "Like ") + tutor.full_name
+                  }
+                  onClick={() => void like(tutor)}
+                >
+                  <Heart
+                    key={String(tutor.liked)}
+                    size={20}
+                    fill={tutor.liked ? "currentColor" : "none"}
+                  />
+                </button>
+              </div>
               <h2>{tutor.full_name || "Tutor"}</h2>
-              <p>{tutor.subjects.join(", ") || "No subjects listed"}</p>
-              <p>
-                {tutor.hourly_rate ?? "—"} {tutor.currency}
+              <p className="subjects">
+                {tutor.subjects.join(", ") || "No subjects listed"}
               </p>
-              <Link href={"/student/tutor?id=" + tutor.id}>View profile</Link>
+              <p className="bio">{tutor.bio}</p>
+              <strong>
+                {tutor.hourly_rate?.toLocaleString() ?? "—"} {tutor.currency} /
+                hr
+              </strong>
+              <Link className="btn dark" href={"/student/tutor?id=" + tutor.id}>
+                View profile <ArrowRight size={16} />
+              </Link>
             </section>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
+      {undo && (
+        <Undo
+          message={
+            undo.liked ? "Tutor added to likes" : "Tutor removed from likes"
+          }
+          dismiss={() => setUndo(null)}
+          undo={() => void like(undo, true)}
+        />
+      )}
     </main>
   );
 }

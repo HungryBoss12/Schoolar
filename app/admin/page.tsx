@@ -1,17 +1,39 @@
 "use client";
+import { useRailBadge } from "../workspace-nav";
+import { Metric, Skeleton, Avatar } from "../river-ui";
+import {
+  Clock3,
+  ClipboardCheck,
+  CalendarDays,
+  Users,
+  GraduationCap,
+  Inbox,
+  School,
+} from "lucide-react";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AdminGate from "../admin-gate";
-import WorkspaceNav from "../workspace-nav";
-import { inboxErrorMessage, loadDashboard, type DashboardData } from "../admin-inbox";
+import {
+  inboxErrorMessage,
+  loadDashboard,
+  type DashboardData,
+} from "../admin-inbox";
 import type { Profile } from "../profile";
 
 export default function AdminPage() {
-  return <AdminGate section="dashboard">{(profile) => <Dashboard profile={profile} />}</AdminGate>;
+  return (
+    <AdminGate section="dashboard">
+      {(profile) => <Dashboard profile={profile} />}
+    </AdminGate>
+  );
 }
 
-function metric(data: DashboardData | null, failed: boolean, key: keyof Omit<DashboardData, "audit">) {
+function metric(
+  data: DashboardData | null,
+  failed: boolean,
+  key: keyof Omit<DashboardData, "audit">,
+) {
   if (!data) return failed ? "—" : "…";
   const value = data[key];
   return value == null ? "—" : String(value);
@@ -36,58 +58,68 @@ function Dashboard({ profile }: { profile: Profile }) {
       });
   }, []);
 
+  useRailBadge("/admin/inbox", tutoring ? data?.pending_inbox : null);
   return (
-    <main className="account-shell frame">
-      <WorkspaceNav role="admin" staffRole={profile.role} />
+    <main className="account-shell frame overview">
       <p className="account-kicker">Admin</p>
       <h1>
         What needs <em>action today</em>
       </h1>
       {error && <p role="alert">{error}</p>}
-      <div className="admin-kpis">
-        {tutoring && (
-          <>
-            <div className="admin-kpi">
-              Pending Inbox
-              <strong>{metric(data, failed, "pending_inbox")}</strong>
-            </div>
-            <div className="admin-kpi">
-              Users
-              <strong>{metric(data, failed, "users")}</strong>
-            </div>
-            <div className="admin-kpi">
-              Confirmed tutors
-              <strong>{metric(data, failed, "confirmed_tutors")}</strong>
-            </div>
-          </>
-        )}
-        {testing && (
-          <>
-            <div className="admin-kpi">
-              Testers
-              <strong>{metric(data, failed, "testers")}</strong>
-            </div>
-            <div className="admin-kpi">
-              Live sittings
-              <strong>{metric(data, failed, "live_sittings")}</strong>
-            </div>
-          </>
-        )}
-      </div>
-      <div className="admin-kpis">
-        {tutoring && (
-          <div className="admin-kpi">
-            Recent bookings
-            <strong>{metric(data, failed, "recent_bookings")}</strong>
-          </div>
-        )}
-        {testing && (
-          <div className="admin-kpi">
-            Recent attempts
-            <strong>{metric(data, failed, "recent_attempts")}</strong>
-          </div>
-        )}
-      </div>
+      {!data && !failed ? (
+        <Skeleton />
+      ) : (
+        <div className="admin-kpis">
+          {tutoring && (
+            <>
+              <Metric
+                icon={Inbox}
+                label="Pending Inbox"
+                value={metric(data, failed, "pending_inbox")}
+              />
+              <Metric
+                icon={Users}
+                label="Users"
+                value={metric(data, failed, "users")}
+              />
+              <Metric
+                icon={GraduationCap}
+                label="Confirmed tutors"
+                value={metric(data, failed, "confirmed_tutors")}
+              />
+            </>
+          )}
+          {testing && (
+            <>
+              <Metric
+                icon={School}
+                label="Testers"
+                value={metric(data, failed, "testers")}
+              />
+              <Metric
+                icon={Clock3}
+                label="Live sittings"
+                value={metric(data, failed, "live_sittings")}
+              />
+            </>
+          )}
+
+          {tutoring && (
+            <Metric
+              icon={CalendarDays}
+              label="Recent bookings"
+              value={metric(data, failed, "recent_bookings")}
+            />
+          )}
+          {testing && (
+            <Metric
+              icon={ClipboardCheck}
+              label="Recent attempts"
+              value={metric(data, failed, "recent_attempts")}
+            />
+          )}
+        </div>
+      )}
       <section className="account-card">
         <h2>Quick links</h2>
         <div className="admin-actions">
@@ -135,24 +167,36 @@ function Dashboard({ profile }: { profile: Profile }) {
         ) : data.audit.length === 0 ? (
           <p>No audit entries yet.</p>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>When</th>
-                <th>Action</th>
-                <th>Target</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.audit.map((row) => (
-                <tr key={row.id}>
-                  <td>{new Date(row.created_at).toLocaleString()}</td>
-                  <td>{row.action}</td>
-                  <td>{row.target_user_id || "—"}</td>
+          <div
+            className="table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Data table"
+          >
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Action</th>
+                  <th>Target</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.audit.map((row) => (
+                  <tr key={row.id}>
+                    <td>{new Date(row.created_at).toLocaleString()}</td>
+                    <td>
+                      <span className="audit-name">
+                        <Avatar name={row.action.replaceAll("_", " ")} />
+                        {row.action.replaceAll("_", " ")}
+                      </span>
+                    </td>
+                    <td>{row.target_user_id || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </main>

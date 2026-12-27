@@ -1,5 +1,6 @@
 "use client";
 
+import SchoolarLogo from "../../brand/SchoolarLogo";
 import { useEffect, useState } from "react";
 import { loadSessionProfile, routeForProfile } from "../../profile";
 import { supabase } from "../../supabase";
@@ -34,6 +35,7 @@ export default function AuthCallbackPage() {
 
   return (
     <main className="account-shell frame">
+      <SchoolarLogo tone="light" size={42} />
       <h1>Signing you in</h1>
       {error ? <p role="alert">{error}</p> : <p>Checking your Schoolar account…</p>}
     </main>

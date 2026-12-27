@@ -1,8 +1,9 @@
 "use client";
+import { Trend, Completion } from "./trend";
+import { SaveButton } from "../../river-ui";
 
 import { useEffect, useState } from "react";
 import AdminGate from "../../admin-gate";
-import WorkspaceNav from "../../workspace-nav";
 import type { Profile } from "../../profile";
 import {
   adminErrorMessage,
@@ -16,7 +17,11 @@ import {
 } from "../../admin-testing";
 
 export default function AdminStatsPage() {
-  return <AdminGate section="stats">{(profile) => <StatsPanel profile={profile} />}</AdminGate>;
+  return (
+    <AdminGate section="stats">
+      {(profile) => <StatsPanel profile={profile} />}
+    </AdminGate>
+  );
 }
 
 function StatsPanel({ profile }: { profile: Profile }) {
@@ -41,9 +46,17 @@ function StatsPanel({ profile }: { profile: Profile }) {
   }, []);
 
   useEffect(() => {
+    let current = true;
     void loadStats({ testId, type, from, to })
-      .then(setStats)
-      .catch((cause: unknown) => setError(adminErrorMessage(cause)));
+      .then((data) => {
+        if (current) setStats(data);
+      })
+      .catch((cause: unknown) => {
+        if (current) setError(adminErrorMessage(cause));
+      });
+    return () => {
+      current = false;
+    };
   }, [from, testId, to, type]);
 
   async function openReview(attemptId: string) {
@@ -52,13 +65,27 @@ function StatsPanel({ profile }: { profile: Profile }) {
       const review = await loadWritingReview(attemptId);
       setReviewId(attemptId);
       const responses =
-        review.writing && typeof review.writing === "object" && "responses" in review.writing
+        review.writing &&
+        typeof review.writing === "object" &&
+        "responses" in review.writing
           ? review.writing.responses
           : review.writing;
       setWriting(JSON.stringify(responses, null, 2));
-      setTask1(typeof review.writing_score.task1 === "number" ? String(review.writing_score.task1) : "");
-      setTask2(typeof review.writing_score.task2 === "number" ? String(review.writing_score.task2) : "");
-      setBand(typeof review.writing_score.band === "number" ? String(review.writing_score.band) : "");
+      setTask1(
+        typeof review.writing_score.task1 === "number"
+          ? String(review.writing_score.task1)
+          : "",
+      );
+      setTask2(
+        typeof review.writing_score.task2 === "number"
+          ? String(review.writing_score.task2)
+          : "",
+      );
+      setBand(
+        typeof review.writing_score.band === "number"
+          ? String(review.writing_score.band)
+          : "",
+      );
     } catch (cause) {
       setError(adminErrorMessage(cause));
     }
@@ -66,26 +93,39 @@ function StatsPanel({ profile }: { profile: Profile }) {
 
   async function saveBand() {
     try {
-      await saveWritingBand(reviewId, Number(task1), Number(task2), Number(band));
+      await saveWritingBand(
+        reviewId,
+        Number(task1),
+        Number(task2),
+        Number(band),
+      );
       setNotice("Writing band saved.");
+      return true;
     } catch (cause) {
       setError(adminErrorMessage(cause));
     }
+    return false;
   }
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="admin" staffRole={profile.role} />
       <p className="account-kicker">Admin</p>
       <h1>
         Sitting <em>stats</em>
       </h1>
       {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
-      <section className="account-card">
+      {notice && (
+        <p className={notice.includes("saved.") ? "sr-only" : ""} role="status">
+          {notice}
+        </p>
+      )}
+      <section className="account-card data-filters">
         <label>
           Test
-          <select value={testId} onChange={(event) => setTestId(event.target.value)}>
+          <select
+            value={testId}
+            onChange={(event) => setTestId(event.target.value)}
+          >
             <option value="">All tests</option>
             {tests.map((row) => (
               <option key={row.id} value={row.id}>
@@ -96,7 +136,10 @@ function StatsPanel({ profile }: { profile: Profile }) {
         </label>
         <label>
           Type
-          <select value={type} onChange={(event) => setType(event.target.value)}>
+          <select
+            value={type}
+            onChange={(event) => setType(event.target.value)}
+          >
             <option value="">All</option>
             <option value="ielts">IELTS</option>
             <option value="sat">SAT</option>
@@ -104,11 +147,19 @@ function StatsPanel({ profile }: { profile: Profile }) {
         </label>
         <label>
           From
-          <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+          <input
+            type="date"
+            value={from}
+            onChange={(event) => setFrom(event.target.value)}
+          />
         </label>
         <label>
           To
-          <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+          <input
+            type="date"
+            value={to}
+            onChange={(event) => setTo(event.target.value)}
+          />
         </label>
       </section>
       <div className="admin-kpis">
@@ -122,7 +173,16 @@ function StatsPanel({ profile }: { profile: Profile }) {
         </div>
         <div className="admin-kpi">
           Completion
-          <strong>{stats ? formatMetric(stats.completion_rate) : "—"}</strong>
+          {stats?.completion_rate != null && (
+            <Completion percent={stats.completion_rate} />
+          )}
+          <strong>
+            {stats
+              ? stats.completion_rate == null
+                ? "—"
+                : formatMetric(stats.completion_rate) + "%"
+              : "—"}
+          </strong>
         </div>
         <div className="admin-kpi">
           IELTS average
@@ -137,43 +197,59 @@ function StatsPanel({ profile }: { profile: Profile }) {
           </span>
         </div>
       </div>
+      {stats && <Trend rows={stats.results} />}
       <section className="account-card">
         <h2>Results</h2>
         {!stats || stats.results.length === 0 ? (
           <p>No results in this range.</p>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Tester</th>
-                <th>Test</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Score</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {stats.results.map((row) => (
-                <tr key={row.attempt_id}>
-                  <td>{row.tester_name}</td>
-                  <td>{row.title}</td>
-                  <td>{row.type}</td>
-                  <td>{row.status}</td>
-                  <td>{row.total_score ?? "—"}</td>
-                  <td>
-                    {row.type === "ielts" && row.status === "submitted" ? (
-                      <button type="button" className="btn" onClick={() => void openReview(row.attempt_id)}>
-                        Writing
-                      </button>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
+          <div
+            className="table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Data table"
+          >
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Tester</th>
+                  <th>Test</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Score</th>
+                  <th></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {stats.results.map((row) => (
+                  <tr key={row.attempt_id}>
+                    <td>{row.tester_name}</td>
+                    <td>{row.title}</td>
+                    <td>{row.type}</td>
+                    <td>
+                      <span className={"status-badge status-" + row.status}>
+                        {row.status.replaceAll("_", " ")}
+                      </span>
+                    </td>
+                    <td>{row.total_score ?? "—"}</td>
+                    <td>
+                      {row.type === "ielts" && row.status === "submitted" ? (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => void openReview(row.attempt_id)}
+                        >
+                          Writing
+                        </button>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
       {reviewId && (
@@ -182,19 +258,28 @@ function StatsPanel({ profile }: { profile: Profile }) {
           <pre>{writing}</pre>
           <label>
             Task 1
-            <input value={task1} onChange={(event) => setTask1(event.target.value)} />
+            <input
+              value={task1}
+              onChange={(event) => setTask1(event.target.value)}
+            />
           </label>
           <label>
             Task 2
-            <input value={task2} onChange={(event) => setTask2(event.target.value)} />
+            <input
+              value={task2}
+              onChange={(event) => setTask2(event.target.value)}
+            />
           </label>
           <label>
             Band
-            <input value={band} onChange={(event) => setBand(event.target.value)} />
+            <input
+              value={band}
+              onChange={(event) => setBand(event.target.value)}
+            />
           </label>
-          <button type="button" className="btn dark" onClick={() => void saveBand()}>
+          <SaveButton className="btn dark" save={saveBand}>
             Save band
-          </button>
+          </SaveButton>
         </section>
       )}
     </main>

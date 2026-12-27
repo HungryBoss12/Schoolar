@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "test:smoke": "playwright test -c playwright.prod.config.ts",
     "worker:test": "npm run check && npm run worker:build && playwright test",
-    "worker:admin": "node scripts/worker-admin.mjs"
+    "worker:admin": "node scripts/worker-admin.mjs",
+    "brand": "node scripts/brand.mjs"
   },
   "repository": {
     "type": "git",
@@ -32,12 +33,20 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "@radix-ui/react-alert-dialog": "^1.2.8",
+    "@radix-ui/react-dialog": "^1.3.8",
+    "@radix-ui/react-dropdown-menu": "^2.3.3",
+    "@radix-ui/react-tooltip": "^1.5.3",
     "@supabase/supabase-js": "2.121.0",
     "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "read-excel-file": "^9.3.32"
+    "read-excel-file": "^9.3.32",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

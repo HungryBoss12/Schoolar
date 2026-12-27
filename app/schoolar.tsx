@@ -1,4 +1,5 @@
 "use client";
+import SchoolarLogo from "./brand/SchoolarLogo";
 import { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
@@ -67,18 +68,6 @@ function scrollToSection(destination: "top" | "faq") {
   else target?.scrollIntoView({ block: "center", behavior });
 }
 
-function Logo() {
-  return (
-    <span className="logo">
-      <svg width="43" height="40" viewBox="0 0 48 42" fill="currentColor">
-        <path d="M1 12 24 2l23 10-23 10zM10 19l14 6 14-6v11q-14-4-14 8-1-11-14-8z" />
-        <path d="M4 15v11" stroke="currentColor" strokeWidth="2.5" />
-        <circle cx="4" cy="28" r="2.6" />
-      </svg>
-      Schoolar
-    </span>
-  );
-}
 function PageBanner({
   mock,
   compact,
@@ -422,7 +411,7 @@ export default function Schoolar({ initial }: { initial: State }) {
                         <>
                           <Star
                             size={16}
-                            fill="var(--gold)"
+                            fill="var(--lime)"
                             stroke="var(--ink)"
                             strokeWidth={1.4}
                           />{" "}
@@ -511,7 +500,7 @@ export default function Schoolar({ initial }: { initial: State }) {
           }}
         >
           <button onClick={() => go("home")} aria-label="Schoolar home">
-            <Logo />
+            <SchoolarLogo tone="light" size={48} className="site-logo" />
           </button>
           <nav aria-label="Main navigation" className={menu ? "open" : ""}>
             {(["home", "tutors", "mocks", "teach"] as Page[]).map((k) => (
@@ -536,7 +525,9 @@ export default function Schoolar({ initial }: { initial: State }) {
               </button>
             ) : (
               <>
-                <button onClick={() => location.assign("/login")}>Log in</button>
+                <button onClick={() => location.assign("/login")}>
+                  Log in
+                </button>
                 <button
                   className="btn mint"
                   onClick={() => location.assign("/register")}
@@ -834,7 +825,7 @@ export default function Schoolar({ initial }: { initial: State }) {
             aria-label="Return home"
             onClick={() => go("home")}
           >
-            Schoolar
+            <SchoolarLogo tone="dark" size={150} />
           </button>
           <svg
             className="footer-stars"
@@ -864,7 +855,9 @@ export default function Schoolar({ initial }: { initial: State }) {
               <button onClick={() => go("account")}>My dashboard</button>
             ) : (
               <>
-                <button onClick={() => location.assign("/login")}>Sign in</button>
+                <button onClick={() => location.assign("/login")}>
+                  Sign in
+                </button>
                 <button onClick={() => location.assign("/register")}>
                   Join Schoolar
                 </button>

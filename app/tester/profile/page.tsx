@@ -1,16 +1,18 @@
 "use client";
+import { SaveButton } from "../../river-ui";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
 import { supabase } from "../../supabase";
 import { listMyAttempts, type AttemptSummary } from "../../testing";
 
 export default function TesterProfilePage() {
   return (
     <RoleGate allow="tester">
-      {(profile) => <TesterProfileEditor profileId={profile.id} initial={profile} />}
+      {(profile) => (
+        <TesterProfileEditor profileId={profile.id} initial={profile} />
+      )}
     </RoleGate>
   );
 }
@@ -20,7 +22,11 @@ function TesterProfileEditor({
   initial,
 }: {
   profileId: string;
-  initial: { full_name: string | null; bio: string | null; avatar_url: string | null };
+  initial: {
+    full_name: string | null;
+    bio: string | null;
+    avatar_url: string | null;
+  };
 }) {
   const [name, setName] = useState(initial.full_name ?? "");
   const [bio, setBio] = useState(initial.bio ?? "");
@@ -33,7 +39,9 @@ function TesterProfileEditor({
     void listMyAttempts()
       .then(setAttempts)
       .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : "Could not load results."),
+        setError(
+          cause instanceof Error ? cause.message : "Could not load results.",
+        ),
       );
   }, []);
 
@@ -43,7 +51,9 @@ function TesterProfileEditor({
       let avatar = initial.avatar_url;
       if (file) {
         const path = `${profileId}/${Date.now()}-${file.name.replaceAll(" ", "-")}`;
-        const uploaded = await supabase().storage.from("avatars").upload(path, file, { upsert: true });
+        const uploaded = await supabase()
+          .storage.from("avatars")
+          .upload(path, file, { upsert: true });
         if (uploaded.error) throw uploaded.error;
         avatar = path;
       }
@@ -57,39 +67,60 @@ function TesterProfileEditor({
         .eq("id", profileId);
       if (saveError) throw saveError;
       setNotice("Profile saved.");
+      return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save.");
     }
+    return false;
   }
 
-  const history = attempts.filter((row) => row.status === "submitted" || row.status === "force_ended");
+  const history = attempts.filter(
+    (row) => row.status === "submitted" || row.status === "force_ended",
+  );
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="tester" />
+      <p className="account-kicker">Account details</p>
       <h1>
         Tester <em>profile</em>
       </h1>
-      <section className="account-card">
+      <section className="account-card" onInput={() => setError("")}>
         {error && <p role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
+        {notice && (
+          <p
+            className={notice.includes("saved.") ? "sr-only" : ""}
+            role="status"
+          >
+            {notice}
+          </p>
+        )}
         <label>
           Name
-          <input value={name} onChange={(event) => setName(event.target.value)} />
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
         </label>
         <label>
           Bio
-          <textarea value={bio} onChange={(event) => setBio(event.target.value)} />
+          <textarea
+            value={bio}
+            onChange={(event) => setBio(event.target.value)}
+          />
         </label>
         <label>
           Avatar
-          <input type="file" accept="image/*" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          />
         </label>
-        <button type="button" className="btn dark" onClick={() => void save()}>
+        <SaveButton className="btn dark" save={save}>
           Save
-        </button>
+        </SaveButton>
       </section>
-      <section className="account-card">
+      <section className="account-card" onInput={() => setError("")}>
         <h2>Results history</h2>
         {history.length === 0 ? (
           <p>No past results yet.</p>

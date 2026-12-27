@@ -1,6 +1,9 @@
 "use client";
+import SchoolarLogo from "./brand/SchoolarLogo";
+import { SetIdentity } from "./workspace-nav";
+import { Skeleton } from "./river-ui";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import {
   loadSessionProfile,
   routeForProfile,
@@ -15,6 +18,7 @@ export default function RoleGate({
   allow: RouteTarget["kind"] | RouteTarget["kind"][];
   children: (profile: Profile) => ReactNode;
 }) {
+  const setIdentity = useContext(SetIdentity);
   const allowed = Array.isArray(allow) ? allow : [allow];
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState("");
@@ -38,10 +42,15 @@ export default function RoleGate({
           setError("This account is banned from testing.");
           return;
         }
+        setIdentity(session.profile);
         setProfile(session.profile);
       } catch (cause) {
         if (!cancelled)
-          setError(cause instanceof Error ? cause.message : "Could not load your account.");
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Could not load your account.",
+          );
       }
     })();
     return () => {
@@ -58,7 +67,8 @@ export default function RoleGate({
   if (!profile)
     return (
       <main className="account-shell frame">
-        <p>Loading your Schoolar account…</p>
+        <SchoolarLogo tone="mono" variant="mark" size="lg" />
+        <Skeleton />
       </main>
     );
   return <>{children(profile)}</>;

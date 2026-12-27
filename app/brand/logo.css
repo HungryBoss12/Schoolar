@@ -1,0 +1,74 @@
+.schoolar-logo {
+  --logo-size: var(--logo-default);
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 0.55em;
+  white-space: nowrap;
+  font:
+    600 calc(var(--logo-size) * 0.58)/1 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: -0.025em;
+  color: #193924;
+}
+.schoolar-logo svg {
+  display: block;
+  flex: none;
+  width: auto;
+  height: var(--logo-size);
+}
+.schoolar-logo[data-tone="dark"] {
+  color: white;
+}
+.schoolar-logo[data-tone="dark"] .folio {
+  fill: white;
+}
+@media (prefers-color-scheme: dark) {
+  .schoolar-logo[data-tone="auto"] {
+    color: white;
+  }
+  .schoolar-logo[data-tone="auto"] .folio {
+    fill: white;
+  }
+}
+.schoolar-logo[data-tone="mono"] {
+  color: inherit;
+}
+.schoolar-logo[data-tone="mono"] path {
+  fill: currentColor;
+}
+@media print, (forced-colors: active) {
+  .schoolar-logo[data-tone] {
+    color: CanvasText;
+  }
+  .schoolar-logo[data-tone] path {
+    fill: currentColor;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :is(a, button) .schoolar-logo {
+    transition: scale 190ms var(--settle);
+  }
+  :is(a, button):hover .schoolar-logo {
+    scale: 1.035;
+  }
+}
+.schoolar-logo.site-logo {
+  --logo-size: clamp(37px, 4vw, 48px);
+}
+@media (max-width: 360px) {
+  .schoolar-logo.site-logo {
+    --logo-size: 32px;
+  }
+}
+.schoolar-logo[data-variant="mark"] svg {
+  width: var(--logo-size);
+}
+.footer-wordmark .schoolar-logo {
+  --logo-size: 15.8vw;
+}
+@media (max-width: 600px) {
+  .footer-wordmark .schoolar-logo {
+    --logo-size: 22.5vw;
+  }
+}

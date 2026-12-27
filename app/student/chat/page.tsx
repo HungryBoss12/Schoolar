@@ -1,8 +1,8 @@
 "use client";
+import { Empty } from "../../river-ui";
 
 import { useEffect, useState } from "react";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
 import { supabase } from "../../supabase";
 
 type Conversation = { id: string; tutor_id: string };
@@ -68,12 +68,15 @@ function Chat({ studentId }: { studentId: string }) {
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="student" />
+      <p className="account-kicker">Messages</p>
       <h1>
         Student <em>chat</em>
       </h1>
       {error && <p role="alert">{error}</p>}
       <section className="account-card">
+        {!conversations.length && !error && (
+          <Empty>No conversations yet.</Empty>
+        )}
         {conversations.map((row) => (
           <button key={row.id} type="button" onClick={() => setActive(row.id)}>
             Conversation {row.id.slice(0, 8)}
@@ -84,11 +87,25 @@ function Chat({ studentId }: { studentId: string }) {
         <section className="account-card">
           <div className="chat-log">
             {messages.map((message) => (
-              <p key={message.id}>{message.body}</p>
+              <p
+                className={message.sender_id === studentId ? "mine" : ""}
+                key={message.id}
+              >
+                {message.body}
+              </p>
             ))}
           </div>
-          <textarea value={body} onChange={(e) => setBody(e.target.value)} />
-          <button type="button" className="btn dark" onClick={() => void send()}>
+          <textarea
+            aria-label="Message"
+            placeholder="Write a message"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+          />
+          <button
+            type="button"
+            className="btn dark"
+            onClick={() => void send()}
+          >
             Send
           </button>
         </section>

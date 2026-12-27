@@ -1,0 +1,996 @@
+/* Light River: paper surfaces, evergreen type and a single grain plate. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+:focus-visible {
+  outline: 3px solid var(--river);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+:where(button, a, input, select, textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, a, input, select, textarea):focus-visible {
+  scroll-margin: 6rem;
+}
+body {
+  --rule: var(--line);
+}
+body em,
+.eyebrow,
+.section-heading button,
+.title button,
+.results button,
+.account-kicker,
+.account-shell .step-meta li[aria-current="step"] {
+  color: var(--pine);
+}
+.btn {
+  font-size: 15px;
+  text-decoration: none;
+}
+.btn.dark,
+.top .btn.mint,
+.btn.mint:not(.exam-guide *) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.btn.dark:hover:not(:disabled),
+.top .btn.mint:hover,
+.btn.mint:hover:not(.exam-guide *) {
+  background: var(--pine);
+  color: white;
+}
+.btn.outline,
+.sort-tools select,
+.saved-filter {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn.outline:hover,
+.saved-filter:hover,
+.picks button:hover {
+  background: var(--mist);
+  color: var(--ink);
+}
+.picks button[aria-pressed="true"],
+.saved-filter[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.top {
+  background: var(--mist);
+  color: var(--ink);
+}
+.top header {
+  height: 82px;
+  width: min(89%, 1330px);
+}
+.top nav button:hover,
+.top nav [aria-current="page"],
+.top .actions > button:first-child:not(.btn):hover {
+  color: var(--pine);
+}
+.top nav [aria-current="page"] {
+  font-weight: 800;
+}
+.landing header::before,
+.top nav.open {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.top.landing {
+  background:
+    linear-gradient(
+      180deg,
+      #ffffffc2,
+      transparent 35%,
+      transparent 60%,
+      var(--canvas) 90%
+    ),
+    linear-gradient(120deg, #e5f1f9ee, #e5f1f9d9 60%, #ffffff9e), var(--mesh);
+}
+.landing .booking-hero {
+  padding: clamp(30px, 3.5vw, 55px) 0 72px;
+}
+.booking-hero::after,
+.campus-night:before,
+.campus-night:after {
+  display: none;
+}
+.landing .campus-night {
+  position: absolute;
+  inset: -82px 0 auto;
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: clamp(600px, 51vw, 840px);
+  mask-image: linear-gradient(transparent, #000 21%, #000 86%, transparent);
+}
+.campus-night img {
+  object-fit: fill;
+}
+.promise {
+  position: relative;
+  z-index: 1;
+}
+.promise h1 {
+  font-size: clamp(65px, 6.5vw, 104px);
+  line-height: 0.99;
+}
+.promise em {
+  color: var(--pine);
+}
+.promise p {
+  color: var(--ink);
+  max-width: 29em;
+  font-weight: 530;
+  margin: 25px auto;
+}
+.promise .word-mask svg {
+  height: 16%;
+  bottom: -4%;
+  left: 2%;
+}
+.promise-actions .btn {
+  min-height: 50px;
+  box-shadow: var(--lift);
+  padding: 0 24px;
+}
+.promise-actions .teach-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: absolute;
+  top: calc(100% + 6px);
+  font-size: 14px;
+}
+.landing .try-stage {
+  margin-top: clamp(79px, 7vw, 132px);
+  border-color: #ffffffa8;
+  box-shadow:
+    0 3px 6px #19392410,
+    0 16px 45px #19392421;
+  background: var(--ink);
+  --rule: #e5f1f948;
+}
+.paper-stage {
+  border-radius: 19px;
+}
+.lesson-icon {
+  background: var(--mist);
+  color: var(--pine);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.scroll-paper {
+  bottom: 12px;
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.sample-rate {
+  font-size: 14px;
+}
+.landing .cycle:hover,
+.landing .scroll-paper:hover {
+  background: var(--pine);
+  color: white;
+}
+.top.directory {
+  background:
+    linear-gradient(105deg, var(--mist) 10%, #f7fafce0 55%, #e5f1f9a0),
+    var(--mesh);
+}
+.directory .page-banner p,
+.directory .banner-copy p,
+.teach p,
+.teach .eyebrow,
+.entry-empty p,
+.section-heading button:hover,
+.title button:hover,
+.home .lesson-guide p {
+  color: var(--muted);
+}
+.tear {
+  background: var(--canvas);
+}
+.top .page-banner em {
+  color: var(--pine);
+}
+.home .exam-guide,
+.mocks .exam-guide,
+.school-footer {
+  color: var(--paper);
+  --rule: #e5f1f962;
+  --copy: var(--mist);
+}
+.exam-guide {
+  background:
+    linear-gradient(110deg, var(--ink) 32%, #193924b3 70%, #19392422),
+    var(--mesh);
+  border-radius: 36px;
+}
+.exam-guide :is(.eyebrow, em) {
+  color: #d5f7a4;
+}
+.exam-guide .btn.mint {
+  background: var(--lime);
+  color: var(--ink);
+}
+.home .prep,
+.mocks .prep {
+  color: var(--ink);
+}
+.prep-track div {
+  background: var(--lime);
+}
+.prep label input {
+  min-height: 0;
+}
+.teach-banner,
+.entry-empty {
+  background: linear-gradient(100deg, #fffffffa 20%, #ffffffbb), var(--mesh);
+  box-shadow: var(--lift);
+  border-color: var(--line);
+}
+.teach-banner em,
+.teach em,
+.teach .account-kicker,
+.home .teach-banner p,
+.teach :is(h1, h2) {
+  color: var(--ink);
+}
+main .entry-empty .btn {
+  background: var(--ink);
+  color: white;
+}
+.card {
+  box-shadow: var(--lift);
+}
+.card .picture img,
+.avatar,
+.portrait img {
+  object-fit: cover;
+  object-position: center top;
+}
+.card h3,
+.card .info p,
+.feed-item h2,
+.feed-item .bio {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+  height: 2.6em;
+}
+@media (max-width: 920px) {
+  .landing .campus-night {
+    height: 590px;
+  }
+  .promise h1 {
+    font-size: 8vw;
+  }
+  .promise-actions .btn {
+    padding-inline: 17px;
+  }
+  .top nav.open {
+    box-shadow: var(--lift);
+  }
+}
+@media (max-width: 640px) {
+  .top header {
+    height: 72px;
+    width: 91%;
+  }
+  .landing .booking-hero {
+    padding-top: 28px;
+  }
+  .promise h1 {
+    font-size: min(11vw, 62px);
+  }
+  .promise .word-mask {
+    white-space: nowrap;
+  }
+  .promise p {
+    font-size: 15px;
+    margin: 21px auto 18px;
+    max-width: 91%;
+  }
+  .promise-actions .btn {
+    font-size: 13px;
+    min-height: 46px;
+    padding: 0 14px;
+  }
+  .promise-actions .teach-link {
+    font-size: 13px;
+    top: 100%;
+  }
+  .landing .campus-night {
+    inset: auto 0 auto;
+    top: 172px;
+    height: clamp(226px, 60vw, 350px);
+    mask-image: linear-gradient(transparent, #000 46%, #000 85%, transparent);
+  }
+  .landing .try-stage {
+    margin-top: clamp(110px, 31vw, 165px);
+  }
+  .paper-stage {
+    border-radius: 18px;
+  }
+  .lesson-icon {
+    width: 34px;
+  }
+  .promise .starlight {
+    width: 93%;
+    left: 3%;
+    top: -4%;
+  }
+}
+@media (max-width: 366px) {
+  .promise-actions .btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .promise-actions svg,
+  .lesson-icon {
+    display: none;
+  }
+}
+.landing header::before {
+  opacity: 1;
+  background: color-mix(in srgb, white 95%, var(--mist));
+}
+@media (min-width: 641px) {
+  .landing .campus-night {
+    top: 0;
+    height: clamp(552px, 45vw, 795px);
+    mask-image: linear-gradient(#000 81%, transparent);
+  }
+  .landing .promise-actions .teach-link {
+    position: static;
+    border: 1px solid var(--line);
+    border-radius: 40px;
+    min-height: 50px;
+    padding-inline: 20px;
+    background: #ffffffea;
+  }
+  .landing .promise-actions .teach-link:hover {
+    background: var(--mist);
+  }
+  .promise p {
+    margin-top: 34px;
+  }
+}
+@media (min-width: 921px) {
+  .landing .try-stage {
+    margin-top: clamp(68px, 6vw, 108px);
+  }
+  .landing .promise h1 {
+    font-size: clamp(66px, 6.15vw, 102px);
+  }
+}
+.mocks .exam-guide {
+  max-width: none;
+}
+.exam-guide .prep {
+  --copy: var(--muted);
+}
+.exam-guide .prep p {
+  margin: 10px 0;
+}
+.account-shell.access,
+main.access.frame {
+  min-height: 100dvh;
+  width: min(92%, 530px);
+  padding: clamp(30px, 5vh, 70px) 0 55px;
+}
+body:has(.access) {
+  background:
+    linear-gradient(180deg, #f7fafcc9, #e5f1f9ed 50%, #e5f1f922 85%),
+    url(/river-campus.webp) center bottom/100% auto no-repeat,
+    linear-gradient(120deg, #ffffffd9, #ffffff77),
+    var(--mesh);
+  background-attachment: fixed;
+}
+.access .river-brand {
+  margin: 0 auto 28px;
+}
+.access h1 {
+  text-align: center;
+  font-size: clamp(40px, 4.1vw, 60px);
+  margin: 0 0 26px;
+}
+.access > p,
+.access .account-kicker {
+  color: var(--ink);
+  text-align: center;
+}
+.access > p:last-child {
+  background: #ffffffed;
+  margin: auto;
+  width: fit-content;
+  padding: 8px 16px;
+  border-radius: 30px;
+}
+.access .account-card {
+  box-shadow:
+    0 10px 50px #19392417,
+    0 2px 4px #19392406;
+}
+.access .btn {
+  width: 100%;
+}
+.access .choice-grid {
+  grid-template-columns: 1fr 1fr;
+}
+.access .choice-grid button {
+  min-height: 60px;
+}
+.access .choice-grid .mint {
+  background: var(--mist);
+  color: var(--ink);
+}
+.access form {
+  margin: 0;
+}
+.access:has(.step-meta) {
+  width: min(91%, 680px);
+}
+.access .step-meta {
+  padding: 10px 14px;
+  background: #ffffffdb;
+  border-radius: 18px;
+}
+.account-card .test-code {
+  letter-spacing: 0.12em;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.workspace .account-card:has(.test-code) {
+  background: linear-gradient(112deg, white 56%, #ffffffa6), var(--mesh);
+}
+.workspace .account-card:has(.test-code) form {
+  margin: 0;
+  max-width: 410px;
+}
+.workspace .account-card:has(> table),
+.workspace .account-card:has(> .table-scroll) {
+  min-width: 0;
+}
+.table-scroll {
+  overflow: auto;
+  max-width: 100%;
+  scroll-padding: 14px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 8px,
+    #000 calc(100% - 8px),
+    transparent
+  );
+}
+.admin-table {
+  font-size: 14px;
+  overflow-wrap: normal;
+}
+.admin-table th,
+.admin-table td {
+  padding: 14px 13px;
+}
+.admin-table th {
+  background: var(--canvas);
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 13px;
+}
+.admin-table td {
+  max-width: 30ch;
+  overflow-wrap: anywhere;
+  min-width: 85px;
+}
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.admin-table tbody tr:hover {
+  background: var(--canvas);
+}
+.admin-table td .btn {
+  padding: 0 12px;
+  min-height: 38px;
+}
+.audit-name .portrait {
+  width: 34px;
+  font-size: 12px;
+}
+.admin-actions {
+  align-items: center;
+}
+.account-shell > .admin-actions {
+  margin-bottom: 20px;
+}
+.admin-inbox {
+  align-items: start;
+}
+.admin-inbox-card {
+  border-radius: 10px;
+}
+.admin-inbox-card.is-active {
+  background: var(--mist);
+}
+.admin-preview {
+  background: var(--canvas);
+  padding: 16px;
+  border-radius: 10px;
+}
+.exam-area {
+  background: var(--canvas);
+  min-height: 100dvh;
+}
+.exam-area .account-shell {
+  padding-top: 26px;
+  width: min(92%, 1200px);
+  font-size: 17px;
+}
+.exam-area .exam-top {
+  height: auto;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: var(--canvas);
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.exam-area h1 {
+  margin: 4px 0;
+  font-size: clamp(25px, 3vw, 42px);
+}
+.exam-area .exam-timer {
+  color: var(--ink);
+  font-weight: 750;
+  font-size: clamp(18px, 2.4vw, 26px);
+  white-space: nowrap;
+}
+.exam-area .exam-passage {
+  line-height: 1.78;
+  white-space: pre-line;
+  padding: 10px;
+  scrollbar-gutter: stable;
+}
+.exam-area .exam-passage p {
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.exam-area .exam-stack {
+  align-content: start;
+  gap: 24px;
+}
+.exam-area .exam-question {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  font-size: 17px;
+}
+.exam-area .exam-choice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 9px;
+}
+.exam-choice:has(:checked),
+.exam-choice:hover {
+  background: var(--mist);
+}
+.exam-area textarea {
+  min-height: 255px;
+}
+.sat-nav-item,
+.exam-banner {
+  border-radius: 10px;
+}
+.sat-nav-item.current {
+  background: var(--ink);
+  color: white;
+}
+.exam-area .sat-nav {
+  grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+}
+.exam-area .sat-nav-item {
+  min-height: 42px;
+}
+.exam-area p[role="status"] {
+  min-height: 1.6em;
+}
+@media (max-width: 900px) {
+  .admin-inbox {
+    grid-template-columns: 1fr;
+  }
+  .admin-inbox > section:first-child {
+    max-height: 40vh;
+    overflow: auto;
+  }
+}
+@media (max-width: 640px) {
+  body:has(.access) {
+    background-size:
+      auto,
+      auto 36vh,
+      auto,
+      auto;
+  }
+  .account-shell .btn {
+    padding-inline: 13px;
+  }
+  .access .account-card {
+    padding: 20px;
+  }
+  .account-shell .admin-actions .btn {
+    font-size: 13px;
+  }
+  .exam-area .exam-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .exam-area .exam-passage {
+    max-height: 38vh;
+  }
+  .exam-area .exam-question {
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    button,
+    .btn,
+    a,
+    .rail-links a,
+    input,
+    textarea,
+    select,
+    summary,
+    .admin-table tr,
+    .exam-choice
+  ) {
+    transition:
+      color 180ms var(--settle),
+      background-color 190ms var(--settle),
+      border-color 190ms var(--settle),
+      box-shadow 200ms var(--settle),
+      opacity 180ms var(--settle),
+      scale 165ms var(--settle);
+  }
+  .landing button {
+    transition:
+      color 180ms var(--settle),
+      background-color 190ms var(--settle),
+      border-color 190ms var(--settle),
+      box-shadow 200ms var(--settle),
+      scale 165ms var(--settle);
+  }
+  button:enabled:active,
+  a.btn:active,
+  .rail-links a:active,
+  summary:active {
+    scale: 0.97;
+  }
+  .workspace main,
+  .access,
+  .account-card,
+  .admin-kpi,
+  .admin-preview,
+  .status-badge,
+  .admin-table tbody tr,
+  .chat-log p,
+  .activity,
+  .quiet,
+  .undo-toast,
+  [role="alert"],
+  .save-action span:last-child,
+  .admin-inbox-card,
+  .week-day p,
+  .spotlight {
+    animation: river-in 220ms var(--settle) backwards;
+  }
+  .account-shell [data-direction] {
+    animation: river-step 230ms var(--settle) backwards;
+  }
+  [data-direction="back"] {
+    --start: -14px;
+  }
+  .heart[aria-pressed="true"] svg,
+  .liked svg {
+    animation: heart-pop 240ms var(--settle);
+  }
+  .portrait img,
+  .card img,
+  .banner-art img,
+  .lesson-guide img,
+  .teach-banner img {
+    animation: focus-photo 260ms var(--settle);
+  }
+  .skeleton span {
+    animation: river-pulse 1.2s ease-in-out infinite alternate;
+  }
+  .exam-area .account-card:not([data-direction]) {
+    animation: none;
+  }
+}
+.skeleton {
+  display: grid;
+  gap: 16px;
+}
+.skeleton span {
+  border-radius: 15px;
+  background: #1939240d;
+  height: 115px;
+}
+.skeleton span:first-child {
+  height: 36px;
+  width: 45%;
+}
+.skeleton span:nth-child(2) {
+  animation-delay: 130ms;
+}
+.skeleton span:last-child {
+  animation-delay: 260ms;
+}
+@keyframes river-pulse {
+  to {
+    opacity: 0.48;
+  }
+}
+@keyframes river-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes river-step {
+  from {
+    opacity: 0;
+    transform: translateX(var(--start, 14px));
+  }
+}
+@keyframes focus-photo {
+  from {
+    opacity: 0.4;
+    filter: blur(5px);
+  }
+}
+@keyframes heart-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.data-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  align-items: end;
+}
+.data-filters > :not(label) {
+  grid-column: 1/-1;
+}
+.sitting-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+}
+.sitting-grid article {
+  background: var(--canvas);
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  border-radius: 18px;
+}
+.sitting-grid article h2,
+.sitting-grid article p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  height: 2.6em;
+  line-height: 1.3;
+}
+.sitting-grid article b {
+  color: var(--pine);
+  font-size: 13px;
+}
+.chat-log .mine {
+  justify-self: end;
+  background: var(--ink);
+  color: white;
+  border-radius: 16px 16px 4px;
+}
+/* Shared dashboard spacing and compact chart/table arrangements. */
+.workspace .spotlight {
+  max-width: none;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 137px;
+  margin-bottom: 18px;
+}
+.workspace .spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/river-campus.webp) right 66% / 100% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent 26%, black);
+  opacity: 0.54;
+}
+.workspace .admin-kpis {
+  margin-bottom: 18px;
+}
+.activity-grid .account-card {
+  margin-bottom: 0;
+}
+.account-shell .admin-kpi strong {
+  font-variant-numeric: tabular-nums;
+}
+.account-shell .feed-item {
+  gap: 12px;
+  margin: 0;
+}
+.account-shell .feed-item h2 {
+  height: 1.3em;
+  -webkit-line-clamp: 1;
+}
+.account-shell .feed-item .bio {
+  line-height: 1.4;
+  height: 2.8em;
+}
+.account-shell .sitting-grid article {
+  background: linear-gradient(135deg, #ffffffca, var(--canvas)), var(--mesh);
+}
+.admin-actions .btn.dark {
+  background: var(--ink);
+  color: white;
+}
+.exam-area .sat-layout .sat-nav {
+  display: grid;
+  position: static;
+  width: 100%;
+  padding: 0;
+  background: none;
+  justify-items: stretch;
+}
+.exam-area .sat-nav .sat-nav-item {
+  width: 100%;
+}
+.school-footer {
+  --copy: var(--mist);
+}
+.riverside {
+  background: linear-gradient(var(--canvas), var(--ink) 45%);
+}
+:is(.handbook, .parts) details[open] summary,
+:is(.handbook, .parts) summary:hover,
+.application-flow > .between button {
+  color: var(--pine);
+}
+@media (min-width: 1024px) {
+  .workspace .admin-kpis:has(> :nth-child(7)) {
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .admin-kpis:has(> :nth-child(7)) .admin-kpi {
+    grid-column: span 3;
+  }
+  .admin-kpis:has(> :nth-child(7)) .admin-kpi:nth-child(-n + 3) {
+    grid-column: span 4;
+  }
+  .workspace-filters {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .workspace-filters label {
+    grid-column: span 2;
+  }
+  .workspace-filters label:has(input[type="checkbox"]) {
+    grid-column: auto/span 2;
+  }
+  .workspace .data-filters:has(> label:nth-of-type(5)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .workspace .spotlight:before {
+    background-size: cover;
+    opacity: 0.32;
+  }
+  .spotlight p {
+    max-width: 23ch;
+  }
+  .drawer[open] {
+    animation: none;
+  }
+}
+.decision {
+  padding: 24px;
+  box-shadow: var(--lift);
+}
+.decision h2 {
+  margin-bottom: 24px;
+}
+.admin-table td {
+  min-width: 125px;
+}
+.admin-table td:first-child {
+  min-width: 154px;
+}
+.admin-table td.admin-actions {
+  min-width: 152px;
+}
+@media (max-width: 640px) {
+  .account-shell .data-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .data-filters > label:first-of-type:nth-last-of-type(odd) {
+    grid-column: 1/-1;
+  }
+  .data-filters input[type="date"] {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+}
+.rail-links a {
+  grid-template-columns: 20px minmax(0, 1fr) 24px;
+  gap: 9px;
+}
+.rail-links i {
+  justify-self: center;
+}
+.rail-links small {
+  background: var(--mist);
+  font-weight: 730;
+  font-size: 12px;
+  color: var(--ink);
+  border-radius: 20px;
+  text-align: center;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.admin-kpi:has(.completion) {
+  position: relative;
+}
+.admin-kpi .completion {
+  position: absolute;
+  bottom: 8px;
+  right: 9px;
+  margin: 0;
+  width: 35px;
+}
+.access .entry-help[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail-links small,
+  .sitting-grid article,
+  .entry-help:not([hidden]) {
+    animation: river-in 190ms var(--settle);
+  }
+  .workspace main:has(h1) {
+    animation: river-step 230ms var(--settle);
+  }
+}

@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from "react";
 import AdminGate from "../../admin-gate";
-import WorkspaceNav from "../../workspace-nav";
-import { hierarchyErrorMessage, listAuditLogs, type AuditRow } from "../../admin-hierarchy";
+import {
+  hierarchyErrorMessage,
+  listAuditLogs,
+  type AuditRow,
+} from "../../admin-hierarchy";
 import type { Profile } from "../../profile";
 
 export default function AdminAuditPage() {
-  return <AdminGate section="audit">{(profile) => <AuditPanel profile={profile} />}</AdminGate>;
+  return (
+    <AdminGate section="audit">
+      {(profile) => <AuditPanel profile={profile} />}
+    </AdminGate>
+  );
 }
 
 function AuditPanel({ profile }: { profile: Profile }) {
@@ -22,34 +29,40 @@ function AuditPanel({ profile }: { profile: Profile }) {
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="admin" staffRole={profile.role} />
       <p className="account-kicker">Admin</p>
       <h1>
         Audit <em>logs</em>
       </h1>
       {error && <p role="alert">{error}</p>}
-      <section className="account-card">
+      <section className="account-card data-filters">
         {rows.length === 0 ? (
           <p>No audit entries yet.</p>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>When</th>
-                <th>Action</th>
-                <th>Target</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>{new Date(row.created_at).toLocaleString()}</td>
-                  <td>{row.action}</td>
-                  <td>{row.target_user_id || "—"}</td>
+          <div
+            className="table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Data table"
+          >
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Action</th>
+                  <th>Target</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <td>{new Date(row.created_at).toLocaleString()}</td>
+                    <td>{row.action}</td>
+                    <td>{row.target_user_id || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </main>

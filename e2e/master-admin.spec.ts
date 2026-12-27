@@ -11,10 +11,16 @@ import {
 } from "./supabase-admin";
 
 test.describe("master admin", () => {
-  test("manages admins, enforces a single master, and hides secrets", async ({ page }) => {
+  test("manages admins, enforces a single master, and hides secrets", async ({
+    page,
+  }) => {
     loadE2eEnv();
     const state = bindRun();
-    await login(page, requireEnv("E2E_MASTER_EMAIL"), requireEnv("E2E_MASTER_PASSWORD"));
+    await login(
+      page,
+      requireEnv("E2E_MASTER_EMAIL"),
+      requireEnv("E2E_MASTER_PASSWORD"),
+    );
     await expect(page.getByText("Master Admin")).toBeVisible();
     const adminNav = page.getByRole("navigation", { name: "Admin" });
     await expect(adminNav.getByRole("link", { name: "Admins" })).toBeVisible();
@@ -24,11 +30,13 @@ test.describe("master admin", () => {
     const createdEmail = e2eEmail("created-padmin");
     rememberAccount(createdEmail);
     await page.goto("/admin/admins");
+    await page.getByRole("button", { name: "Add admin" }).click();
     await page.getByLabel("Name").fill("E2E Created Padmin");
     await page.getByLabel("Email").fill(createdEmail);
     await page.getByLabel("Password").fill(E2E_PASSWORD);
     await page.getByRole("button", { name: "Create admin" }).click();
     await expect(page.getByText("Admin account created.")).toBeVisible();
+    await page.getByRole("button", { name: "Done" }).click();
     await expect(page.getByText(createdEmail)).toBeVisible();
 
     const promoteEmail = e2eEmail("promote-me");
@@ -41,14 +49,20 @@ test.describe("master admin", () => {
       is_banned: false,
       onboarding_completed: true,
     });
-    await page.getByLabel("User id").fill(promoteId);
+    await page.getByRole("button", { name: "Add admin" }).click();
+    await page.getByRole("button", { name: "Promote existing" }).click();
+    await page.getByLabel("User ID").fill(promoteId);
     await page.getByRole("button", { name: /Promote to/ }).click();
     await expect(page.getByText("Account promoted.")).toBeVisible();
 
     const createdRow = page.locator("tr", { hasText: createdEmail });
-    await createdRow.getByRole("button", { name: "Switch type" }).click();
-    await expect(createdRow.getByText("tadmin")).toBeVisible();
-    await createdRow.getByRole("button", { name: "Revoke" }).click();
+    await createdRow.getByRole("button").click();
+    await page.getByLabel("Admin role").selectOption("tadmin");
+    await page.getByRole("button", { name: "Save role" }).click();
+    await expect(createdRow.getByText("TAdmin")).toBeVisible();
+    await createdRow.getByRole("button").click();
+    await page.getByRole("button", { name: "Revoke" }).click();
+    await page.getByRole("button", { name: "Confirm revoke" }).click();
     await expect(page.getByText(createdEmail)).toHaveCount(0);
 
     const secondEmail = e2eEmail("second-master");
@@ -65,7 +79,9 @@ test.describe("master admin", () => {
       }),
     });
     expect(inserted.res.ok).toBeFalsy();
-    expect(JSON.stringify(inserted.body)).toMatch(/profiles_single_master_admin_idx|duplicate|unique/i);
+    expect(JSON.stringify(inserted.body)).toMatch(
+      /profiles_single_master_admin_idx|duplicate|unique/i,
+    );
 
     const session = await passwordLogin(
       requireEnv("E2E_MASTER_EMAIL"),
@@ -77,12 +93,19 @@ test.describe("master admin", () => {
     expect(status.ok()).toBeTruthy();
     const body = await status.json();
     expect(Object.keys(body).sort()).toEqual(
-      ["clickConfigured", "clickMode", "supabaseServiceConfigured", "webhookUrls"].sort(),
+      [
+        "clickConfigured",
+        "clickMode",
+        "supabaseServiceConfigured",
+        "webhookUrls",
+      ].sort(),
     );
     expect(typeof body.clickConfigured).toBe("boolean");
     expect(typeof body.supabaseServiceConfigured).toBe("boolean");
     const raw = JSON.stringify(body);
-    expect(raw).not.toMatch(/service_role|SUPABASE_SERVICE_ROLE_KEY|CLICK_SECRET|sb_secret/i);
+    expect(raw).not.toMatch(
+      /service_role|SUPABASE_SERVICE_ROLE_KEY|CLICK_SECRET|sb_secret/i,
+    );
     void state;
   });
 });

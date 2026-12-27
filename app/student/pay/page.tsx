@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
 import BookingStatus from "../../booking-status";
 import {
   bookingErrorMessage,
@@ -13,22 +12,22 @@ import {
 import { supabase } from "../../supabase";
 
 export default function StudentPayPage() {
-  return (
-    <RoleGate allow="student">
-      {() => <PayPanel />}
-    </RoleGate>
-  );
+  return <RoleGate allow="student">{() => <PayPanel />}</RoleGate>;
 }
 
 function PayPanel() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [error, setError] = useState("");
   const bookingId =
-    typeof window === "undefined" ? "" : new URLSearchParams(location.search).get("id") || "";
+    typeof window === "undefined"
+      ? ""
+      : new URLSearchParams(location.search).get("id") || "";
 
   useEffect(() => {
     void loadBookings()
-      .then((rows) => setBooking(rows.find((row) => row.id === bookingId) ?? null))
+      .then((rows) =>
+        setBooking(rows.find((row) => row.id === bookingId) ?? null),
+      )
       .catch((cause) => setError(bookingErrorMessage(cause)));
   }, [bookingId]);
 
@@ -63,7 +62,8 @@ function PayPanel() {
         confirmed?: boolean;
         error?: string;
       };
-      if (!prepared.ok) throw new Error(payload.error || "Click is unavailable.");
+      if (!prepared.ok)
+        throw new Error(payload.error || "Click is unavailable.");
       if (payload.mode === "stub" && payload.confirmed) {
         location.assign("/student/schedules");
         return;
@@ -76,7 +76,6 @@ function PayPanel() {
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="student" />
       <h1>
         Payment <em>step</em>
       </h1>
@@ -89,10 +88,18 @@ function PayPanel() {
         ) : (
           <>
             <BookingStatus booking={booking} />
-            <button type="button" className="btn dark" onClick={() => void payClick()}>
+            <button
+              type="button"
+              className="btn dark"
+              onClick={() => void payClick()}
+            >
               Via Click
             </button>
-            <button type="button" className="btn" onClick={() => void payOther()}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void payOther()}
+            >
               Via other
             </button>
           </>

@@ -1,13 +1,13 @@
 .directory {
   background:
-    radial-gradient(ellipse at 74% 52%, var(--green), transparent 54%),
+    radial-gradient(ellipse at 74% 52%, var(--pine), transparent 54%),
     var(--ink);
 }
 .directory header button {
   min-height: 44px;
 }
 .directory button:focus-visible {
-  outline: 3px solid var(--mint);
+  outline: 3px solid var(--lime);
   outline-offset: 4px;
 }
 
@@ -21,7 +21,7 @@
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-      color-mix(in srgb, var(--mint) 20%, transparent) 1px,
+      color-mix(in srgb, var(--lime) 20%, transparent) 1px,
       transparent 1.3px
     )
     0 0 / 23px 23px;
@@ -70,7 +70,7 @@
   font-size: 16px;
 }
 .tutor-search input:focus {
-  outline: 3px solid var(--mint);
+  outline: 3px solid var(--lime);
   outline-offset: 3px;
 }
 .tutor-search svg {
@@ -91,7 +91,7 @@
   aspect-ratio: 1.68;
   object-fit: cover;
   border-radius: 150px 150px 32px 32px;
-  box-shadow: 10px -9px var(--sea);
+  box-shadow: 10px -9px var(--mist);
 }
 .banner-art .pencil-stars {
   left: -9%;
@@ -126,7 +126,7 @@
   padding: 9px;
   width: 40px;
   height: 40px;
-  color: var(--green);
+  color: var(--pine);
   border-radius: 50%;
 }
 main.tutors,
@@ -182,7 +182,7 @@ main.mocks {
   background: var(--rule);
 }
 .saved-filter[aria-pressed="true"] {
-  background: var(--mint);
+  background: var(--lime);
   color: var(--ink);
 }
 .results {
@@ -202,13 +202,13 @@ main.mocks {
   font-size: 16px;
   letter-spacing: 0;
   vertical-align: middle;
-  color: var(--green);
+  color: var(--pine);
   background: var(--soft);
   border-radius: 30px;
   padding: 4px 10px;
 }
 .results button {
-  color: var(--mint);
+  color: var(--lime);
   min-height: 44px;
 }
 .tutors .card {
@@ -244,7 +244,7 @@ main.mocks {
 }
 .view-lesson b,
 .view-lesson svg:last-child {
-  color: var(--green);
+  color: var(--pine);
 }
 .mock-entry {
   max-width: none;
@@ -254,13 +254,13 @@ main.mocks {
   align-items: start;
 }
 .seat-entry {
-  background: var(--mint);
+  background: var(--lime);
   border-radius: 26px;
   --pad: clamp(24px, 3vw, 48px);
 }
 .pass-header {
   padding: var(--pad) var(--pad) 0;
-  color: var(--green);
+  color: var(--pine);
   font-weight: 700;
 }
 .pass-copy {
@@ -279,7 +279,7 @@ main.mocks {
 .pass-action::before,
 .pass-action::after {
   content: "";
-  background: var(--green);
+  background: var(--pine);
   position: absolute;
   top: -15px;
   width: 28px;
@@ -297,7 +297,7 @@ main.mocks {
 }
 .pass-action .btn:hover:not(:disabled) {
   color: var(--paper);
-  background: var(--green);
+  background: var(--pine);
 }
 .parts h2,
 .sittings h2 {
@@ -319,7 +319,7 @@ main.mocks {
 }
 .parts summary svg:last-child {
   margin-left: auto;
-  transition: transform 0.3s;
+  transition: transform 230ms var(--settle);
 }
 .parts details[open] summary svg:last-child {
   transform: rotate(45deg);
@@ -463,13 +463,13 @@ main.mocks {
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  color: var(--mint);
+  color: var(--lime);
 }
 .directory-loading::before {
   content: "";
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--mint);
+  background: var(--lime);
   border: 4px solid var(--soft);
 }

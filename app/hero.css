@@ -1,5 +1,5 @@
 .landing {
-  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --out: var(--settle);
   --slide: 250ms;
   --swap: 230ms;
   isolation: isolate;
@@ -43,7 +43,7 @@
   height: clamp(100px, 11vw, 180px);
   pointer-events: none;
   z-index: -1;
-  background: linear-gradient(transparent, var(--green) 99%);
+  background: linear-gradient(transparent, var(--pine) 99%);
 }
 .campus-night {
   position: absolute;
@@ -64,7 +64,7 @@
   left: 7%;
   width: 2px;
   height: 2px;
-  color: var(--gold);
+  color: var(--lime);
   border-radius: 50%;
   box-shadow:
     14vw 6vh,
@@ -105,7 +105,7 @@
   width: 129%;
   left: -14.5%;
   top: 4%;
-  fill: var(--gold);
+  fill: var(--lime);
   pointer-events: none;
 }
 .starlight path {
@@ -163,7 +163,7 @@ em.word-mask {
   width: 44px;
   border: 1px solid var(--rule);
   border-radius: 50%;
-  color: var(--mint);
+  color: var(--lime);
   background: var(--ink);
 }
 .scroll-paper {
@@ -205,14 +205,14 @@ em.word-mask {
   padding: 3px;
   border-radius: 32px;
   background: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--mint) 34%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lime) 34%, transparent);
 }
 .scene-options:before {
   content: "";
   position: absolute;
   inset: 3px auto 3px 3px;
   width: calc((100% - 6px) / 3);
-  background: var(--mint);
+  background: var(--lime);
   border-radius: 28px;
   z-index: -1;
   transition: transform var(--slide) var(--out);
@@ -299,8 +299,8 @@ em.word-mask {
   transition: opacity 160ms;
 }
 .sample-slots button[aria-pressed="true"] {
-  background: var(--mint);
-  border-color: var(--sea);
+  background: var(--lime);
+  border-color: var(--mist);
 }
 .sample-slots button[aria-pressed="true"] svg {
   opacity: 1;
@@ -348,7 +348,7 @@ em.word-mask {
   content: "";
   position: absolute;
   inset: 0;
-  border: 2px solid var(--sea);
+  border: 2px solid var(--mist);
   border-left-color: transparent;
   border-radius: 50%;
   opacity: 0;
@@ -370,7 +370,7 @@ em.word-mask {
   border-radius: 10px;
 }
 .section-tabs [aria-pressed="true"] {
-  background: var(--green);
+  background: var(--pine);
   color: var(--paper);
 }
 .sample-answers {
@@ -406,7 +406,7 @@ em.word-mask {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--mint);
+  background: var(--lime);
   border-radius: inherit;
   z-index: -1;
 }
@@ -423,7 +423,7 @@ em.word-mask {
   width: 23%;
   right: -2%;
   top: 1%;
-  color: var(--mint);
+  color: var(--lime);
 }
 .pencil-stars {
   width: 8%;
@@ -438,24 +438,24 @@ em.word-mask {
 }
 @media (hover: hover) and (pointer: fine) {
   .scene-options button[aria-pressed="false"]:hover {
-    color: var(--mint);
+    color: var(--lime);
   }
   .cycle:hover,
   .scroll-paper:hover {
     color: var(--paper);
-    background-color: var(--green);
-    border-color: var(--mint);
+    background-color: var(--pine);
+    border-color: var(--lime);
   }
   .section-tabs button:hover,
   .sample-slots button:hover {
-    border-color: var(--green);
+    border-color: var(--pine);
   }
 }
 .landing button:active {
-  box-shadow: inset 0 0 0 2px var(--sea);
+  box-shadow: inset 0 0 0 2px var(--mist);
 }
 .landing button:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--lime);
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--ink);
 }
@@ -544,12 +544,6 @@ em.word-mask {
   .landing header {
     width: 94%;
     gap: 5px;
-  }
-  .landing .logo {
-    font-size: 20px;
-  }
-  .landing .logo svg {
-    width: 27px;
   }
   .landing .actions {
     gap: 6px;
@@ -650,7 +644,7 @@ em.word-mask {
   .promise p,
   .promise-actions,
   .try-stage {
-    animation: hero-in 600ms var(--out) backwards;
+    animation: hero-in 260ms var(--out) backwards;
   }
   em.word-mask {
     animation-delay: 75ms;
@@ -665,16 +659,16 @@ em.word-mask {
     animation-delay: 220ms;
   }
   .word-mask svg {
-    animation: ink 550ms cubic-bezier(0.56, 0, 0.18, 1) 390ms backwards;
+    animation: ink 250ms cubic-bezier(0.56, 0, 0.18, 1) 390ms backwards;
   }
   .campus-night {
-    animation: enter 800ms ease-out;
+    animation: enter 260ms ease-out;
   }
   /* Let the scenery lag behind the page without moving the preview controls. */
   @supports (animation-timeline: scroll(root)) and (animation-range: 0 85vh) {
     .campus-night {
       animation:
-        enter 800ms ease-out,
+        enter 260ms ease-out,
         campus-drift linear both;
       animation-timeline: auto, scroll(root);
       animation-range:

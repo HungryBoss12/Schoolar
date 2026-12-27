@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import AdminGate from "../../admin-gate";
-import WorkspaceNav from "../../workspace-nav";
 import type { Profile } from "../../profile";
 import {
   collectLinks,
@@ -26,7 +25,11 @@ const tabs: Array<[InboxFilter, string]> = [
 ];
 
 export default function AdminInboxPage() {
-  return <AdminGate section="inbox">{(profile) => <InboxPanel profile={profile} />}</AdminGate>;
+  return (
+    <AdminGate section="inbox">
+      {(profile) => <InboxPanel profile={profile} />}
+    </AdminGate>
+  );
 }
 
 function InboxPanel({ profile }: { profile: Profile }) {
@@ -44,7 +47,9 @@ function InboxPanel({ profile }: { profile: Profile }) {
   }
 
   useEffect(() => {
-    void refresh(filter).catch((cause: unknown) => setError(inboxErrorMessage(cause)));
+    void refresh(filter).catch((cause: unknown) =>
+      setError(inboxErrorMessage(cause)),
+    );
   }, [filter]);
 
   async function openItem(id: string) {
@@ -76,9 +81,18 @@ function InboxPanel({ profile }: { profile: Profile }) {
       return;
     }
     try {
-      const next = await reviewTutorSubmission(item.id, decision, reason, publish);
+      const next = await reviewTutorSubmission(
+        item.id,
+        decision,
+        reason,
+        publish,
+      );
       setItem(next);
-      setNotice(decision === "approved" ? "Submission approved." : "Submission rejected.");
+      setNotice(
+        decision === "approved"
+          ? "Submission approved."
+          : "Submission rejected.",
+      );
       await refresh();
     } catch (cause) {
       setError(inboxErrorMessage(cause));
@@ -97,11 +111,15 @@ function InboxPanel({ profile }: { profile: Profile }) {
     }
   }
 
-  const external = item ? [...collectLinks(item.contact_details), ...collectLinks(item.misc_details)] : [];
+  const external = item
+    ? [
+        ...collectLinks(item.contact_details),
+        ...collectLinks(item.misc_details),
+      ]
+    : [];
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="admin" staffRole={profile.role} />
       <p className="account-kicker">Admin</p>
       <h1>
         Tutor <em>inbox</em>
@@ -132,7 +150,11 @@ function InboxPanel({ profile }: { profile: Profile }) {
               <button
                 key={row.id}
                 type="button"
-                className={item?.id === row.id ? "admin-inbox-card is-active" : "admin-inbox-card"}
+                className={
+                  item?.id === row.id
+                    ? "admin-inbox-card is-active"
+                    : "admin-inbox-card"
+                }
                 onClick={() => void openItem(row.id)}
               >
                 <strong>{row.full_name || "Unnamed tutor"}</strong>
@@ -181,7 +203,11 @@ function InboxPanel({ profile }: { profile: Profile }) {
                     <li key={cert.id}>
                       {cert.title} · {cert.status}{" "}
                       {links[cert.id] ? (
-                        <a href={links[cert.id]} target="_blank" rel="noreferrer">
+                        <a
+                          href={links[cert.id]}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           Open file
                         </a>
                       ) : (
@@ -197,7 +223,8 @@ function InboxPanel({ profile }: { profile: Profile }) {
                   <ul>
                     {item.rejections.map((row) => (
                       <li key={row.id}>
-                        {row.submission_type}: {row.admin_reason || "No reason stored"}
+                        {row.submission_type}:{" "}
+                        {row.admin_reason || "No reason stored"}
                       </li>
                     ))}
                   </ul>
@@ -207,7 +234,10 @@ function InboxPanel({ profile }: { profile: Profile }) {
                 <>
                   <label>
                     Reason
-                    <textarea value={reason} onChange={(event) => setReason(event.target.value)} />
+                    <textarea
+                      value={reason}
+                      onChange={(event) => setReason(event.target.value)}
+                    />
                   </label>
                   {item.submission_type !== "certificate_update" && (
                     <label>
@@ -220,7 +250,11 @@ function InboxPanel({ profile }: { profile: Profile }) {
                     </label>
                   )}
                   <div className="admin-actions">
-                    <button type="button" className="btn dark" onClick={() => void decide("approved")}>
+                    <button
+                      type="button"
+                      className="btn dark"
+                      onClick={() => void decide("approved")}
+                    >
                       Approve
                     </button>
                     <button
@@ -235,7 +269,11 @@ function InboxPanel({ profile }: { profile: Profile }) {
                 </>
               )}
               {item.tutor_status === "confirmed" && (
-                <button type="button" className="btn" onClick={() => void togglePublished()}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void togglePublished()}
+                >
                   {item.published ? "Unpublish tutor" : "Publish tutor"}
                 </button>
               )}

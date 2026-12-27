@@ -1,3 +1,4 @@
+import SchoolarLogo from "./brand/SchoolarLogo";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Eye, EyeOff, MailCheck } from "lucide-react";
 import { act } from "schoolar-api";
@@ -131,6 +132,7 @@ export default function AuthDialog({
   }
   return (
     <div className="auth-flow" ref={panel} aria-busy={loading}>
+      {!inbox && <SchoolarLogo variant="mark" tone="light" size={40} />}
       {inbox && <MailCheck className="entry-icon" aria-hidden size={30} />}
       <h2 key={mode} id="dialog-title" tabIndex={inbox ? -1 : undefined}>
         {titles[mode]}

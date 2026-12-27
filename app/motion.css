@@ -15,22 +15,22 @@
     animation: none;
   }
   ::view-transition-old(schoolar-header) {
-    animation: fade-away 100ms ease-out both;
+    animation: fade-away 150ms var(--settle) both;
   }
   ::view-transition-new(schoolar-header) {
-    animation: enter 130ms ease-out both;
+    animation: enter 150ms var(--settle) both;
   }
   :root:active-view-transition-type(
       page-forward,
       page-back
     )::view-transition-old(root) {
-    animation: page-out 195ms ease-out both;
+    animation: page-out 195ms var(--settle) both;
   }
   :root:active-view-transition-type(
       page-forward,
       page-back
     )::view-transition-new(root) {
-    animation: page-in 320ms var(--settle) both;
+    animation: page-in 260ms var(--settle) both;
   }
   :root:active-view-transition-type(page-back)::view-transition-image-pair(
       root
@@ -48,18 +48,18 @@
     view-transition-class: tutor-tile;
   }
   :root:active-view-transition-type(tutor-results)::view-transition-group(*) {
-    animation-duration: 280ms;
+    animation-duration: 260ms;
     animation-timing-function: var(--settle);
   }
   :root:active-view-transition-type(tutor-results)::view-transition-old(root),
   :root:active-view-transition-type(tutor-results)::view-transition-new(root) {
-    animation-duration: 140ms;
+    animation-duration: 150ms;
   }
   /* Unlike ordinary pseudo-elements, view-transition snapshots have a
      pseudo-element tree where :only-child matches unpaired snapshots. */
   /* stylelint-disable selector-no-unmatchable */
   ::view-transition-old(.tutor-tile):only-child {
-    animation: tile-out 140ms ease-out both;
+    animation: tile-out 150ms var(--settle) both;
   }
   ::view-transition-new(.tutor-tile):only-child {
     animation: detail-in 220ms var(--settle) 40ms backwards;
@@ -90,13 +90,13 @@
   .application-flow > .between,
   .dashboard > .between,
   .sittings > h2 {
-    animation: detail-in 300ms var(--settle);
+    animation: detail-in 260ms var(--settle);
   }
   .page-banner .frame > div > p,
   .teach-gate > div > p,
   .intent-step > p,
   .dashboard > p {
-    animation: detail-in 300ms var(--settle) 40ms backwards;
+    animation: detail-in 260ms var(--settle) 40ms backwards;
   }
   .banner-art,
   .teach-gate ol,
@@ -109,14 +109,14 @@
   .seat-entry,
   .directory-tools,
   .sittings > .panel {
-    animation: detail-in 320ms var(--settle) 65ms backwards;
+    animation: detail-in 260ms var(--settle) 65ms backwards;
   }
   .intent-options > button + button,
   .application-preview,
   .teach-gate .entry-actions,
   .parts,
   .tutors .cards {
-    animation: detail-in 320ms var(--settle) 105ms backwards;
+    animation: detail-in 260ms var(--settle) 105ms backwards;
   }
   .photo-note {
     animation: mark-in 260ms var(--settle) 200ms backwards;
@@ -149,10 +149,10 @@
     animation: dialog-in 230ms var(--settle);
   }
   dialog[open]::backdrop {
-    animation: enter 170ms ease-out;
+    animation: enter 170ms var(--settle);
   }
   dialog[data-closing]::backdrop {
-    animation: fade-away 120ms ease-out both;
+    animation: fade-away 150ms var(--settle) both;
   }
   .auth-flow :is(h2, form, .inbox-actions),
   .auth-flow h2 + p,
@@ -190,7 +190,7 @@
     animation: mark-in 240ms var(--settle);
   }
   .like:not(.liked) svg {
-    animation: enter 170ms ease-out;
+    animation: enter 170ms var(--settle);
   }
   dialog .btn[data-ready="true"] svg {
     animation: mark-in 200ms var(--settle);
@@ -209,7 +209,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 3px;
-    background: var(--mint);
+    background: var(--lime);
     animation: sending 950ms ease-in-out infinite;
   }
   .slot-grid label,
@@ -217,45 +217,45 @@
   :is(input, textarea, select),
   summary {
     transition:
-      background-color 150ms ease-out,
-      border-color 150ms ease-out,
-      color 150ms ease-out;
+      background-color 150ms var(--settle),
+      border-color 150ms var(--settle),
+      color 150ms var(--settle);
   }
   .tutor-search svg,
   .entry-field label,
   .step-meta small {
     transition:
-      color 160ms ease-out,
-      opacity 160ms ease-out;
+      color 160ms var(--settle),
+      opacity 160ms var(--settle);
   }
   .tutor-search:focus-within svg,
   .entry-field:focus-within label {
-    color: var(--green);
+    color: var(--pine);
   }
   .step-meta small:empty {
     opacity: 0;
   }
   .seats button.selected,
   .sample-slots button[aria-pressed="true"] {
-    animation: press-in 160ms ease-out;
+    animation: press-in 160ms var(--settle);
   }
   button:enabled:active > svg {
     opacity: 0.68;
   }
   .card::after,
   button > svg {
-    transition: opacity 140ms ease-out;
+    transition: opacity 150ms var(--settle);
   }
   .btn:enabled:active,
   .sort-tools button:active,
   .picks button:active,
   .like:active {
-    animation: press-in 150ms ease-out;
+    scale: 0.97;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .picture img {
-      transition: transform 350ms var(--settle);
+      transition: transform 260ms var(--settle);
     }
     .card:hover .picture img {
       transform: scale(1.025);
@@ -268,7 +268,7 @@
     .scroll-paper svg {
       transition:
         transform 210ms var(--settle),
-        opacity 140ms ease-out;
+        opacity 150ms var(--settle);
     }
     .btn:enabled:hover .lucide-arrow-right,
     .card:hover .view-lesson svg:last-child,
@@ -303,7 +303,7 @@
     header nav {
       transform-origin: top;
       transition:
-        opacity 150ms ease-out,
+        opacity 150ms var(--settle),
         transform 200ms var(--settle),
         display 200ms allow-discrete;
     }

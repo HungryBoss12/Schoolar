@@ -1,10 +1,18 @@
 "use client";
+import { Brand } from "../../workspace-nav";
+import { useDirection } from "../../river-ui";
 
 import { useState } from "react";
 import RoleGate from "../../role-gate";
 import { supabase } from "../../supabase";
 
-const steps = ["Name & Surname", "Subjects", "Profile details", "Review", "Submit"] as const;
+const steps = [
+  "Name & Surname",
+  "Subjects",
+  "Profile details",
+  "Review",
+  "Submit",
+] as const;
 
 export default function StudentOnboardingPage() {
   return (
@@ -22,6 +30,7 @@ export default function StudentOnboardingPage() {
 
 function StudentStepper({ userId }: { userId: string }) {
   const [step, setStep] = useState(0);
+  const direction = useDirection(step);
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [subjects, setSubjects] = useState("");
@@ -71,7 +80,8 @@ function StudentStepper({ userId }: { userId: string }) {
   }
 
   return (
-    <main className="account-shell frame">
+    <main className="account-shell frame access" onInput={() => setError("")}>
+      <Brand />
       <p className="account-kicker">Student onboarding</p>
       <h1>
         Set up your <em>profile</em>
@@ -83,18 +93,31 @@ function StudentStepper({ userId }: { userId: string }) {
           </li>
         ))}
       </ol>
-      <section className="account-card step-content">
+      <section
+        key={step}
+        data-direction={direction}
+        onInput={() => setError("")}
+        className="account-card step-content"
+      >
         <h2>{steps[step]}</h2>
         {error && <p role="alert">{error}</p>}
         {step === 0 && (
           <>
             <div className="entry-field">
               <label htmlFor="student-first">Name</label>
-              <input id="student-first" value={first} onChange={(e) => setFirst(e.target.value)} />
+              <input
+                id="student-first"
+                value={first}
+                onChange={(e) => setFirst(e.target.value)}
+              />
             </div>
             <div className="entry-field">
               <label htmlFor="student-last">Surname</label>
-              <input id="student-last" value={last} onChange={(e) => setLast(e.target.value)} />
+              <input
+                id="student-last"
+                value={last}
+                onChange={(e) => setLast(e.target.value)}
+              />
             </div>
           </>
         )}
@@ -112,7 +135,12 @@ function StudentStepper({ userId }: { userId: string }) {
         {step === 2 && (
           <div className="entry-field">
             <label htmlFor="student-bio">Profile details</label>
-            <textarea id="student-bio" rows={5} value={bio} onChange={(e) => setBio(e.target.value)} />
+            <textarea
+              id="student-bio"
+              rows={5}
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+            />
           </div>
         )}
         {step >= 3 && (
@@ -144,7 +172,12 @@ function StudentStepper({ userId }: { userId: string }) {
               Continue
             </button>
           ) : (
-            <button type="button" className="btn dark" disabled={busy} onClick={() => void submit()}>
+            <button
+              type="button"
+              className="btn dark"
+              disabled={busy}
+              onClick={() => void submit()}
+            >
               {busy ? "Submitting…" : "Submit"}
             </button>
           )}

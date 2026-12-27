@@ -17,7 +17,6 @@ import {
   Calculator,
 } from "lucide-react";
 import { useHeroSurface, usePreviewClock } from "./hero-motion";
-import "./hero.css";
 
 const SAMPLE = {
   slots: ["10:00 AM", "2:00 PM", "4:30 PM"],
@@ -60,7 +59,7 @@ export function Marks() {
         className="pencil-stars"
         viewBox="0 0 80 100"
         fill="none"
-        stroke="var(--gold)"
+        stroke="var(--lime)"
         strokeWidth="3"
         strokeLinejoin="round"
       >
@@ -70,7 +69,7 @@ export function Marks() {
         className="pencil-rays"
         viewBox="0 0 66 60"
         fill="none"
-        stroke="var(--gold)"
+        stroke="var(--lime)"
         strokeWidth="5"
         strokeLinecap="round"
       >
@@ -107,10 +106,16 @@ function ExamRoom({
       <div
         className={"section-tabs" + (kind === "ielts" ? " three" : "")}
         role="group"
-        aria-label={kind === "ielts" ? "Sample IELTS sections" : "Sample SAT modules"}
+        aria-label={
+          kind === "ielts" ? "Sample IELTS sections" : "Sample SAT modules"
+        }
       >
         {parts.map((label, i) => (
-          <button key={label} aria-pressed={part === i} onClick={() => select(i)}>
+          <button
+            key={label}
+            aria-pressed={part === i}
+            onClick={() => select(i)}
+          >
             {label}
           </button>
         ))}
@@ -134,13 +139,21 @@ function ExamRoom({
           )}
         </div>
         {writing ? (
-          <p>Write your responses to both tasks. Your drafts save as you type.</p>
+          <p>
+            Write your responses to both tasks. Your drafts save as you type.
+          </p>
         ) : kind === "ielts" ? (
-          <div className="answer-cells" role="group" aria-label="40 numbered answer spaces">
+          <div
+            className="answer-cells"
+            role="group"
+            aria-label="40 numbered answer spaces"
+          >
             {Array.from({ length: 40 }, (_, i) => (
               <span
                 key={i}
-                className={started && SAMPLE.answers.includes(i + 1) ? "answered" : ""}
+                className={
+                  started && SAMPLE.answers.includes(i + 1) ? "answered" : ""
+                }
               >
                 {i + 1}
               </span>
@@ -148,8 +161,8 @@ function ExamRoom({
           </div>
         ) : (
           <p>
-            {parts[part]} is timed on the server. Objective answers score when you submit the
-            module.
+            {parts[part]} is timed on the server. Objective answers score when
+            you submit the module.
           </p>
         )}
       </div>
@@ -207,10 +220,16 @@ function Preview() {
     sceneId === "lesson"
       ? slot === null
         ? "Tutoring. Choose a sample time to preview a lesson."
-        : "Sample 60-minute lesson at " + SAMPLE.slots[slot] + ". No booking made."
+        : "Sample 60-minute lesson at " +
+          SAMPLE.slots[slot] +
+          ". No booking made."
       : sceneId === "ielts"
-        ? "IELTS mock. " + ieltsParts[part] + ". The server timer runs for this section."
-        : "Digital SAT mock. " + satParts[part] + ". The server timer runs for this module.";
+        ? "IELTS mock. " +
+          ieltsParts[part] +
+          ". The server timer runs for this section."
+        : "Digital SAT mock. " +
+          satParts[part] +
+          ". The server timer runs for this module.";
   return (
     <div
       ref={root}
@@ -267,7 +286,11 @@ function Preview() {
         <button
           className="cycle"
           aria-label={
-            reduced ? "Reset sample preview" : stopped ? "Play preview" : "Pause preview"
+            reduced
+              ? "Reset sample preview"
+              : stopped
+                ? "Play preview"
+                : "Pause preview"
           }
           onClick={() => (reduced ? scene(sceneId) : toggle())}
         >
@@ -284,17 +307,23 @@ function Preview() {
         {sceneId === "lesson" ? (
           <div key="lesson" className="lesson-sample">
             <div className="preview-title">
-              <img src="/0.webp" alt="" width="40" height="40" />
+              <span className="lesson-icon">
+                <GraduationCap size={24} />
+              </span>
               <div>
-                Slot-locked hour
-                <small>Hourly rate shown on the tutor profile</small>
+                Choose a lesson time
+                <small>Preview a one-hour booking</small>
               </div>
               <span className="lesson-length">
                 <Clock3 size={14} />
                 60 min
               </span>
             </div>
-            <div className="sample-slots" role="group" aria-label="Preview a 60-minute lesson">
+            <div
+              className="sample-slots"
+              role="group"
+              aria-label="Preview a 60-minute lesson"
+            >
               {SAMPLE.slots.map((time, i) => (
                 <button
                   key={time}
@@ -341,7 +370,11 @@ function Preview() {
           </div>
         )}
       </div>
-      <span className="preview-status" aria-live={manual ? "polite" : "off"} aria-atomic="true">
+      <span
+        className="preview-status"
+        aria-live={manual ? "polite" : "off"}
+        aria-atomic="true"
+      >
         {status}
       </span>
     </div>
@@ -378,22 +411,34 @@ export default function Hero({
               </span>
             </em>
           </h1>
-          <p>Book a verified peer tutor, or sit a timed IELTS or Digital SAT mock with a test code.</p>
+          <p>
+            Book one-on-one lessons with verified peer tutors or take a timed
+            mock test at your school.
+          </p>
           <div className="promise-actions">
             <button className="btn mint" onClick={() => go("tutors")}>
               Find a tutor <ArrowRight size={20} />
             </button>
-            <button className="btn outline" onClick={() => go("teach")}>
-              Become a tutor
-            </button>
-            <button className="btn outline" onClick={() => location.assign("/login")}>
+
+            <button
+              className="btn outline"
+              onClick={() => location.assign("/login")}
+            >
               <FileText size={19} /> Enter a mock code
+            </button>
+            <button className="teach-link" onClick={() => go("teach")}>
+              Become a tutor <ArrowRight size={15} />
             </button>
           </div>
         </div>
         <picture className="campus-night" aria-hidden="true">
-          <source media="(max-width: 640px)" srcSet="/campus-night-mobile.webp" />
-          <img src="/campus-night.webp" alt="" width="1983" height="793" fetchPriority="high" />
+          <img
+            src="/river-campus.webp"
+            alt=""
+            width="1983"
+            height="793"
+            fetchPriority="high"
+          />
         </picture>
         <Preview />
       </div>
@@ -404,7 +449,9 @@ export default function Hero({
           const main = document.querySelector<HTMLElement>("main.home");
           main?.focus({ preventScroll: true });
           main?.scrollIntoView({
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "instant"
+              : "smooth",
           });
         }}
       >

@@ -1,4 +1,6 @@
 "use client";
+import { useValidation } from "../fields";
+import { Brand } from "../workspace-nav";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -7,6 +9,7 @@ import { loadSessionProfile, routeForProfile } from "../profile";
 import { supabase } from "../supabase";
 
 export default function LoginPage() {
+  const { field, validate, help } = useValidation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -21,8 +24,9 @@ export default function LoginPage() {
     })();
   }, []);
 
-  async function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!validate(event.currentTarget)) return;
     setBusy(true);
     setError("");
     const { error: signError } = await supabase().auth.signInWithPassword({
@@ -47,13 +51,16 @@ export default function LoginPage() {
     const started = await googleLogin();
     if (!started) {
       setBusy(false);
-      setError("Google sign-in is currently unavailable. Use your email to continue.");
+      setError(
+        "Google sign-in is currently unavailable. Use your email to continue.",
+      );
     }
   }
 
   return (
-    <main className="account-shell frame">
-      <p className="account-kicker">Schoolar</p>
+    <main className="account-shell frame access" onInput={() => setError("")}>
+      <Brand />
+
       <h1>
         Welcome <em>back</em>
       </h1>
@@ -65,14 +72,20 @@ export default function LoginPage() {
             {error}
           </p>
         )}
-        <button type="button" className="btn google-entry" disabled={busy} onClick={() => void google()}>
+        <button
+          type="button"
+          className="btn google-entry"
+          disabled={busy}
+          onClick={() => void google()}
+        >
           <span aria-hidden>G</span>Continue with Google
         </button>
         <div className="or-email">or use email</div>
-        <form onSubmit={(event) => void submit(event)}>
+        <form noValidate onSubmit={(event) => void submit(event)}>
           <div className="entry-field">
             <label htmlFor="login-email">Email</label>
             <input
+              {...field("email")}
               id="login-email"
               type="email"
               autoComplete="email"
@@ -80,10 +93,12 @@ export default function LoginPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
+            {help("email")}
           </div>
           <div className="entry-field">
             <label htmlFor="login-password">Password</label>
             <input
+              {...field("password")}
               id="login-password"
               type="password"
               autoComplete="current-password"
@@ -92,6 +107,7 @@ export default function LoginPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
+            {help("password")}
           </div>
           <button className="btn dark" disabled={busy} type="submit">
             {busy ? "Please wait…" : "Log in"}

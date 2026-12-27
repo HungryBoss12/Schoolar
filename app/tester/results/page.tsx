@@ -3,8 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
-import { getAttemptSession, sectionLabel, testingErrorMessage, type AttemptSession } from "../../testing";
+import {
+  getAttemptSession,
+  sectionLabel,
+  testingErrorMessage,
+  type AttemptSession,
+} from "../../testing";
 
 export default function TesterResultsPage() {
   return <RoleGate allow="tester">{() => <ResultsPanel />}</RoleGate>;
@@ -26,7 +30,9 @@ function scoreText(value: unknown) {
 
 function ResultsPanel() {
   const attemptId =
-    typeof window === "undefined" ? "" : new URLSearchParams(location.search).get("id") || "";
+    typeof window === "undefined"
+      ? ""
+      : new URLSearchParams(location.search).get("id") || "";
   const [session, setSession] = useState<AttemptSession | null>(null);
   const [error, setError] = useState("");
 
@@ -42,7 +48,6 @@ function ResultsPanel() {
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="tester" />
       <p className="account-kicker">Tester</p>
       <h1>
         Test <em>results</em>

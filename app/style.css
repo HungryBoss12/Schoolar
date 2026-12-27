@@ -1,20 +1,37 @@
 :root {
-  --ink: #002f29;
-  --green: #06453b;
-  --mint: #85efd2;
-  --sea: #69d9bb;
-  --gold: #ffda80;
+  --ink: #193924;
+  --forest: #5e8647;
+  --lime: #9ac44b;
+  --river: #5fa1cf;
+  --mist: #e5f1f9;
   --paper: #ffffff;
-  --soft: color-mix(in srgb, var(--mint) 25%, var(--paper));
-  --muted: color-mix(in srgb, var(--ink) 76%, var(--paper));
-  --on-dark: color-mix(in srgb, var(--mint) 25%, var(--paper));
-  --line: color-mix(in srgb, var(--ink) 24%, transparent);
-  --rule: color-mix(in srgb, var(--mint) 36%, transparent);
+  --canvas: #f7fafc;
+  --pine: color-mix(in srgb, var(--forest) 55%, var(--ink));
+  --link: color-mix(in srgb, var(--river) 48%, #092637);
+  --soft: var(--mist);
+  --muted: color-mix(in srgb, var(--ink) 76%, var(--mist));
+  --on-dark: var(--mist);
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --rule: color-mix(in srgb, var(--mist) 37%, transparent);
+  --lift: 0 2px 4px #19392406, 0 10px 36px #19392409;
+  --grain: url("/river-grain.svg");
+  --mesh:
+    var(--grain),
+    radial-gradient(ellipse at 84% 104%, #e5f1f9ab, transparent 50%),
+    radial-gradient(ellipse at 25% -30%, #5e8647b0, transparent 58%),
+    linear-gradient(
+      143deg,
+      var(--ink) 15%,
+      var(--forest) 43%,
+      var(--lime) 54%,
+      var(--river) 76%,
+      var(--mist) 98%
+    );
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 @media (forced-colors: none) {
   :root {
-    scrollbar-color: var(--sea) var(--ink);
+    scrollbar-color: var(--forest) var(--mist);
     scrollbar-width: thin;
   }
 }
@@ -24,11 +41,11 @@
 }
 body {
   margin: 0;
-  background: var(--green);
-  color: var(--paper);
-  --copy: var(--on-dark);
-  --action: var(--mint);
-  --label: var(--ink);
+  background: var(--canvas);
+  color: var(--ink);
+  --copy: var(--muted);
+  --action: var(--ink);
+  --label: var(--paper);
   font:
     500 16px/1.5 "DM Sans Variable",
     sans-serif;
@@ -74,7 +91,7 @@ select {
   opacity: 1;
 }
 ::selection {
-  background: var(--gold);
+  background: var(--lime);
   color: var(--ink);
 }
 :focus-visible {
@@ -107,7 +124,6 @@ header,
 .row,
 nav,
 .buttons,
-.logo,
 .btn,
 .rating,
 .title button,
@@ -125,15 +141,8 @@ header {
   position: relative;
   z-index: 5;
 }
-.logo {
-  font-size: 30px;
-  font-weight: 850;
-  letter-spacing: -1.45px;
-  gap: 8px;
-}
-header .logo svg,
 nav [aria-current="page"] {
-  color: var(--mint);
+  color: var(--lime);
 }
 nav {
   gap: clamp(22px, 2.8vw, 46px);
@@ -146,7 +155,7 @@ nav button,
 }
 nav button:hover,
 .actions > button:first-child:not(.btn):hover {
-  color: var(--mint);
+  color: var(--lime);
 }
 .mobile {
   display: none;
@@ -169,14 +178,14 @@ nav button:hover,
   white-space: nowrap;
 }
 .btn:hover:not(:disabled) {
-  background: var(--sea);
+  background: var(--mist);
 }
 .btn.mint {
-  background: var(--mint);
+  background: var(--lime);
   color: var(--ink);
 }
 .btn.mint:hover {
-  background: var(--sea);
+  background: var(--mist);
 }
 header .btn {
   min-height: 44px;
@@ -197,7 +206,7 @@ header .btn {
   color: var(--label);
 }
 .btn.dark:hover:not(:disabled) {
-  background: var(--sea);
+  background: var(--mist);
   color: var(--ink);
 }
 h1,
@@ -217,7 +226,7 @@ em {
     italic 1.21em/0.99 "Instrument Serif",
     serif;
   letter-spacing: -0.025em;
-  color: var(--mint);
+  color: var(--lime);
 }
 em span {
   position: relative;
@@ -225,7 +234,7 @@ em span {
 em svg {
   width: 100%;
   height: auto;
-  fill: var(--gold);
+  fill: var(--lime);
   position: absolute;
   bottom: -4%;
   left: 3%;
@@ -239,7 +248,7 @@ em svg {
   width: 100%;
   height: 49px;
   bottom: 0;
-  background: var(--green);
+  background: var(--canvas);
   mask: url(/edge.svg) center/100% 100% no-repeat;
   z-index: 3;
 }
@@ -264,11 +273,11 @@ h2 {
   width: 0.83em;
   vertical-align: top;
   margin: -0.14em 0 0 0.18em;
-  color: var(--mint);
+  color: var(--lime);
 }
 .title button {
   gap: 10px;
-  color: var(--mint);
+  color: var(--lime);
   font-weight: 700;
 }
 .title button:hover {
@@ -299,7 +308,7 @@ article {
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: var(--sea);
+  background: var(--mist);
 }
 .picture img {
   width: 100%;
@@ -333,7 +342,7 @@ article {
 }
 .liked,
 .like:hover {
-  background: var(--mint);
+  background: var(--lime);
 }
 .info {
   padding: 19px;
@@ -343,7 +352,7 @@ article {
   margin: 0;
 }
 .info h3 svg {
-  fill: var(--green);
+  fill: var(--pine);
   stroke: var(--paper);
 }
 .info p {
@@ -463,7 +472,7 @@ fieldset label {
 input[type="checkbox"] {
   width: 17px;
   min-height: 17px;
-  accent-color: var(--green);
+  accent-color: var(--pine);
 }
 .panel {
   background: var(--paper);
@@ -480,7 +489,7 @@ input[type="checkbox"] {
   display: block;
   z-index: 5;
   border-radius: 12px;
-  background: var(--gold);
+  background: var(--lime);
   color: var(--ink);
   margin: 12px auto;
 }
@@ -504,7 +513,7 @@ summary {
   background: var(--soft);
 }
 .seats .assigned {
-  background: var(--green);
+  background: var(--pine);
   color: var(--paper);
 }
 .seats .selected {
@@ -568,7 +577,7 @@ summary {
     display: grid;
     position: absolute;
     top: 90%;
-    background: var(--green);
+    background: var(--pine);
     width: 100%;
     padding: 25px;
     justify-items: start;
@@ -588,13 +597,6 @@ summary {
   }
   header {
     height: 75px;
-  }
-  .logo {
-    font-size: 24px;
-    gap: 5px;
-  }
-  .logo svg {
-    width: 33px;
   }
   .actions {
     gap: 12px;
@@ -686,9 +688,6 @@ summary {
   header .btn {
     padding: 0 11px;
   }
-  .logo {
-    font-size: 22px;
-  }
   .info h3 {
     font-size: 15px;
   }
@@ -767,7 +766,7 @@ summary {
   position: absolute;
   inset: -2px;
   border-radius: 24px;
-  border: 2px solid var(--sea);
+  border: 2px solid var(--mist);
   pointer-events: none;
   opacity: 0;
 }
@@ -777,10 +776,10 @@ summary {
 /* Preserve native disclosure semantics and animate the variable-height answer. */
 :is(.handbook, .parts) summary:hover,
 :is(.handbook, .parts) details[open] summary {
-  color: var(--mint);
+  color: var(--lime);
 }
 .handbook summary svg {
-  transition: transform 0.3s;
+  transition: transform 230ms var(--settle);
 }
 .handbook details[open] svg {
   transform: rotate(45deg);
@@ -792,9 +791,9 @@ summary {
     overflow: clip;
     opacity: 0;
     transition:
-      block-size 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+      block-size 250ms var(--settle),
       opacity 0.24s ease,
-      content-visibility 0.35s allow-discrete;
+      content-visibility 250ms allow-discrete;
   }
   :is(.handbook, .parts) details[open]::details-content {
     block-size: auto;
@@ -802,7 +801,7 @@ summary {
   }
   @supports not (interpolate-size: allow-keywords) {
     :is(.handbook, .parts) details[open] p {
-      animation: enter 0.3s;
+      animation: enter 230ms var(--settle);
     }
   }
 }
@@ -813,7 +812,7 @@ summary {
 }
 .riverside {
   position: relative;
-  background: linear-gradient(var(--green), var(--ink) 66%);
+  background: linear-gradient(var(--pine), var(--ink) 66%);
   isolation: isolate;
 }
 .riverside img {
@@ -825,30 +824,14 @@ summary {
 }
 .footer-wordmark {
   position: absolute;
-  left: 47%;
-  top: 34%;
+  left: 50%;
+  top: 36%;
   transform: translate(-50%, -50%);
-  font-size: 15.7vw;
-  font-weight: 850;
-  line-height: 1;
-  letter-spacing: -0.078em;
-  padding-right: 0.078em;
-  color: var(--mint);
-}
-@supports (background-clip: text) {
-  .footer-wordmark {
-    background: linear-gradient(
-      var(--soft) 8%,
-      var(--mint) 47%,
-      var(--sea) 90%
-    );
-    background-clip: text;
-    color: transparent;
-  }
+  white-space: nowrap;
 }
 .footer-stars {
   position: absolute;
-  color: var(--gold);
+  color: var(--lime);
   width: 3.4%;
   left: 77%;
   top: 13%;
@@ -870,12 +853,13 @@ summary {
   margin: 0;
 }
 .footer-motto em {
+  color: var(--lime);
   line-height: 1.1;
 }
 .footer-credit {
   grid-area: 2/1;
   font-size: 13px;
-  color: color-mix(in srgb, var(--mint) 44%, var(--paper));
+  color: color-mix(in srgb, var(--lime) 44%, var(--paper));
   align-self: end;
   padding-bottom: 10px;
 }
@@ -888,7 +872,7 @@ summary {
 .footer-group h2 {
   font-size: 14px;
   font-weight: 700;
-  color: var(--mint);
+  color: var(--lime);
   letter-spacing: 0;
   margin: 5px 0 13px;
 }
@@ -902,7 +886,7 @@ summary {
   display: grid;
   justify-items: center;
   gap: 12px;
-  color: var(--mint);
+  color: var(--lime);
   font-size: 14px;
 }
 .footer-top span {
@@ -918,15 +902,15 @@ summary {
 }
 @media (hover: hover) and (pointer: fine) {
   .footer-group button:hover {
-    color: var(--mint);
+    color: var(--lime);
   }
   .footer-top:hover span {
-    background: var(--mint);
+    background: var(--lime);
     color: var(--ink);
   }
 }
 .school-footer button:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--lime);
   outline-offset: 3px;
 }
 @media (max-width: 600px) {
@@ -935,9 +919,7 @@ summary {
     mask-image: linear-gradient(transparent, black 24%, black 85%, transparent);
   }
   .footer-wordmark {
-    font-size: 22vw;
-    left: 50%;
-    top: 25%;
+    top: 32%;
   }
   .footer-stars {
     left: 85%;

@@ -8,11 +8,31 @@ import "./workspace.css";
 import "./tester.css";
 import "./admin.css";
 import "./motion.css";
+import "./hero.css";
+import "./river.css";
+import "./brand/logo.css";
+export const viewport = { themeColor: "#193924" };
 export const metadata = {
+  metadataBase: new URL("https://schoolar.javazbek80.workers.dev"),
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32", type: "image/x-icon" },
+      { url: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: {
+      url: "/apple-touch-icon.png",
+      sizes: "180x180",
+      type: "image/png",
+    },
+  },
   title: "Schoolar — Peer tutoring, IELTS & SAT mocks",
   description:
     "Book a verified peer tutor, or sit a timed IELTS or Digital SAT mock with a test code.",
   openGraph: {
+    images: [
+      { url: "/og-image.png", width: 1200, height: 630, alt: "Schoolar" },
+    ],
     title: "Schoolar — Peer tutoring, IELTS & SAT mocks",
     description:
       "Book a verified peer tutor, or sit a timed IELTS or Digital SAT mock with a test code.",

@@ -1,4 +1,5 @@
 "use client";
+import { useDirection } from "../river-ui";
 
 import { useState } from "react";
 import type { Question, SanitizedSection, SectionAnswers } from "../testing";
@@ -35,7 +36,11 @@ function QuestionField({
   return (
     <label className="exam-question">
       {question.prompt}
-      <input value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
+      <input
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+      />
     </label>
   );
 }
@@ -53,6 +58,7 @@ export default function SatRunner({
 }) {
   const questions = section.payload.questions;
   const [index, setIndex] = useState(0);
+  const direction = useDirection(index);
   const current = questions[index];
 
   function setResponse(id: string, value: string) {
@@ -66,12 +72,13 @@ export default function SatRunner({
     });
   }
 
-  if (questions.length === 0) return <p>No questions are available in this module yet.</p>;
+  if (questions.length === 0)
+    return <p>No questions are available in this module yet.</p>;
   if (!current) return <p>Choose a question from the navigator.</p>;
 
   return (
     <div className="sat-layout">
-      <div className="exam-stack">
+      <div key={index} data-direction={direction} className="exam-stack">
         <p className="exam-count">
           Question {index + 1} of {questions.length}
         </p>
@@ -102,7 +109,9 @@ export default function SatRunner({
             type="button"
             className="btn dark"
             disabled={disabled || index === questions.length - 1}
-            onClick={() => setIndex((value) => Math.min(questions.length - 1, value + 1))}
+            onClick={() =>
+              setIndex((value) => Math.min(questions.length - 1, value + 1))
+            }
           >
             Next
           </button>

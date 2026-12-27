@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ConfirmAction } from "../../river-ui";
 import AdminGate from "../../admin-gate";
-import WorkspaceNav from "../../workspace-nav";
 import {
   createAdminAccount,
   hierarchyErrorMessage,
@@ -16,7 +16,11 @@ import {
 import type { Profile } from "../../profile";
 
 export default function AdminAdminsPage() {
-  return <AdminGate section="admins">{(profile) => <AdminsPanel profile={profile} />}</AdminGate>;
+  return (
+    <AdminGate section="admins">
+      {(profile) => <AdminsPanel profile={profile} />}
+    </AdminGate>
+  );
 }
 
 function AdminsPanel({ profile }: { profile: Profile }) {
@@ -35,7 +39,9 @@ function AdminsPanel({ profile }: { profile: Profile }) {
   }
 
   useEffect(() => {
-    void refresh().catch((cause: unknown) => setError(hierarchyErrorMessage(cause)));
+    void refresh().catch((cause: unknown) =>
+      setError(hierarchyErrorMessage(cause)),
+    );
   }, []);
 
   async function create() {
@@ -70,7 +76,6 @@ function AdminsPanel({ profile }: { profile: Profile }) {
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="admin" staffRole={profile.role} />
       <p className="account-kicker">Admin</p>
       <h1>
         Admin <em>accounts</em>
@@ -81,24 +86,42 @@ function AdminsPanel({ profile }: { profile: Profile }) {
         <h2>Create admin</h2>
         <label>
           Name
-          <input value={name} onChange={(event) => setName(event.target.value)} />
+          <input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
         </label>
         <label>
           Email
-          <input value={email} onChange={(event) => setEmail(event.target.value)} />
+          <input
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
         </label>
         <label>
           Password
-          <input value={password} onChange={(event) => setPassword(event.target.value)} />
+          <input
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
         </label>
         <label>
           Role
-          <select value={role} onChange={(event) => setRole(event.target.value as "padmin" | "tadmin")}>
+          <select
+            value={role}
+            onChange={(event) =>
+              setRole(event.target.value as "padmin" | "tadmin")
+            }
+          >
             <option value="padmin">Platform Admin</option>
             <option value="tadmin">Test Admin</option>
           </select>
         </label>
-        <button type="button" className="btn dark" onClick={() => void create()}>
+        <button
+          type="button"
+          className="btn dark"
+          onClick={() => void create()}
+        >
           Create admin
         </button>
         {createdPassword && <p>Temporary password: {createdPassword}</p>}
@@ -107,7 +130,10 @@ function AdminsPanel({ profile }: { profile: Profile }) {
         <h2>Promote existing account</h2>
         <label>
           User id
-          <input value={promoteId} onChange={(event) => setPromoteId(event.target.value)} />
+          <input
+            value={promoteId}
+            onChange={(event) => setPromoteId(event.target.value)}
+          />
         </label>
         <button type="button" className="btn" onClick={() => void promote()}>
           Promote to {role}
@@ -118,64 +144,104 @@ function AdminsPanel({ profile }: { profile: Profile }) {
         {rows.length === 0 ? (
           <p>No padmin or tadmin accounts yet.</p>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Last activity</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.full_name || "—"}</td>
-                  <td>{row.email || "—"}</td>
-                  <td>{row.role}</td>
-                  <td>{row.is_banned ? "Banned" : "Active"}</td>
-                  <td>{row.last_sign_in_at ? new Date(row.last_sign_in_at).toLocaleString() : "—"}</td>
-                  <td className="admin-actions">
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() =>
-                        void switchAdmin(row.id, row.role === "padmin" ? "tadmin" : "padmin")
-                          .then(refresh)
-                          .catch((cause: unknown) => setError(hierarchyErrorMessage(cause)))
-                      }
-                    >
-                      Switch type
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() =>
-                        void setAdminBan(row.id, !row.is_banned, "")
-                          .then(refresh)
-                          .catch((cause: unknown) => setError(hierarchyErrorMessage(cause)))
-                      }
-                    >
-                      {row.is_banned ? "Unban" : "Ban"}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() =>
-                        void revokeAdmin(row.id)
-                          .then(refresh)
-                          .catch((cause: unknown) => setError(hierarchyErrorMessage(cause)))
-                      }
-                    >
-                      Revoke
-                    </button>
-                  </td>
+          <div
+            className="table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Data table"
+          >
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Last activity</th>
+                  <th></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.full_name || "—"}</td>
+                    <td>{row.email || "—"}</td>
+                    <td>
+                      <span className={"status-badge status-" + row.role}>
+                        {row.role.replaceAll("_", " ")}
+                      </span>
+                    </td>
+                    <td>{row.is_banned ? "Banned" : "Active"}</td>
+                    <td>
+                      {row.last_sign_in_at
+                        ? new Date(row.last_sign_in_at).toLocaleString()
+                        : "—"}
+                    </td>
+                    <td className="admin-actions">
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() =>
+                          void switchAdmin(
+                            row.id,
+                            row.role === "padmin" ? "tadmin" : "padmin",
+                          )
+                            .then(refresh)
+                            .catch((cause: unknown) =>
+                              setError(hierarchyErrorMessage(cause)),
+                            )
+                        }
+                      >
+                        Switch type
+                      </button>
+                      {row.is_banned ? (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() =>
+                            void setAdminBan(row.id, false, "")
+                              .then(refresh)
+                              .catch((cause) =>
+                                setError(hierarchyErrorMessage(cause)),
+                              )
+                          }
+                        >
+                          Unban
+                        </button>
+                      ) : (
+                        <ConfirmAction
+                          label="Ban"
+                          question={"Ban " + (row.email || "this admin") + "?"}
+                          confirm={() =>
+                            setAdminBan(row.id, true, "")
+                              .then(refresh)
+                              .catch((cause) =>
+                                setError(hierarchyErrorMessage(cause)),
+                              )
+                          }
+                        />
+                      )}
+                      <ConfirmAction
+                        label="Revoke"
+                        question={
+                          "Revoke admin access for " +
+                          (row.email || "this account") +
+                          "?"
+                        }
+                        confirm={() =>
+                          revokeAdmin(row.id)
+                            .then(refresh)
+                            .catch((cause) =>
+                              setError(hierarchyErrorMessage(cause)),
+                            )
+                        }
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </main>

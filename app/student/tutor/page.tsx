@@ -1,8 +1,9 @@
 "use client";
+import { Heart } from "lucide-react";
+import { useDirection, Avatar, Undo, Skeleton } from "../../river-ui";
 
 import { useEffect, useMemo, useState } from "react";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
 import {
   bookingErrorMessage,
   loadTutorCards,
@@ -24,9 +25,11 @@ export default function StudentTutorPage() {
 }
 
 function TutorProfile({ studentId }: { studentId: string }) {
+  const [loading, setLoading] = useState(true);
   const [tutor, setTutor] = useState<TutorCard | null>(null);
   const [certs, setCerts] = useState<{ title: string }[]>([]);
   const [step, setStep] = useState(0);
+  const direction = useDirection(step);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [place, setPlace] = useState("");
@@ -34,10 +37,17 @@ function TutorProfile({ studentId }: { studentId: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const tutorId = typeof window === "undefined" ? "" : new URLSearchParams(location.search).get("id") || "";
+  const tutorId =
+    typeof window === "undefined"
+      ? ""
+      : new URLSearchParams(location.search).get("id") || "";
 
   useEffect(() => {
-    if (!tutorId) return;
+    if (!tutorId) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     void (async () => {
       try {
         const cards = await loadTutorCards(studentId);
@@ -51,6 +61,8 @@ function TutorProfile({ studentId }: { studentId: string }) {
         setCerts(approved.data ?? []);
       } catch (cause) {
         setError(bookingErrorMessage(cause));
+      } finally {
+        setLoading(false);
       }
     })();
   }, [studentId, tutorId]);
@@ -62,10 +74,20 @@ function TutorProfile({ studentId }: { studentId: string }) {
     return weekly[day] ?? [];
   }, [weekly, date]);
 
-  async function like() {
+  const [undo, setUndo] = useState(false);
+  const [liking, setLiking] = useState(false);
+  async function like(revert = false) {
     if (!tutor) return;
-    const liked = await toggleTutorLike(studentId, tutor.id, tutor.liked);
-    setTutor({ ...tutor, liked, likes: liked ? 1 : 0 });
+    setLiking(true);
+    try {
+      const liked = await toggleTutorLike(studentId, tutor.id, tutor.liked);
+      setTutor({ ...tutor, liked, likes: liked ? 1 : 0 });
+      setUndo(!revert);
+    } catch {
+      setError("Could not update your liked tutors.");
+    } finally {
+      setLiking(false);
+    }
   }
 
   async function submit() {
@@ -92,33 +114,63 @@ function TutorProfile({ studentId }: { studentId: string }) {
     }
   }
 
+  if (loading)
+    return (
+      <main className="account-shell frame">
+        <Skeleton />
+      </main>
+    );
   if (!tutor)
     return (
       <main className="account-shell frame">
-        <WorkspaceNav role="student" />
         <p>{error || "Tutor not found."}</p>
       </main>
     );
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="student" />
       <p className="account-kicker">Tutor profile</p>
       <h1>{tutor.full_name || "Tutor"}</h1>
+      {undo && (
+        <Undo
+          message={
+            tutor.liked ? "Tutor added to likes" : "Tutor removed from likes"
+          }
+          dismiss={() => setUndo(false)}
+          undo={() => void like(true)}
+        />
+      )}
       <section className="account-card">
-        {tutor.avatar_url && <img src={tutor.avatar_url} alt="" width={96} height={96} />}
+        <Avatar name={tutor.full_name || "Tutor"} src={tutor.avatar_url} />
         <p>{tutor.bio || "No bio yet."}</p>
         <p>{tutor.subjects.join(", ")}</p>
         <p>
-          {tutor.hourly_rate ?? "—"} {tutor.currency}
+          {tutor.hourly_rate?.toLocaleString() ?? "—"} {tutor.currency}
         </p>
-        <p>Approved certificates: {certs.map((row) => row.title).join(", ") || "None yet"}</p>
-        <p>Contact: {String(tutor.contact_details.text || "Shared after booking")}</p>
-        <button type="button" className="btn dark" onClick={() => void like()}>
+        <p>
+          Approved certificates:{" "}
+          {certs.map((row) => row.title).join(", ") || "None yet"}
+        </p>
+        <p>
+          Contact:{" "}
+          {String(tutor.contact_details.text || "Shared after booking")}
+        </p>
+        <button
+          type="button"
+          className="btn dark heart"
+          disabled={liking}
+          aria-pressed={tutor.liked}
+          onClick={() => void like()}
+        >
+          <Heart
+            key={String(tutor.liked)}
+            size={18}
+            fill={tutor.liked ? "currentColor" : "none"}
+          />
           {tutor.liked ? "Unlike" : "Like"}
         </button>
       </section>
-      <section className="account-card">
+      <section key={step} data-direction={direction} className="account-card">
         <h2>Book</h2>
         {!weekly ? (
           <p>This tutor has not published a weekly schedule yet.</p>
@@ -128,38 +180,58 @@ function TutorProfile({ studentId }: { studentId: string }) {
             {step === 0 && (
               <label>
                 Choose date
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => {
+                    setTime("");
+                    setDate(e.target.value);
+                  }}
+                />
               </label>
             )}
             {step === 1 && (
               <div className="slot-choice">
-                {slots.length === 0 ? <p>No times on this date.</p> : slots.map((slot) => (
-                  <button
-                    key={slot.start}
-                    type="button"
-                    className={time === slot.start ? "btn dark" : "btn"}
-                    onClick={() => setTime(slot.start)}
-                  >
-                    {slot.start}–{slot.end}
-                  </button>
-                ))}
+                {slots.length === 0 ? (
+                  <p>No times on this date.</p>
+                ) : (
+                  slots.map((slot) => (
+                    <button
+                      key={slot.start}
+                      type="button"
+                      className={time === slot.start ? "btn dark" : "btn"}
+                      onClick={() => setTime(slot.start)}
+                    >
+                      {slot.start}–{slot.end}
+                    </button>
+                  ))
+                )}
               </div>
             )}
             {step === 2 && (
               <label>
                 Location
-                <input value={place} onChange={(e) => setPlace(e.target.value)} />
+                <input
+                  value={place}
+                  onChange={(e) => setPlace(e.target.value)}
+                />
               </label>
             )}
             {step === 3 && (
               <label>
                 Notes (optional)
-                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
+                <textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
               </label>
             )}
             <div className="entry-actions">
               {step > 0 && (
-                <button type="button" onClick={() => setStep((value) => value - 1)}>
+                <button
+                  type="button"
+                  onClick={() => setStep((value) => value - 1)}
+                >
                   Back
                 </button>
               )}
@@ -167,13 +239,22 @@ function TutorProfile({ studentId }: { studentId: string }) {
                 <button
                   type="button"
                   className="btn dark"
-                  disabled={(step === 0 && !date) || (step === 1 && !time) || (step === 2 && !place)}
+                  disabled={
+                    (step === 0 && !date) ||
+                    (step === 1 && !time) ||
+                    (step === 2 && !place)
+                  }
                   onClick={() => setStep((value) => value + 1)}
                 >
                   Continue
                 </button>
               ) : (
-                <button type="button" className="btn dark" disabled={busy} onClick={() => void submit()}>
+                <button
+                  type="button"
+                  className="btn dark"
+                  disabled={busy}
+                  onClick={() => void submit()}
+                >
                   {busy ? "Locking slot…" : "Submit request"}
                 </button>
               )}

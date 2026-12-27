@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Avatar } from "../../river-ui";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import RoleGate from "../../role-gate";
-import WorkspaceNav from "../../workspace-nav";
 import { canAccessAdminSection, type Profile } from "../../profile";
 import {
   listAdminUsers,
@@ -22,11 +23,13 @@ export default function AdminUsersPage() {
   return (
     <RoleGate allow="admin">
       {(profile) =>
-        canAccessAdminSection(profile.role, profile.role === "tadmin" ? "testers" : "users") ? (
+        canAccessAdminSection(
+          profile.role,
+          profile.role === "tadmin" ? "testers" : "users",
+        ) ? (
           <UsersPanel profile={profile} />
         ) : (
           <main className="account-shell frame">
-            <WorkspaceNav role="admin" staffRole={profile.role} />
             <p className="account-kicker">Admin</p>
             <h1>
               Access <em>restricted</em>
@@ -40,14 +43,13 @@ export default function AdminUsersPage() {
 }
 
 function UsersPanel({ profile }: { profile: Profile }) {
-  const requestedTab =
-    typeof window === "undefined" ? "" : new URLSearchParams(location.search).get("tab") || "";
+  const requestedTab = useSearchParams().get("tab");
   const [rows, setRows] = useState<AdminUserRow[]>([]);
-  const [tab, setTab] = useState<Tab>(
-    profile.role === "tadmin" || (profile.role === "master_admin" && requestedTab === "testers")
+  const tab: Tab =
+    profile.role === "tadmin" ||
+    (profile.role === "master_admin" && requestedTab === "testers")
       ? "testers"
-      : "tutoring",
-  );
+      : "tutoring";
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("");
   const [tutorStatus, setTutorStatus] = useState("");
@@ -67,12 +69,18 @@ function UsersPanel({ profile }: { profile: Profile }) {
   }
 
   useEffect(() => {
-    void refresh().catch((cause: unknown) => setError(usersErrorMessage(cause)));
+    void refresh().catch((cause: unknown) =>
+      setError(usersErrorMessage(cause)),
+    );
   }, []);
 
   const visible = useMemo(() => {
     const filtered = rows.filter((row) => {
-      if (tab === "testers" ? row.role !== "tester" : row.role !== "user" && row.role !== "tutor")
+      if (
+        tab === "testers"
+          ? row.role !== "tester"
+          : row.role !== "user" && row.role !== "tutor"
+      )
         return false;
       if (role && row.role !== role) return false;
       if (tutorStatus && row.tutor_status !== tutorStatus) return false;
@@ -82,9 +90,12 @@ function UsersPanel({ profile }: { profile: Profile }) {
       return hay.includes(query.trim().toLowerCase());
     });
     return filtered.sort((a, b) => {
-      if (sort === "name") return (a.full_name ?? "").localeCompare(b.full_name ?? "");
+      if (sort === "name")
+        return (a.full_name ?? "").localeCompare(b.full_name ?? "");
       if (sort === "status") return Number(a.is_banned) - Number(b.is_banned);
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      return (
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
     });
   }, [banned, query, role, rows, sort, tab, tutorStatus]);
 
@@ -103,7 +114,10 @@ function UsersPanel({ profile }: { profile: Profile }) {
       await updateUserProfile(edit.id, {
         full_name: editName,
         bio: editBio,
-        subjects: editSubjects.split(",").map((item) => item.trim()).filter(Boolean),
+        subjects: editSubjects
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean),
       });
       setEdit(null);
       await refresh();
@@ -126,7 +140,6 @@ function UsersPanel({ profile }: { profile: Profile }) {
 
   return (
     <main className="account-shell frame">
-      <WorkspaceNav role="admin" staffRole={profile.role} />
       <p className="account-kicker">Admin</p>
       <h1>
         {tab === "testers" ? (
@@ -140,15 +153,25 @@ function UsersPanel({ profile }: { profile: Profile }) {
         )}
       </h1>
       {error && <p role="alert">{error}</p>}
-      <section className="account-card">
+      <section className="account-card data-filters">
         <div className="admin-actions">
           {profile.role !== "tadmin" && (
-            <button type="button" className={tab === "tutoring" ? "btn dark" : "btn"} onClick={() => setTab("tutoring")}>
+            <button
+              type="button"
+              className={tab === "tutoring" ? "btn dark" : "btn"}
+              onClick={() => history.pushState(null, "", "/admin/users")}
+            >
               Users & Tutors list
             </button>
           )}
           {profile.role !== "padmin" && (
-            <button type="button" className={tab === "testers" ? "btn dark" : "btn"} onClick={() => setTab("testers")}>
+            <button
+              type="button"
+              className={tab === "testers" ? "btn dark" : "btn"}
+              onClick={() =>
+                history.pushState(null, "", "/admin/users?tab=testers")
+              }
+            >
               Tester list
             </button>
           )}
@@ -160,13 +183,19 @@ function UsersPanel({ profile }: { profile: Profile }) {
         </div>
         <label>
           Search
-          <input value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
         </label>
         {tab === "tutoring" && (
           <>
             <label>
               Role
-              <select value={role} onChange={(event) => setRole(event.target.value)}>
+              <select
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+              >
                 <option value="">All</option>
                 <option value="user">User</option>
                 <option value="tutor">Tutor</option>
@@ -174,7 +203,10 @@ function UsersPanel({ profile }: { profile: Profile }) {
             </label>
             <label>
               Tutor status
-              <select value={tutorStatus} onChange={(event) => setTutorStatus(event.target.value)}>
+              <select
+                value={tutorStatus}
+                onChange={(event) => setTutorStatus(event.target.value)}
+              >
                 <option value="">All</option>
                 <option value="unconfirmed">Unconfirmed</option>
                 <option value="confirmed">Confirmed</option>
@@ -184,7 +216,10 @@ function UsersPanel({ profile }: { profile: Profile }) {
         )}
         <label>
           Ban state
-          <select value={banned} onChange={(event) => setBanned(event.target.value)}>
+          <select
+            value={banned}
+            onChange={(event) => setBanned(event.target.value)}
+          >
             <option value="">All</option>
             <option value="active">Active</option>
             <option value="banned">Banned</option>
@@ -192,7 +227,10 @@ function UsersPanel({ profile }: { profile: Profile }) {
         </label>
         <label>
           Sort
-          <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value as SortKey)}
+          >
             <option value="newest">Newest</option>
             <option value="name">Name</option>
             <option value="status">Status</option>
@@ -201,49 +239,73 @@ function UsersPanel({ profile }: { profile: Profile }) {
         {visible.length === 0 ? (
           <p>No accounts match this filter.</p>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Banned</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.full_name || "—"}</td>
-                  <td>{row.email || "—"}</td>
-                  <td>{row.role}</td>
-                  <td>{row.tutor_status || "—"}</td>
-                  <td>{row.is_banned ? "Banned" : "Active"}</td>
-                  <td className="admin-actions">
-                    <button type="button" className="btn" onClick={() => void openView(row.id)}>
-                      View
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => {
-                        setEdit(row);
-                        setEditName(row.full_name ?? "");
-                        setEditBio("");
-                        setEditSubjects("");
-                      }}
-                    >
-                      Edit
-                    </button>
-                    <button type="button" className="btn" onClick={() => setBanTarget(row)}>
-                      {row.is_banned ? "Unban" : "Ban"}
-                    </button>
-                  </td>
+          <div
+            className="table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Data table"
+          >
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Banned</th>
+                  <th></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {visible.map((row) => (
+                  <tr key={row.id}>
+                    <td>
+                      <span className="audit-name">
+                        <Avatar name={row.full_name || row.email || "?"} />
+                        {row.full_name || "—"}
+                      </span>
+                    </td>
+                    <td>{row.email || "—"}</td>
+                    <td>
+                      <span className={"status-badge status-" + row.role}>
+                        {row.role.replaceAll("_", " ")}
+                      </span>
+                    </td>
+                    <td>{row.tutor_status || "—"}</td>
+                    <td>{row.is_banned ? "Banned" : "Active"}</td>
+                    <td className="admin-actions">
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => void openView(row.id)}
+                      >
+                        View
+                      </button>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => {
+                          setEdit(row);
+                          setEditName(row.full_name ?? "");
+                          setEditBio("");
+                          setEditSubjects("");
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => setBanTarget(row)}
+                      >
+                        {row.is_banned ? "Unban" : "Ban"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
       {view && (
@@ -252,7 +314,8 @@ function UsersPanel({ profile }: { profile: Profile }) {
           <h2>{view.full_name || "Profile"}</h2>
           <p>{view.email}</p>
           <p>
-            {view.role} · {view.tutor_status || "—"} · {view.is_banned ? "Banned" : "Active"}
+            {view.role} · {view.tutor_status || "—"} ·{" "}
+            {view.is_banned ? "Banned" : "Active"}
           </p>
           <p>{view.bio || "No bio."}</p>
           <p>Subjects: {view.subjects.join(", ") || "—"}</p>
@@ -271,18 +334,31 @@ function UsersPanel({ profile }: { profile: Profile }) {
           <h2>Edit profile</h2>
           <label>
             Name
-            <input value={editName} onChange={(event) => setEditName(event.target.value)} />
+            <input
+              value={editName}
+              onChange={(event) => setEditName(event.target.value)}
+            />
           </label>
           <label>
             Bio
-            <textarea value={editBio} onChange={(event) => setEditBio(event.target.value)} />
+            <textarea
+              value={editBio}
+              onChange={(event) => setEditBio(event.target.value)}
+            />
           </label>
           <label>
             Subjects
-            <input value={editSubjects} onChange={(event) => setEditSubjects(event.target.value)} />
+            <input
+              value={editSubjects}
+              onChange={(event) => setEditSubjects(event.target.value)}
+            />
           </label>
           <div className="admin-actions">
-            <button type="button" className="btn dark" onClick={() => void saveEdit()}>
+            <button
+              type="button"
+              className="btn dark"
+              onClick={() => void saveEdit()}
+            >
               Save
             </button>
             <button type="button" className="btn" onClick={() => setEdit(null)}>
@@ -297,13 +373,24 @@ function UsersPanel({ profile }: { profile: Profile }) {
           <p>{banTarget.full_name || banTarget.email}</p>
           <label>
             Reason
-            <input value={banReason} onChange={(event) => setBanReason(event.target.value)} />
+            <input
+              value={banReason}
+              onChange={(event) => setBanReason(event.target.value)}
+            />
           </label>
           <div className="admin-actions">
-            <button type="button" className="btn dark" onClick={() => void confirmBan()}>
+            <button
+              type="button"
+              className="btn dark"
+              onClick={() => void confirmBan()}
+            >
               Confirm
             </button>
-            <button type="button" className="btn" onClick={() => setBanTarget(null)}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setBanTarget(null)}
+            >
               Cancel
             </button>
           </div>

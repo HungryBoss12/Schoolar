@@ -1,12 +1,11 @@
 "use client";
+import { groupNumber } from "../../river-ui";
+import { Brand } from "../../workspace-nav";
+import { useDirection } from "../../river-ui";
 
 import { useEffect, useState } from "react";
 import RoleGate from "../../role-gate";
-import {
-  cooldownState,
-  loadCooldownHours,
-  type Profile,
-} from "../../profile";
+import { cooldownState, loadCooldownHours, type Profile } from "../../profile";
 import { supabase } from "../../supabase";
 
 const steps = [
@@ -39,6 +38,7 @@ export default function TutorOnboardingPage() {
 
 function TutorStepper({ profile }: { profile: Profile }) {
   const [step, setStep] = useState(0);
+  const direction = useDirection(step);
   const [name, setName] = useState(profile.full_name ?? "");
   const [subjects, setSubjects] = useState(profile.subjects.join(", "));
   const [bio, setBio] = useState(profile.bio ?? "");
@@ -66,15 +66,22 @@ function TutorStepper({ profile }: { profile: Profile }) {
       setCooldownHours(await loadCooldownHours());
       const { data } = await supabase()
         .from("tutor_profiles")
-        .select("hourly_rate, availability, misc_details, last_submitted_at, teaching_subjects")
+        .select(
+          "hourly_rate, availability, misc_details, last_submitted_at, teaching_subjects",
+        )
         .eq("user_id", profile.id)
         .maybeSingle();
       if (!data) return;
       if (data.hourly_rate != null) setRate(String(data.hourly_rate));
-      if (data.teaching_subjects?.length) setSubjects(data.teaching_subjects.join(", "));
+      if (data.teaching_subjects?.length)
+        setSubjects(data.teaching_subjects.join(", "));
       if (data.availability && typeof data.availability === "object")
         setAvailability(JSON.stringify(data.availability));
-      if (data.misc_details && typeof data.misc_details === "object" && "notes" in data.misc_details)
+      if (
+        data.misc_details &&
+        typeof data.misc_details === "object" &&
+        "notes" in data.misc_details
+      )
         setMisc(String((data.misc_details as { notes?: string }).notes ?? ""));
       setLastSubmitted(data.last_submitted_at);
       const certs = await supabase()
@@ -83,7 +90,11 @@ function TutorStepper({ profile }: { profile: Profile }) {
         .eq("tutor_id", profile.id);
       if (certs.data?.length)
         setCertificates(
-          certs.data.map((row) => ({ title: row.title, file: null, file_url: row.file_url })),
+          certs.data.map((row) => ({
+            title: row.title,
+            file: null,
+            file_url: row.file_url,
+          })),
         );
     })();
   }, [profile.id]);
@@ -93,12 +104,15 @@ function TutorStepper({ profile }: { profile: Profile }) {
   function next() {
     setError("");
     if (step === 0 && !name.trim()) return setError("Enter your name.");
-    if (step === 1 && subjectList.length === 0) return setError("Add at least one teaching subject.");
+    if (step === 1 && subjectList.length === 0)
+      return setError("Add at least one teaching subject.");
     if (step === 2 && !bio.trim()) return setError("Add profile details.");
     if (step === 3 && certificates.every((item) => !item.title.trim()))
       return setError("Add at least one certificate.");
-    if (step === 4 && !(Number(rate) > 0)) return setError("Enter an hourly rate.");
-    if (step === 5 && !availability.trim()) return setError("Add your availability.");
+    if (step === 4 && !(Number(rate.replaceAll(" ", "")) > 0))
+      return setError("Enter an hourly rate.");
+    if (step === 5 && !availability.trim())
+      return setError("Add your availability.");
     if (step === 6 && !contact.trim()) return setError("Add contact details.");
     setStep((value) => Math.min(value + 1, steps.length - 1));
   }
@@ -143,33 +157,43 @@ function TutorStepper({ profile }: { profile: Profile }) {
         })
         .eq("id", profile.id);
       if (profileUpdate.error) throw profileUpdate.error;
-      const tutorUpdate = await supabase().from("tutor_profiles").upsert({
-        user_id: profile.id,
-        teaching_subjects: subjectList,
-        hourly_rate: Number(rate),
-        currency: "UZS",
-        availability: { text: availability.trim() },
-        misc_details: { notes: misc.trim() },
-        published: false,
-      });
+      const tutorUpdate = await supabase()
+        .from("tutor_profiles")
+        .upsert({
+          user_id: profile.id,
+          teaching_subjects: subjectList,
+          hourly_rate: Number(rate.replaceAll(" ", "")),
+          currency: "UZS",
+          availability: { text: availability.trim() },
+          misc_details: { notes: misc.trim() },
+          published: false,
+        });
       if (tutorUpdate.error) throw tutorUpdate.error;
-      await supabase().from("tutor_certificates").delete().eq("tutor_id", profile.id).eq("status", "pending");
+      await supabase()
+        .from("tutor_certificates")
+        .delete()
+        .eq("tutor_id", profile.id)
+        .eq("status", "pending");
       if (uploaded.length) {
-        const certInsert = await supabase().from("tutor_certificates").insert(
-          uploaded.map((item) => ({
-            tutor_id: profile.id,
-            title: item.title,
-            file_url: item.file_url,
-            status: "pending",
-          })),
-        );
+        const certInsert = await supabase()
+          .from("tutor_certificates")
+          .insert(
+            uploaded.map((item) => ({
+              tutor_id: profile.id,
+              title: item.title,
+              file_url: item.file_url,
+              status: "pending",
+            })),
+          );
         if (certInsert.error) throw certInsert.error;
       }
-      const submission = await supabase().from("tutor_review_submissions").insert({
-        tutor_id: profile.id,
-        submission_type: reapply ? "reapply" : "onboarding",
-        status: "pending",
-      });
+      const submission = await supabase()
+        .from("tutor_review_submissions")
+        .insert({
+          tutor_id: profile.id,
+          submission_type: reapply ? "reapply" : "onboarding",
+          status: "pending",
+        });
       if (submission.error) throw submission.error;
       location.assign("/tutor/inbox");
     } catch (cause) {
@@ -186,7 +210,8 @@ function TutorStepper({ profile }: { profile: Profile }) {
   }
 
   return (
-    <main className="account-shell frame">
+    <main className="account-shell frame access" onInput={() => setError("")}>
+      <Brand />
       <p className="account-kicker">Tutor onboarding</p>
       <h1>
         {reapply ? "Update and " : "Set up your "}
@@ -204,19 +229,32 @@ function TutorStepper({ profile }: { profile: Profile }) {
           </li>
         ))}
       </ol>
-      <section className="account-card step-content">
+      <section
+        key={step}
+        data-direction={direction}
+        onInput={() => setError("")}
+        className="account-card step-content"
+      >
         <h2>{steps[step]}</h2>
         {error && <p role="alert">{error}</p>}
         {step === 0 && (
           <div className="entry-field">
             <label htmlFor="tutor-name">Name</label>
-            <input id="tutor-name" value={name} onChange={(e) => setName(e.target.value)} />
+            <input
+              id="tutor-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
         )}
         {step === 1 && (
           <div className="entry-field">
             <label htmlFor="tutor-subjects">Subject of teaching</label>
-            <input id="tutor-subjects" value={subjects} onChange={(e) => setSubjects(e.target.value)} />
+            <input
+              id="tutor-subjects"
+              value={subjects}
+              onChange={(e) => setSubjects(e.target.value)}
+            />
           </div>
         )}
         {step === 2 && (
@@ -232,11 +270,21 @@ function TutorStepper({ profile }: { profile: Profile }) {
             </div>
             <div className="entry-field">
               <label htmlFor="tutor-bio">Profile details</label>
-              <textarea id="tutor-bio" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
+              <textarea
+                id="tutor-bio"
+                rows={4}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+              />
             </div>
             <div className="entry-field">
               <label htmlFor="tutor-misc">Misc details</label>
-              <textarea id="tutor-misc" rows={3} value={misc} onChange={(e) => setMisc(e.target.value)} />
+              <textarea
+                id="tutor-misc"
+                rows={3}
+                value={misc}
+                onChange={(e) => setMisc(e.target.value)}
+              />
             </div>
           </>
         )}
@@ -251,7 +299,9 @@ function TutorStepper({ profile }: { profile: Profile }) {
                   onChange={(e) =>
                     setCertificates((rows) =>
                       rows.map((row, rowIndex) =>
-                        rowIndex === index ? { ...row, title: e.target.value } : row,
+                        rowIndex === index
+                          ? { ...row, title: e.target.value }
+                          : row,
                       ),
                     )
                   }
@@ -262,7 +312,9 @@ function TutorStepper({ profile }: { profile: Profile }) {
                   onChange={(e) =>
                     setCertificates((rows) =>
                       rows.map((row, rowIndex) =>
-                        rowIndex === index ? { ...row, file: e.target.files?.[0] ?? null } : row,
+                        rowIndex === index
+                          ? { ...row, file: e.target.files?.[0] ?? null }
+                          : row,
                       ),
                     )
                   }
@@ -272,7 +324,10 @@ function TutorStepper({ profile }: { profile: Profile }) {
             <button
               type="button"
               onClick={() =>
-                setCertificates((rows) => [...rows, { title: "", file: null, file_url: "" }])
+                setCertificates((rows) => [
+                  ...rows,
+                  { title: "", file: null, file_url: "" },
+                ])
               }
             >
               Add another certificate
@@ -285,8 +340,8 @@ function TutorStepper({ profile }: { profile: Profile }) {
             <input
               id="tutor-rate"
               inputMode="decimal"
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
+              value={groupNumber(rate)}
+              onChange={(e) => setRate(e.target.value.replace(/[\s,-]/g, ""))}
             />
           </div>
         )}
@@ -324,9 +379,7 @@ function TutorStepper({ profile }: { profile: Profile }) {
             </div>
             <div>
               <dt>Rate</dt>
-              <dd>
-                {rate} UZS
-              </dd>
+              <dd>{rate} UZS</dd>
             </div>
             <div>
               <dt>Availability</dt>

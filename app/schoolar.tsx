@@ -806,43 +806,21 @@ export default function Schoolar({ initial }: { initial: State }) {
         )}
       </main>
       <footer className="school-footer">
-        <div className="riverside">
-          <picture>
-            <source
-              media="(max-width: 600px)"
-              srcSet="/riverside-mobile.webp"
-            />
-            <img
-              src="/riverside.webp"
-              width="2172"
-              height="724"
-              alt=""
-              loading="lazy"
-            />
-          </picture>
-          <button
-            className="footer-wordmark"
-            aria-label="Return home"
-            onClick={() => go("home")}
-          >
-            <SchoolarLogo tone="dark" size={150} />
-          </button>
-          <svg
-            className="footer-stars"
-            aria-hidden="true"
-            viewBox="0 0 56 64"
-            fill="currentColor"
-          >
-            <path d="M19 15Q20 37 38 39Q20 41 19 63Q17 41 0 39Q17 37 19 15" />
-            <path d="M44 0Q45 13 56 14Q45 15 44 28Q43 15 32 14Q43 13 44 0" />
-          </svg>
-        </div>
         <div className="frame footer-grid">
-          <p className="footer-motto">
-            Learn from peers.
-            <br />
-            <em>Grow together.</em>
-          </p>
+          <div className="footer-brand">
+            <button
+              className="footer-wordmark"
+              aria-label="Return home"
+              onClick={() => go("home")}
+            >
+              <SchoolarLogo tone="dark" size={51} />
+            </button>
+            <p>
+              Learn from peers.
+              <br />
+              <em>Grow together.</em>
+            </p>
+          </div>
           <div className="footer-group">
             <h2>Explore</h2>
             <button onClick={() => go("tutors")}>Browse tutors</button>

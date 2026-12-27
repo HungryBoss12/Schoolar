@@ -64,11 +64,3 @@
 .schoolar-logo[data-variant="mark"] svg {
   width: var(--logo-size);
 }
-.footer-wordmark .schoolar-logo {
-  --logo-size: 15.8vw;
-}
-@media (max-width: 600px) {
-  .footer-wordmark .schoolar-logo {
-    --logo-size: 22.5vw;
-  }
-}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowDown,
@@ -8,7 +8,7 @@ import {
   Clock3,
   FileText,
   GraduationCap,
-  MessageCircle,
+  MousePointer2,
   Pause,
   Play,
   ShieldCheck,
@@ -20,7 +20,6 @@ import { useHeroSurface, usePreviewClock } from "./hero-motion";
 
 const SAMPLE = {
   slots: ["10:00 AM", "2:00 PM", "4:30 PM"],
-  answers: [1, 2, 3, 4, 5, 6],
 };
 const ieltsParts = ["Listening", "Reading", "Writing"];
 const satParts = ["EBRW M1", "EBRW M2", "Math M1", "Math M2"];
@@ -30,7 +29,7 @@ const scenes = [
   { id: "sat", label: "SAT" },
 ] as const;
 type Scene = (typeof scenes)[number]["id"];
-const beats = [3600, 3000, 4200, 4200];
+const beats = [660, 760, 820, 740, 1850, 720];
 
 export function Marks() {
   return (
@@ -79,304 +78,229 @@ export function Marks() {
   );
 }
 
-function ExamRoom({
-  kind,
-  started,
-  part,
-  select,
-}: {
-  kind: "ielts" | "sat";
-  started: boolean;
-  part: number;
-  select: (part: number) => void;
-}) {
-  const parts = kind === "ielts" ? ieltsParts : satParts;
-  const writing = kind === "ielts" && part === 2;
-  return (
-    <>
-      <div className="room-clock">
-        <span className="clock-dial">
-          <Clock3 size={29} />
-        </span>
-        <div>
-          <strong>{started ? "Module in progress" : "Waiting to start"}</strong>
-          <small>The server timer runs for this section</small>
-        </div>
-      </div>
-      <div
-        className={"section-tabs" + (kind === "ielts" ? " three" : "")}
-        role="group"
-        aria-label={
-          kind === "ielts" ? "Sample IELTS sections" : "Sample SAT modules"
-        }
-      >
-        {parts.map((label, i) => (
-          <button
-            key={label}
-            aria-pressed={part === i}
-            onClick={() => select(i)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="sample-answers" key={kind + part}>
-        <div className="preview-title">
-          {kind === "ielts" && part === 0 ? (
-            <Headphones size={17} />
-          ) : kind === "sat" && part >= 2 ? (
-            <Calculator size={17} />
-          ) : (
-            <FileText size={17} />
-          )}
-          {parts[part]}
-          {!writing && " answers"}
-          {started && (
-            <span className="save-state">
-              <Check size={15} />
-              Saved
-            </span>
-          )}
-        </div>
-        {writing ? (
-          <p>
-            Write your responses to both tasks. Your drafts save as you type.
-          </p>
-        ) : kind === "ielts" ? (
-          <div
-            className="answer-cells"
-            role="group"
-            aria-label="40 numbered answer spaces"
-          >
-            {Array.from({ length: 40 }, (_, i) => (
-              <span
-                key={i}
-                className={
-                  started && SAMPLE.answers.includes(i + 1) ? "answered" : ""
-                }
-              >
-                {i + 1}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p>
-            {parts[part]} is timed on the server. Objective answers score when
-            you submit the module.
-          </p>
-        )}
-      </div>
-    </>
-  );
-}
+const questions = {
+  ielts: [
+    ["Where will the study group meet?", "Café", "Library", "Hall"],
+    ["Which word means “brief”?", "Concise", "Distant", "Quiet"],
+    ["Choose a formal opening.", "Hi!", "Dear Sir", "Hey!"],
+  ],
+  sat: [
+    ["The team ___ ready to begin.", "are", "is", "be"],
+    ["Which word means “precise”?", "Broad", "Brief", "Exact"],
+    ["If 3x + 4 = 19, what is x?", "3", "5", "7"],
+    ["What is the slope of y = 2x − 1?", "2", "1", "−1"],
+  ],
+};
 
 function Preview() {
   const root = useRef<HTMLDivElement>(null);
+  const [scene, setScene] = useState<Scene>("lesson");
   const [beat, setBeat] = useState(0);
-  const [manual, setManual] = useState(false);
   const [paused, pause] = useState(false);
-  const [hover, hovering] = useState(false);
-  const [focused, focus] = useState(false);
-  const [pressed, press] = useState(false);
-  const [choice, choose] = useState<number | null>(null);
+  const [manual, setManual] = useState(false);
   const [part, select] = useState(0);
-  const [sceneId, setSceneId] = useState<Scene>("lesson");
-  const { running, reduced, visible } = usePreviewClock(
-    root,
-    !paused && !manual && !hover && !focused && !pressed,
-    manual ? 0 : beats[beat],
-    () =>
-      setBeat((i) => {
-        const next = (i + 1) % beats.length;
-        setSceneId(next < 2 ? "lesson" : next === 2 ? "ielts" : "sat");
-        select(0);
-        return next;
-      }),
-  );
-  const slot = manual ? choice : !reduced && beat === 1 ? 1 : null;
-  const started = beat >= 2 || reduced;
-  const stopped = paused || manual;
-  function scene(next: Scene) {
-    setManual(true);
-    setSceneId(next);
-    setBeat(next === "lesson" ? 0 : next === "ielts" ? 2 : 3);
+  const [choice, choose] = useState<number | null>(null);
+  const next =
+    scenes[(scenes.findIndex((item) => item.id === scene) + 1) % scenes.length]
+      .id;
+  function switchTo(id: Scene, interactive: boolean) {
+    setScene(id);
     select(0);
     choose(null);
+    setManual(interactive);
+    setBeat(0);
   }
-  function toggle() {
-    if (stopped) {
-      if (manual) {
-        setBeat(sceneId === "lesson" ? 0 : sceneId === "ielts" ? 2 : 3);
-        select(0);
-        choose(null);
-      }
-      setManual(false);
-      pause(false);
-      hovering(false);
-      focus(false);
-    } else pause(true);
-  }
-  const status =
-    sceneId === "lesson"
-      ? slot === null
-        ? "Tutoring. Choose a sample time to preview a lesson."
-        : "Sample 60-minute lesson at " +
-          SAMPLE.slots[slot] +
-          ". No booking made."
-      : sceneId === "ielts"
-        ? "IELTS mock. " +
-          ieltsParts[part] +
-          ". The server timer runs for this section."
-        : "Digital SAT mock. " +
-          satParts[part] +
-          ". The server timer runs for this module.";
+  const lesson = scene === "lesson";
+  const { running, reduced } = usePreviewClock(
+    root,
+    !paused && !manual,
+    beats[beat],
+    () => {
+      if (beat === beats.length - 1) return switchTo(next, false);
+      if (beat === 1 && scene === "sat") select(2);
+      if (beat === 3) choose(1);
+      setBeat(beat + 1);
+    },
+  );
+  const parts = scene === "sat" ? satParts : ieltsParts;
+  const [prompt, ...options] = lesson
+    ? ["Choose a lesson time", ...SAMPLE.slots]
+    : questions[scene][part];
+  const target =
+    beat === 0
+      ? "start"
+      : beat >= 5
+        ? next
+        : scene === "sat" && beat < 3
+          ? "module"
+          : "answer";
+  useLayoutEffect(() => {
+    const stage = root.current!;
+    const node = stage.querySelector<HTMLElement>(`[data-target="${target}"]`)!;
+    function place() {
+      const box = node.getBoundingClientRect(),
+        frame = stage.getBoundingClientRect();
+      stage.style.setProperty(
+        "--cx",
+        box.left - frame.left + box.width * 0.71 + "px",
+      );
+      stage.style.setProperty(
+        "--cy",
+        box.top - frame.top + box.height * 0.69 + "px",
+      );
+    }
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(stage);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [target, scene]);
+  const idle = manual || paused;
+  const Control = reduced ? RotateCcw : idle ? Play : Pause;
   return (
     <div
       ref={root}
       role="region"
       aria-label="Sample preview"
       className="try-stage"
-      data-scene={sceneId}
-      data-paused={!visible || (!manual && !running)}
-      data-idle={!running}
-      onPointerEnter={(e) => {
-        if (e.pointerType !== "touch") hovering(true);
-      }}
-      onPointerLeave={() => {
-        hovering(false);
-        press(false);
-      }}
-      onPointerDown={() => press(true)}
-      onPointerUp={() => press(false)}
-      onPointerCancel={() => press(false)}
-      onFocus={() => focus(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) focus(false);
-      }}
+      data-scene={scene}
+      data-running={running}
     >
-      <div className="stage-tools">
-        <span className="sample-label">
-          <span>Sample </span>preview
-        </span>
-        <div className="scene-options" role="group" aria-label="Preview mode">
-          {scenes.map((item) => {
-            const label = (
-              <>
-                {item.id === "lesson" ? (
-                  <GraduationCap size={18} />
-                ) : item.id === "ielts" ? (
-                  <Headphones size={16} />
-                ) : (
-                  <Calculator size={16} />
-                )}
-                {item.label}
-              </>
-            );
+      <div className="demo-tools">
+        <div
+          role="group"
+          aria-label="Sample preview modes"
+          className="demo-modes"
+        >
+          {scenes.map(({ id, label }, i) => {
+            const Icon = [GraduationCap, Headphones, Calculator][i];
             return (
               <button
-                key={item.id}
-                aria-pressed={sceneId === item.id}
-                onClick={() => scene(item.id)}
+                key={id}
+                data-target={id}
+                aria-pressed={scene === id}
+                onClick={() => switchTo(id, true)}
               >
+                <Icon size={17} />
                 {label}
               </button>
             );
           })}
         </div>
         <button
-          className="cycle"
+          className="demo-toggle"
           aria-label={
             reduced
               ? "Reset sample preview"
-              : stopped
+              : idle
                 ? "Play preview"
                 : "Pause preview"
           }
-          onClick={() => (reduced ? scene(sceneId) : toggle())}
+          onClick={() => {
+            if (reduced || manual) switchTo(reduced ? "lesson" : scene, false);
+            pause(!reduced && !idle);
+          }}
         >
-          {reduced ? (
-            <RotateCcw size={16} />
-          ) : stopped ? (
-            <Play size={15} fill="currentColor" />
-          ) : (
-            <Pause size={15} fill="currentColor" />
-          )}
+          <Control size={16} fill={reduced ? "none" : "currentColor"} />
         </button>
       </div>
-      <div className="paper-stage">
-        {sceneId === "lesson" ? (
-          <div key="lesson" className="lesson-sample">
-            <div className="preview-title">
-              <span className="lesson-icon">
-                <GraduationCap size={24} />
-              </span>
-              <div>
-                Choose a lesson time
-                <small>Preview a one-hour booking</small>
-              </div>
-              <span className="lesson-length">
-                <Clock3 size={14} />
+      <div className="demo-sheet" key={scene}>
+        <div className="demo-meta">
+          <span>Sample preview</span>
+          <span data-target="start">
+            {lesson ? (
+              <>
+                <Clock3 size={15} />
                 60 min
-              </span>
-            </div>
-            <div
-              className="sample-slots"
-              role="group"
-              aria-label="Preview a 60-minute lesson"
-            >
-              {SAMPLE.slots.map((time, i) => (
-                <button
-                  key={time}
-                  aria-pressed={slot === i}
-                  onClick={() => {
-                    setManual(true);
-                    choose(slot === i ? null : i);
-                  }}
-                >
-                  <Check size={14} aria-hidden="true" />
-                  {time}
-                </button>
-              ))}
-            </div>
-            {slot === null ? (
-              <div className="sample-rate">
-                <ShieldCheck size={16} />
-                Hourly rate shown upfront
-              </div>
+              </>
             ) : (
-              <div key={slot} className="lesson-ticket">
-                <strong>
-                  <Check size={16} />
-                  60-minute lesson · {SAMPLE.slots[slot]}
-                </strong>
-                <span>
-                  <MessageCircle size={14} />
-                  1:1 chat after booking
-                </span>
-              </div>
+              <>Question 1</>
             )}
+          </span>
+        </div>
+        {lesson ? (
+          <div className="demo-topic">
+            <span>
+              <GraduationCap size={22} />
+            </span>
+            <div>
+              One-on-one tutoring<small>English conversation</small>
+            </div>
           </div>
         ) : (
-          <div key={sceneId} className="exam-sample" data-started={started}>
-            <ExamRoom
-              kind={sceneId}
-              started={started}
-              part={part}
-              select={(i) => {
-                setManual(true);
-                select(i);
-              }}
-            />
+          <div
+            className="demo-parts"
+            role="group"
+            aria-label={
+              scene === "sat" ? "Sample SAT modules" : "Sample IELTS sections"
+            }
+          >
+            {parts.map((name, i) => (
+              <button
+                key={name}
+                data-target={i === 2 ? "module" : undefined}
+                aria-pressed={part === i}
+                onClick={() => {
+                  setManual(true);
+                  select(i);
+                  choose(null);
+                }}
+              >
+                {name}
+              </button>
+            ))}
           </div>
         )}
+        <div key={part} className="demo-task">
+          <strong>{prompt}</strong>
+          <div className="demo-options">
+            {options.map((name, i) => (
+              <button
+                key={name}
+                data-target={i === 1 ? "answer" : undefined}
+                aria-pressed={choice === i}
+                onClick={() => {
+                  setManual(true);
+                  choose(i);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="demo-result" key={String(choice)}>
+          {choice !== null ? (
+            <>
+              <Check size={16} />
+              {lesson
+                ? options[choice] + " selected"
+                : "Answer selected · " + options[choice]}
+            </>
+          ) : lesson ? (
+            <>
+              <ShieldCheck size={16} />
+              Hourly rate shown upfront
+            </>
+          ) : scene === "ielts" && part === 0 ? (
+            <>
+              <Headphones size={15} />
+              “Let’s meet at the library.”
+            </>
+          ) : (
+            "Select one answer"
+          )}
+        </div>
       </div>
-      <span
-        className="preview-status"
-        aria-live={manual ? "polite" : "off"}
-        aria-atomic="true"
-      >
-        {status}
-      </span>
+      {!manual && !reduced && (
+        <span
+          aria-hidden="true"
+          className="demo-pointer"
+          data-click={beat === 4 || (scene === "sat" && beat === 2)}
+        >
+          <MousePointer2 size={27} />
+        </span>
+      )}
     </div>
   );
 }
@@ -431,15 +355,17 @@ export default function Hero({
             </button>
           </div>
         </div>
-        <picture className="campus-night" aria-hidden="true">
-          <img
-            src="/river-campus.webp"
-            alt=""
-            width="1983"
-            height="793"
-            fetchPriority="high"
-          />
-        </picture>
+        <div className="campus-anchor">
+          <picture className="campus-night" aria-hidden="true">
+            <img
+              src="/river-campus.webp"
+              alt=""
+              width="1983"
+              height="793"
+              fetchPriority="high"
+            />
+          </picture>
+        </div>
         <Preview />
       </div>
       <button

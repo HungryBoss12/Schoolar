@@ -287,46 +287,145 @@
 .mr nav a[aria-current] {
   color: var(--ink);
 }
-/* Keep each hit area stationary as its glyph responds. */
+/* Only the glyphs move. Keep the hit areas and Motion's shared pills fixed. */
 @media (prefers-reduced-motion: no-preference) {
-  .mr
-    :is(.master-rail, .phone, .sheet-title)
-    :is(a:not(.wordmark), button)
-    svg {
+  .mr .master-rail nav a[href="#overview"] { --rail-motion: mr-quarter-turn; }
+  .mr .master-rail nav a[href="#inbox"] { --rail-motion: mr-receive; }
+  .mr .master-rail nav a[href="#admins"] { --rail-motion: mr-shield; }
+  .mr .master-rail nav a[href="#users"] { --rail-motion: mr-greet; }
+  .mr .master-rail nav a[href="#testers"] { --rail-motion: mr-card; }
+  .mr .master-rail nav a[href="#tests"] { --rail-motion: mr-page; }
+  .mr .master-rail nav a[href="#control"] { --rail-motion: mr-adjust; }
+  .mr .master-rail nav a[href="#stats"] { --rail-motion: mr-grow; }
+  .mr .master-rail nav a[href="#settings"] { --rail-motion: mr-gear; }
+  .mr .master-rail nav a[href="#audit"] { --rail-motion: mr-rewind; }
+  .mr .system a:first-child { --rail-motion: mr-check; }
+  .mr .system a:first-child svg:last-child { --rail-motion: mr-point; }
+  .mr .system a:nth-child(2) { --rail-motion: mr-reveal; }
+  .mr .system a:nth-child(3) { --rail-motion: mr-emphasize; }
+  .mr .session a { --rail-motion: mr-visit; }
+  .mr .session button { --rail-motion: mr-exit; }
+  .mr .rail-brand button { --rail-motion: mr-fold; }
+  .mr .compact .rail-brand button { --rail-motion: mr-unfold; }
+  .mr .rail-brand .wordmark { --rail-motion: mr-ribbon; }
+  .mr .phone button { --rail-motion: mr-menu; }
+  .mr .sheet-title button { --rail-motion: mr-close; }
+
+  .mr :is(.master-rail, .phone, .sheet-title) svg {
     transform-origin: center;
-    transition: transform 220ms var(--settle);
   }
-  .mr [href="#settings"] {
-    --turn: 38deg;
+  .mr .master-rail nav :is([href="#stats"], [href="#users"]) svg {
+    transform-origin: center 85%;
   }
-  .mr [href="#audit"] {
-    --turn: -32deg;
+  .mr .master-rail [href="#tests"] svg {
+    transform-origin: 20% 80%;
   }
-  .mr [href="#stats"] {
-    --turn: 0deg;
+
+  /* The three ecosystem tabs draw a short accent in different directions. */
+  .mr .master-rail .segments button {
+    --rail-motion: mr-underline;
   }
-  .mr [href="#inbox"],
-  .mr [href="#users"],
-  .mr [href="#tests"] {
-    --turn: -9deg;
+  .mr .master-rail .segments button::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    width: 22px;
+    height: 2px;
+    background: var(--forest);
+    border-radius: 2px;
+    transform: scaleX(0);
   }
-  .mr .sheet-title button {
-    --turn: 90deg;
+  .mr .master-rail .segments button:nth-child(2)::after {
+    transform-origin: left;
   }
-  .mr
-    :is(.master-rail, .phone, .sheet-title)
-    :is(a:not(.wordmark), button):is(:focus-visible, :active)
-    svg {
-    transform: rotate(var(--turn, 9deg)) scale(1.12);
+  .mr .master-rail .segments button:nth-child(3)::after {
+    transform-origin: right;
+  }
+
+  .mr :is(.master-rail, .phone, .sheet-title) :is(a, button):is(:focus-visible, :active) svg,
+  .mr .system a:is(:focus-visible, :active) time,
+  .mr .master-rail .segments button:is(:focus-visible, :active)::after {
+    animation: var(--rail-motion, none) 260ms var(--settle) both;
   }
   @media (hover: hover) {
-    .mr
-      :is(.master-rail, .phone, .sheet-title)
-      :is(a:not(.wordmark), button):hover
-      svg {
-      transform: rotate(var(--turn, 9deg)) scale(1.12);
+    .mr :is(.master-rail, .phone, .sheet-title) :is(a, button):hover svg,
+    .mr .system a:hover time,
+    .mr .master-rail .segments button:hover::after {
+      animation: var(--rail-motion, none) 260ms var(--settle) both;
     }
   }
+}
+
+@keyframes mr-quarter-turn {
+  to { transform: rotate(90deg); }
+}
+@keyframes mr-receive {
+  45% { transform: translateY(2px) scaleY(.86); }
+}
+@keyframes mr-shield {
+  55% { transform: scale(1.16); }
+  to { transform: scale(1.06); }
+}
+@keyframes mr-greet {
+  35% { transform: rotate(-12deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes mr-card {
+  50% { transform: perspective(60px) rotateY(40deg); }
+}
+@keyframes mr-page {
+  50% { transform: rotate(-14deg) translateY(-1px); }
+}
+@keyframes mr-adjust {
+  35% { transform: skewX(-18deg); }
+  75% { transform: skewX(10deg); }
+}
+@keyframes mr-grow {
+  from { transform: scaleY(1); }
+  30% { transform: scaleY(.68); }
+  to { transform: scaleY(1.08); }
+}
+@keyframes mr-gear {
+  to { transform: rotate(60deg); }
+}
+@keyframes mr-rewind {
+  55% { transform: rotate(-52deg); }
+}
+@keyframes mr-check {
+  50% { transform: scale(.84); opacity: .7; }
+}
+@keyframes mr-point {
+  to { transform: translate(2px,-2px); }
+}
+@keyframes mr-reveal {
+  45% { transform: translateX(-3px); }
+}
+@keyframes mr-emphasize {
+  50% { transform: scale(1.07); }
+}
+@keyframes mr-visit {
+  45% { transform: translate(3px,-3px); opacity: .5; }
+}
+@keyframes mr-exit {
+  to { transform: translateX(3px); }
+}
+@keyframes mr-fold {
+  to { transform: translateX(-2px) scaleX(.78); }
+}
+@keyframes mr-unfold {
+  to { transform: translateX(2px) scaleX(1.13); }
+}
+@keyframes mr-ribbon {
+  50% { transform: skewY(-10deg); }
+}
+@keyframes mr-menu {
+  50% { transform: scaleY(.7); }
+}
+@keyframes mr-close {
+  to { transform: rotate(90deg); }
+}
+@keyframes mr-underline {
+  to { transform: scaleX(1); }
 }
 .mr nav a .highlight {
   position: absolute;

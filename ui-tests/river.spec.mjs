@@ -205,17 +205,10 @@ for (const [width, height] of [
               page.getByLabel("Daily submission counts"),
             ).toBeVisible();
           if (path.endsWith("id=sat")) {
-            await expect(page.locator(".sat-nav")).toBeVisible();
-            for (const [name, dir] of [
-              ["Next", "forward"],
-              ["Previous", "back"],
-            ]) {
-              await page.getByRole("button", { name, exact: true }).click();
-              await expect(page.locator(".exam-stack")).toHaveAttribute(
-                "data-direction",
-                dir,
-              );
-            }
+            await page.getByRole("button", { name: "Next", exact: true }).click();
+            await expect(page.getByRole("button", { name: "Question 2 of 2" })).toBeVisible();
+            await page.getByRole("button", { name: "Back", exact: true }).click();
+            await expect(page.getByRole("button", { name: "Question 1 of 2" })).toBeVisible();
           }
           if (path === "/student") {
             const rail = width === 390 ? "dialog.drawer" : "aside.rail";
@@ -226,9 +219,32 @@ for (const [width, height] of [
               if (screens)
                 await page.screenshot({ path: screens + "/390-drawer.jpg" });
             }
-            await page.locator(rail + " .current-pill").evaluate((el) => {
-              el.addEventListener("transitionrun", () => (window.slid = true));
-            });
+            // Motion drives the shared pill via transforms, not CSS transitions.
+            // Sample actual travel so an instant replacement cannot pass.
+            if (width !== 390)
+              await page.locator(rail + " .rail-links").evaluate((nav) => {
+                const y = () =>
+                  nav.querySelector(".metal-selection")?.getBoundingClientRect()
+                    .top;
+                const start = y();
+                const end = nav
+                  .querySelector('a[href="/student/tutors"]')
+                  .getBoundingClientRect().top;
+                nav.addEventListener(
+                  "click",
+                  () => {
+                    const until = performance.now() + 2000;
+                    function sample() {
+                      const top = y();
+                      if (top > start + 1 && top < end - 1) window.slid = true;
+                      else if (performance.now() < until)
+                        requestAnimationFrame(sample);
+                    }
+                    requestAnimationFrame(sample);
+                  },
+                  { once: true },
+                );
+              });
             await page.locator(rail + ' a[href="/student/tutors"]').click();
             await expect(page.locator(".feed-item").first()).toBeVisible();
             if (width === 390)

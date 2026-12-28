@@ -81,11 +81,18 @@ test.describe("tester sittings", () => {
     await page.getByLabel("Test code").fill(state.satCode);
     await page.getByRole("button", { name: "Start test" }).click();
     await page.waitForURL("**/tester/exam**");
-    for (const label of ["EBRW M1", "EBRW M2", "Math M1", "Math M2"]) {
-      await expect(page.getByText(label, { exact: true })).toBeVisible();
-      await answerVisibleQuestions(page);
-      const last = label === "Math M2";
-      await page.getByRole("button", { name: last ? "Submit test" : "Submit section" }).click();
+    for (const title of ["Section 1, Module 1", "Section 1, Module 2", "Section 2, Module 1", "Section 2, Module 2"]) {
+      await expect(page.getByRole("heading", {name: new RegExp(title)})).toBeVisible();
+      for (;;) {
+        const choice = page.getByRole("radio").first();
+        if (await choice.count()) await choice.press("Space");
+        else await page.getByLabel("Your answer").fill("4");
+        const next = page.getByRole("button", { name: "Next", exact: true });
+        if (!await next.count()) break;
+        await next.click();
+      }
+      await page.getByRole("button", { name: "Review & Submit" }).click();
+      await page.getByRole("button", { name: "Submit module" }).click();
     }
     await page.waitForURL("**/tester/results**");
 

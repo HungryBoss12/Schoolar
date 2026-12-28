@@ -24,13 +24,13 @@
       page-forward,
       page-back
     )::view-transition-old(root) {
-    animation: page-out 195ms var(--settle) both;
+    animation: page-out 180ms var(--settle) both;
   }
   :root:active-view-transition-type(
       page-forward,
       page-back
     )::view-transition-new(root) {
-    animation: page-in 260ms var(--settle) both;
+    animation: page-in 180ms var(--settle) both;
   }
   :root:active-view-transition-type(page-back)::view-transition-image-pair(
       root
@@ -250,7 +250,7 @@
   .sort-tools button:active,
   .picks button:active,
   .like:active {
-    scale: 0.97;
+    scale: 0.975;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -348,13 +348,13 @@
 @keyframes page-out {
   to {
     opacity: 0;
-    transform: translateX(calc(-12px * var(--direction, 1)));
+    transform: translateY(calc(-6px * var(--direction, 1)));
   }
 }
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateX(calc(18px * var(--direction, 1)));
+    transform: translateY(calc(6px * var(--direction, 1)));
   }
 }
 @keyframes fade-away {

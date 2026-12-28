@@ -1,3 +1,4 @@
+import { Selection } from "./metal";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -70,6 +71,7 @@ export function Subjects({
             aria-pressed={active === name}
             onClick={() => changeResults(() => pick(name))}
           >
+            {active === name && <Selection id="subject" />}
             <Icon size={16} />
             {name || "All subjects"}
           </button>

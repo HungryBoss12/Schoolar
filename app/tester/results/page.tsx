@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import SatResults from "../sat-results";
 import Link from "next/link";
 import RoleGate from "../../role-gate";
 import {
@@ -46,6 +47,11 @@ function ResultsPanel() {
       .catch((cause: unknown) => setError(testingErrorMessage(cause)));
   }, [attemptId]);
 
+  if (
+    session?.test.type === "sat" &&
+    ["submitted", "force_ended"].includes(session.status)
+  )
+    return <SatResults session={session} />;
   return (
     <main className="account-shell frame">
       <p className="account-kicker">Tester</p>

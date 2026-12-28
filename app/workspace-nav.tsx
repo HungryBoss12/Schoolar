@@ -1,4 +1,5 @@
 "use client";
+import { Selection } from "./metal";
 import SchoolarLogo from "./brand/SchoolarLogo";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -197,13 +198,6 @@ function Rail({
       </div>
       <div className="rail-scroll">
         <nav aria-label={label} className="rail-links">
-          {index >= 0 && (
-            <span
-              aria-hidden
-              className="current-pill"
-              style={{ transform: "translate3d(0," + index * 100 + "%,0)" }}
-            />
-          )}
           {items.map(([href, name, Icon], i) => (
             <Link
               href={href}
@@ -230,6 +224,7 @@ function Rail({
                 }
               }}
             >
+              {i === index && <Selection id="workspace-link" />}
               <Icon size={19} />
               <span>{name}</span>
               {badge?.href === href ? (

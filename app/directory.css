@@ -93,18 +93,6 @@
   border-radius: 150px 150px 32px 32px;
   box-shadow: 10px -9px var(--mist);
 }
-.banner-art .pencil-stars {
-  left: -9%;
-  top: 3%;
-}
-.banner-art .flight {
-  right: -15%;
-  top: -3%;
-}
-.banner-art .pencil-rays {
-  right: -10%;
-  top: 68%;
-}
 .photo-note {
   display: flex;
   align-items: center;

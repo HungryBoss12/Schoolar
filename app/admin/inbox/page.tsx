@@ -1,4 +1,5 @@
 "use client";
+import { Selection } from "../../metal";
 
 import { useEffect, useState } from "react";
 import AdminGate from "../../admin-gate";
@@ -131,12 +132,14 @@ function InboxPanel({ profile }: { profile: Profile }) {
           <button
             key={key}
             type="button"
-            className={filter === key ? "btn dark" : "btn"}
+            className="btn queue-filter"
+            aria-pressed={filter === key}
             onClick={() => {
               setFilter(key);
               setItem(null);
             }}
           >
+            {filter === key && <Selection id="admin-inbox" />}
             {label}
           </button>
         ))}

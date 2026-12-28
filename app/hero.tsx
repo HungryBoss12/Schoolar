@@ -1,5 +1,6 @@
 "use client";
 
+import { Selection } from "./metal";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -30,53 +31,6 @@ const scenes = [
 ] as const;
 type Scene = (typeof scenes)[number]["id"];
 const beats = [660, 760, 820, 740, 1850, 720];
-
-export function Marks() {
-  return (
-    <div className="study-marks" aria-hidden="true">
-      <svg
-        className="flight"
-        viewBox="0 0 180 163"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path
-          className="trail"
-          strokeDasharray="5 7"
-          d="M4 159C25 112 102 148 90 109C77 74 22 130 86 126Q131 121 128 72"
-        />
-        <path
-          className="plane-tip"
-          strokeWidth="3"
-          d="m100 36 75-29-24 65-17-19-14 14 2-22Z M122 45 174 8l-40 45m-14 14 10-18"
-        />
-      </svg>
-      <svg
-        className="pencil-stars"
-        viewBox="0 0 80 100"
-        fill="none"
-        stroke="var(--lime)"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      >
-        <path d="M48 3Q46 35 21 40Q44 41 48 77Q51 42 74 39Q49 35 48 3Z M15 58Q13 75 3 79Q14 80 15 95Q16 81 27 78Q17 76 15 58Z" />
-      </svg>
-      <svg
-        className="pencil-rays"
-        viewBox="0 0 66 60"
-        fill="none"
-        stroke="var(--lime)"
-        strokeWidth="5"
-        strokeLinecap="round"
-      >
-        <path d="M5 27 17 5M18 37 53 16M29 51l30-1" />
-      </svg>
-    </div>
-  );
-}
 
 const questions = {
   ielts: [
@@ -181,6 +135,7 @@ function Preview() {
                 aria-pressed={scene === id}
                 onClick={() => switchTo(id, true)}
               >
+                {scene === id && <Selection id="preview-mode" />}
                 <Icon size={17} />
                 {label}
               </button>
@@ -246,6 +201,7 @@ function Preview() {
                   choose(null);
                 }}
               >
+                {part === i && <Selection id="preview-part" />}
                 {name}
               </button>
             ))}
@@ -317,11 +273,6 @@ export default function Hero({
       <div className="frame hero-layout">
         <div className="promise">
           <h1>
-            <svg className="starlight" viewBox="0 0 100 30" aria-hidden="true">
-              <path d="M4 11Q4 15 7 15Q4 15 4 19Q4 15 1 15Q4 15 4 11" />
-              <path d="M9 9Q9 11 10.5 11Q9 11 9 13Q9 11 7.5 11Q9 11 9 9" />
-              <path d="M94 4Q94 7 96.4 7Q94 7 94 10Q94 7 91.6 7Q94 7 94 4" />
-            </svg>
             <span className="word-mask">
               <span>Peer</span> <span>tutors.</span>
             </span>{" "}

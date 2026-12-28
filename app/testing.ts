@@ -14,6 +14,8 @@ export type SectionKey =
 export type QuestionKind = "mcq" | "short" | "gap";
 
 export type Question = {
+  passage_id?: string;
+  stimulus?: string;
   id: string;
   prompt: string;
   kind: QuestionKind;
@@ -143,7 +145,7 @@ function parseQuestion(value: unknown): Question | null {
   const options = Array.isArray(value.options)
     ? value.options.filter((item): item is string => typeof item === "string")
     : [];
-  return { id: value.id, prompt: value.prompt, kind, options };
+  return { id: value.id, prompt: value.prompt, kind, options, passage_id: asString(value.passage_id), stimulus: asString(value.stimulus) };
 }
 
 function parsePassage(value: unknown): Passage | null {

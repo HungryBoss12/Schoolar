@@ -17,10 +17,14 @@ import {
 } from "../../testing";
 
 export default function TesterExamPage() {
-  return <RoleGate allow="tester">{() => <ExamShell />}</RoleGate>;
+  return (
+    <RoleGate allow="tester">
+      {(profile) => <ExamShell name={profile.full_name ?? ""} />}
+    </RoleGate>
+  );
 }
 
-function ExamShell() {
+function ExamShell({ name }: { name: string }) {
   const attemptId =
     typeof window === "undefined"
       ? ""
@@ -33,6 +37,15 @@ function ExamShell() {
   const [now, setNow] = useState(Date.now());
   const [error, setError] = useState("");
   const [saveState, setSaveState] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
+  function persist(id: string, key: string, data: SectionAnswers) {
+    const request = pending.current
+      .catch(() => {})
+      .then(() => saveAttemptAnswers(id, key, data));
+    pending.current = request;
+    return request;
+  }
   const advancing = useRef(false);
   const saveTimer = useRef<number>(0);
   const sectionKeyRef = useRef<string | null>(null);
@@ -71,8 +84,15 @@ function ExamShell() {
   useEffect(() => {
     if (!attemptId) return;
     const poll = window.setInterval(() => {
+      const key = sectionKeyRef.current;
+      if (!key || advancing.current) return;
       void getAttemptSession(attemptId)
         .then((next) => {
+          if (advancing.current || sectionKeyRef.current !== key) return;
+          if (next.current_section_key && key !== next.current_section_key)
+            setAnswers(
+              readSectionAnswers(next.answers, next.current_section_key),
+            );
           if (next.status === "submitted" || next.status === "force_ended") {
             location.replace("/tester/results?id=" + next.attempt_id);
             return;
@@ -89,31 +109,56 @@ function ExamShell() {
     const sectionKey = session.current_section_key;
     if (!sectionKey) return;
     window.clearTimeout(saveTimer.current);
+    let cancelled = false;
     saveTimer.current = window.setTimeout(() => {
-      if (advancing.current || sectionKeyRef.current !== sectionKey) return;
-      void saveAttemptAnswers(session.attempt_id, sectionKey, answers)
-        .then(() => setSaveState("Saved"))
+      if (
+        cancelled ||
+        advancing.current ||
+        sectionKeyRef.current !== sectionKey
+      )
+        return;
+
+      void persist(session.attempt_id, sectionKey, answers)
+        .then(() => {
+          if (!cancelled) {
+            setSaveState("Saved");
+            setError("");
+          }
+        })
         .catch((cause: unknown) => {
-          if (advancing.current || sectionKeyRef.current !== sectionKey) return;
+          if (
+            cancelled ||
+            advancing.current ||
+            sectionKeyRef.current !== sectionKey
+          )
+            return;
           setSaveState("");
           setError(testingErrorMessage(cause));
         });
     }, 500);
-    return () => window.clearTimeout(saveTimer.current);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(saveTimer.current);
+    };
   }, [answers, frozen, session]);
 
-  async function advance() {
+  async function advance(exit = false) {
     if (!session?.current_section_key || advancing.current) return;
     advancing.current = true;
+    setBusy(true);
     window.clearTimeout(saveTimer.current);
     setError("");
     try {
-      if (!frozen)
-        await saveAttemptAnswers(
-          session.attempt_id,
-          session.current_section_key,
-          answers,
-        );
+      if (
+        !frozen &&
+        (!session.section_ends_at ||
+          Date.parse(session.section_ends_at) > Date.now())
+      )
+        await persist(session.attempt_id, session.current_section_key, answers);
+      if (exit) {
+        location.assign("/tester");
+        return;
+      }
       const next = await advanceOrSubmitSection(
         session.attempt_id,
         session.current_section_key,
@@ -129,6 +174,7 @@ function ExamShell() {
       setError(testingErrorMessage(cause));
     } finally {
       advancing.current = false;
+      setBusy(false);
     }
   }
 
@@ -158,6 +204,29 @@ function ExamShell() {
         ? "This sitting has ended. Your answers are saved."
         : "";
 
+  if (session.test.type === "sat" && session.section)
+    return (
+      <SatRunner
+        key={session.section.id}
+        name={name}
+        section={session.section}
+        answers={answers}
+        disabled={frozen || busy}
+        save={saveState}
+        timer={
+          banner
+            ? "Paused"
+            : formatRemaining(session.section_ends_at, now).padStart(5, "0")
+        }
+        notice={banner || error}
+        onChange={(next) => {
+          setSaveState("Saving…");
+          setAnswers(next);
+        }}
+        submit={() => void advance()}
+        exit={() => void advance(true)}
+      />
+    );
   return (
     <main className="account-shell frame exam-shell">
       <header className="exam-top">
@@ -188,15 +257,8 @@ function ExamShell() {
       >
         {!session.section ? (
           <p>This section is not available.</p>
-        ) : session.test.type === "ielts" ? (
-          <IeltsRunner
-            section={session.section}
-            answers={answers}
-            disabled={frozen}
-            onChange={setAnswers}
-          />
         ) : (
-          <SatRunner
+          <IeltsRunner
             section={session.section}
             answers={answers}
             disabled={frozen}

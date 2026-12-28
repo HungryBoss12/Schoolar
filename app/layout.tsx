@@ -11,6 +11,8 @@ import "./motion.css";
 import "./hero.css";
 import "./river.css";
 import "./brand/logo.css";
+import "./metal.css";
+import { Reflections } from "./metal";
 export const viewport = { themeColor: "#193924" };
 export const metadata = {
   metadataBase: new URL("https://schoolar.javazbek80.workers.dev"),
@@ -41,7 +43,10 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Reflections />
+      </body>
     </html>
   );
 }

@@ -104,6 +104,13 @@
 .mr .page-heading {
   flex-wrap: wrap;
 }
+/* Utility controls give immediate state feedback, without hover or press motion. */
+body .mr :is(button, button svg, a:not(.master-rail nav a), .clickable) {
+  transition: none;
+}
+body .mr :is(button:enabled, a.btn):active {
+  scale: none;
+}
 .mr .icon,
 .mr .action {
   justify-content: center;
@@ -287,45 +294,120 @@
 .mr nav a[aria-current] {
   color: var(--ink);
 }
-/* Keep each hit area stationary as its glyph responds. */
+/* Only the glyphs move. Keep the hit areas and Motion's shared pills fixed. */
 @media (prefers-reduced-motion: no-preference) {
-  .mr
-    :is(.master-rail, .phone, .sheet-title)
-    :is(a:not(.wordmark), button)
-    svg {
+  .mr .master-rail nav a[href="#overview"] {
+    --rail-motion: mr-quarter-turn;
+  }
+  .mr .master-rail nav a[href="#inbox"] {
+    --rail-motion: mr-receive;
+  }
+  .mr .master-rail nav a[href="#admins"] {
+    --rail-motion: mr-shield;
+  }
+  .mr .master-rail nav a[href="#users"] {
+    --rail-motion: mr-greet;
+  }
+  .mr .master-rail nav a[href="#testers"] {
+    --rail-motion: mr-card;
+  }
+  .mr .master-rail nav a[href="#tests"] {
+    --rail-motion: mr-page;
+  }
+  .mr .master-rail nav a[href="#control"] {
+    --rail-motion: mr-adjust;
+  }
+  .mr .master-rail nav a[href="#stats"] {
+    --rail-motion: mr-grow;
+  }
+  .mr .master-rail nav a[href="#settings"] {
+    --rail-motion: mr-gear;
+  }
+  .mr .master-rail nav a[href="#audit"] {
+    --rail-motion: mr-rewind;
+  }
+  .mr .master-rail nav a > svg {
     transform-origin: center;
-    transition: transform 220ms var(--settle);
   }
-  .mr [href="#settings"] {
-    --turn: 38deg;
+  .mr .master-rail nav :is([href="#stats"], [href="#users"]) svg {
+    transform-origin: center 85%;
   }
-  .mr [href="#audit"] {
-    --turn: -32deg;
+  .mr .master-rail nav [href="#tests"] svg {
+    transform-origin: 20% 80%;
   }
-  .mr [href="#stats"] {
-    --turn: 0deg;
-  }
-  .mr [href="#inbox"],
-  .mr [href="#users"],
-  .mr [href="#tests"] {
-    --turn: -9deg;
-  }
-  .mr .sheet-title button {
-    --turn: 90deg;
-  }
-  .mr
-    :is(.master-rail, .phone, .sheet-title)
-    :is(a:not(.wordmark), button):is(:focus-visible, :active)
-    svg {
-    transform: rotate(var(--turn, 9deg)) scale(1.12);
+  .mr .master-rail nav a:is(:focus-visible, :active) > svg {
+    animation: var(--rail-motion, none) 260ms var(--settle);
   }
   @media (hover: hover) {
-    .mr
-      :is(.master-rail, .phone, .sheet-title)
-      :is(a:not(.wordmark), button):hover
-      svg {
-      transform: rotate(var(--turn, 9deg)) scale(1.12);
+    .mr .master-rail nav a:hover > svg {
+      animation: var(--rail-motion, none) 260ms var(--settle);
     }
+  }
+}
+
+@keyframes mr-quarter-turn {
+  to {
+    transform: rotate(90deg);
+  }
+}
+@keyframes mr-receive {
+  45% {
+    transform: translateY(2px) scaleY(0.86);
+  }
+}
+@keyframes mr-shield {
+  55% {
+    transform: scale(1.16);
+  }
+  82% {
+    transform: scale(0.97);
+  }
+}
+@keyframes mr-greet {
+  35% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes mr-card {
+  50% {
+    transform: perspective(60px) rotateY(40deg);
+  }
+}
+@keyframes mr-page {
+  50% {
+    transform: rotate(-14deg) translateY(-1px);
+  }
+}
+@keyframes mr-adjust {
+  35% {
+    transform: skewX(-18deg);
+  }
+  75% {
+    transform: skewX(10deg);
+  }
+}
+@keyframes mr-grow {
+  from {
+    transform: scaleY(1);
+  }
+  30% {
+    transform: scaleY(0.68);
+  }
+  80% {
+    transform: scaleY(1.08);
+  }
+}
+@keyframes mr-gear {
+  to {
+    transform: rotate(60deg);
+  }
+}
+@keyframes mr-rewind {
+  55% {
+    transform: rotate(-52deg);
   }
 }
 .mr nav a .highlight {
@@ -581,7 +663,6 @@
 }
 .mr .clickable {
   cursor: pointer;
-  transition: background-color 0.16s var(--settle);
 }
 .mr .clickable:hover,
 .mr .clickable:focus-within,

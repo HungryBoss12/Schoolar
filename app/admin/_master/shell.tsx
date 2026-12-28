@@ -384,7 +384,7 @@ export default function Master({ profile }: { profile: Profile }) {
           <motion.div
             className="desk"
             key={section + id}
-            initial={reduced ? false : { opacity: 0, y: 7 }}
+            initial={reduced ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           >

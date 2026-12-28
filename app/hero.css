@@ -72,19 +72,6 @@
   letter-spacing: -0.065em;
   font-weight: 760;
 }
-.starlight {
-  position: absolute;
-  width: 129%;
-  left: -14.5%;
-  top: 4%;
-  fill: var(--lime);
-  pointer-events: none;
-}
-.starlight path {
-  transform-box: fill-box;
-  transform-origin: center;
-  scale: 0.78;
-}
 .word-mask {
   display: block;
 }
@@ -141,32 +128,6 @@ em.word-mask {
   box-shadow: 0 12px 40px color-mix(in srgb, var(--ink) 45%, transparent);
   border-radius: 29px;
 }
-.study-marks {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.study-marks svg {
-  position: absolute;
-  overflow: visible;
-}
-.flight {
-  width: 23%;
-  right: -2%;
-  top: 1%;
-  color: var(--lime);
-}
-.pencil-stars {
-  width: 8%;
-  left: 12%;
-  top: 9%;
-  transform: rotate(-12deg);
-}
-.pencil-rays {
-  width: 6%;
-  right: 10%;
-  top: 32%;
-}
 @media (hover: hover) and (pointer: fine) {
   .scroll-paper:hover {
     color: var(--paper);
@@ -207,11 +168,6 @@ em.word-mask {
     max-width: min(93%, 26em);
     margin: 25px auto 21px;
     line-height: 1.45;
-  }
-  .starlight {
-    width: 108%;
-    left: -4%;
-    top: 32%;
   }
   .promise-actions {
     gap: 9px;
@@ -287,15 +243,6 @@ em.word-mask {
         0 85vh;
     }
   }
-  .starlight path {
-    animation: gleam 2300ms ease-in-out 2;
-  }
-  .starlight path:nth-child(2) {
-    animation-delay: 400ms;
-  }
-  .starlight path:last-child {
-    animation-delay: 350ms;
-  }
 }
 @keyframes campus-drift {
   to {
@@ -308,12 +255,7 @@ em.word-mask {
     transform: translateY(10px);
   }
 }
-@keyframes gleam {
-  50% {
-    opacity: 0.45;
-    transform: scale(0.78);
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .landing header::before {
     transition: none;

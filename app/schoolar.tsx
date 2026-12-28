@@ -39,7 +39,7 @@ import {
 } from "./first-session";
 import { TutorApplication } from "./tutor-application";
 import Landing, { MockDesk, Subjects } from "./landing";
-import Hero, { Marks } from "./hero";
+import Hero from "./hero";
 
 const navigation = {
   home: "Home",
@@ -105,7 +105,6 @@ function PageBanner({
         {!compact && (
           <div className="banner-art" aria-hidden="true">
             <img src={mock ? "/study-3.webp" : "/study-0.webp"} alt="" />
-            <Marks />
             <span className="photo-note">
               <Icon size={22} />
               {mock ? "Timed mock sitting" : "Reviewed certificates"}

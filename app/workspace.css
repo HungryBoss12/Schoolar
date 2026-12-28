@@ -66,7 +66,7 @@
     flex-direction: column;
   }
   .workspace[data-compact="true"]
-    :is(.identity, .rail-links a span, .rail-links a i) {
+    :is(.identity, .rail-links a span:not(.metal-selection), .rail-links a i) {
     display: none;
   }
   .workspace[data-compact="true"] .rail-scroll {
@@ -191,16 +191,6 @@
   height: 8px;
   border-radius: 50%;
   background: var(--forest);
-}
-.current-pill {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 48px;
-  background: var(--mist);
-  border-radius: 14px;
-  z-index: -1;
-  pointer-events: none;
-  transition: transform 240ms var(--settle);
 }
 .rail-foot {
   margin-top: auto;

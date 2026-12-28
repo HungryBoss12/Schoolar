@@ -1,0 +1,818 @@
+/* Light River finishes. The edge is inset so the radius math excludes borders. */
+:root {
+  --r-inner: 16px;
+  --pad-shell: 8px;
+  --pad-card: 12px;
+  --r-shell: calc(var(--r-inner) + var(--pad-shell));
+  --r-card: calc(var(--r-inner) + var(--pad-card));
+  --group-gap: 24px;
+  --label-gap: 7px;
+  --canvas: #eef5fa;
+  --line: rgb(25 57 36 / 0.1);
+  --wash: linear-gradient(138deg, #eef5fa, #e5f1f9 54%, #f7fafc);
+  --satin: linear-gradient(145deg, #ffffffeb, #e5f1f9b8 55%, #ffffffe0);
+  --brush: repeating-linear-gradient(
+    112deg,
+    transparent 0 2px,
+    #ffffff09 2px 3px
+  );
+  --anodized:
+    var(--brush),
+    linear-gradient(152deg, #395e47, #193924 48%, #112f20 81%, #234734);
+  --bevel:
+    inset 0 1px 0 #fffffff2, inset 1px 0 0 #ffffffbb, inset 0 -1px 0 #819eac30,
+    0 0 0 1px var(--line), 0 2px 4px #24446008, 0 12px 32px -12px #1939241f;
+  --rim:
+    inset 0 1px 0 #ffffff38, inset 0 -1px 0 #0b241b99, 0 1px 2px #122f2529,
+    0 4px 10px -5px #19392455;
+  --silver: linear-gradient(175deg, #fff, #f8fcff 43%, #e5eff5 88%, #f9fdff);
+  --key-edge:
+    inset 0 1px 0 white, inset 0 -1px 1px #56758333, 0 0 0 1px #385c6b2b,
+    0 2px 5px #24446012;
+  --well: inset 0 1px 3px #29475a26, 0 1px 0 white;
+  --chrome: linear-gradient(
+    115deg,
+    #f9ffff 2%,
+    #92adc1 14%,
+    #e5f1f9 21%,
+    #fff 27%,
+    #aed4eb 38%,
+    #5fa1cf 42%,
+    #d4edf9 48%,
+    #fff 51%,
+    #dff5b5 57%,
+    #9ac44b 61%,
+    #5e8647 65%,
+    #193924 69%,
+    #91b2c4 73%,
+    #fff 79%,
+    #b2cddf 90%,
+    #fff
+  );
+}
+body:not(:has(.access, .exam-area)) {
+  background: linear-gradient(#eef5faab, #e5f1f9bc), var(--grain), var(--wash);
+}
+body :is(.workspace, .mr.console) {
+  background: transparent;
+}
+body .top.landing {
+  background:
+    linear-gradient(
+      180deg,
+      #eef5fa,
+      transparent 45%,
+      transparent 67%,
+      var(--canvas)
+    ),
+    var(--wash);
+}
+body .top.directory {
+  background:
+    radial-gradient(ellipse at 73% 30%, #fff 1%, transparent 47%), var(--wash);
+  box-shadow:
+    inset 0 -1px #19392415,
+    0 1px white;
+}
+.page-banner .tear,
+.page-banner:before {
+  display: none;
+}
+.page-banner .frame {
+  padding-bottom: clamp(30px, 4vw, 62px);
+}
+.landing header::before,
+.top.directory header::before {
+  background: linear-gradient(169deg, #fff, #eef5faeb 54%, #ffffffed);
+  box-shadow:
+    inset 0 1px white,
+    0 2px 12px #19392408;
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.top.directory header::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  translate: -50% 0;
+  border-bottom: 1px solid var(--line);
+  z-index: -1;
+}
+.top.directory header {
+  isolation: isolate;
+}
+.top nav [aria-current="page"] {
+  color: var(--ink);
+}
+/* The panorama stays full bleed. Keep the control deck visible on laptops. */
+@media (min-width: 1001px) {
+  .landing .booking-hero {
+    padding-top: clamp(24px, 3.7vh, 50px);
+  }
+  .landing .campus-anchor {
+    height: clamp(56px, 6vw, 104px);
+  }
+  .landing .promise h1 {
+    font-size: clamp(60px, min(6.15vw, 9.1vh), 102px);
+  }
+  .landing .promise p {
+    margin-block: 26px 20px;
+  }
+}
+.top :is(.promise, .page-banner) em {
+  color: #345b38;
+  background: linear-gradient(
+    161deg,
+    #193924 10%,
+    #4a713d 38%,
+    #193924 55%,
+    #325d62 75%,
+    #193924
+  );
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.landing .try-stage,
+.directory .banner-art {
+  --spec: radial-gradient(
+    170px 120px at var(--mx, 16%) var(--my, 0%),
+    #fff9,
+    transparent
+  );
+  background:
+    var(--spec), var(--brush),
+    linear-gradient(
+      155deg,
+      #faffff 1%,
+      #c2d8e5 18%,
+      #f9fdff 39%,
+      #d7e7f0 60%,
+      #abc6d5 89%,
+      #e8f5fa
+    );
+  padding: var(--pad-shell);
+  border: 0;
+  border-radius: var(--r-shell);
+  box-shadow:
+    inset 1px 1px 1px #fff,
+    inset -1px -1px 1px #63849785,
+    0 0 0 1px #49677d4d,
+    0 3px 4px #284d6521,
+    0 16px 39px -10px #19392438;
+}
+.landing .try-stage {
+  width: min(100%, 550px);
+  background:
+    var(--spec), var(--brush),
+    linear-gradient(170deg, #ffffff70, #f9fcffbd 35%, #d3e6f3c4 54%, #ffffff81),
+    var(--chrome);
+}
+body .landing .try-stage::before {
+  inset: 0;
+  padding: 4px;
+  opacity: 0.86;
+}
+.try-stage .demo-sheet {
+  position: relative;
+  border: 0;
+}
+.try-stage .demo-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffffd9;
+}
+.landing .try-stage::before,
+.promise-actions .mint::before,
+.directory .banner-art::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--chrome) 0 50% / 145% 100%;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.directory .banner-art {
+  border-radius: 150px 150px var(--r-shell) var(--r-shell);
+}
+.directory .banner-art img {
+  border-radius: 142px 142px var(--r-inner) var(--r-inner);
+  box-shadow: none;
+}
+.landing .demo-sheet {
+  border-radius: var(--r-inner);
+  background: linear-gradient(144deg, #fff, #f7fbfd 72%, white);
+  box-shadow:
+    var(--well),
+    0 0 0 1px #627f923d;
+}
+.try-stage .demo-tools {
+  padding-bottom: var(--pad-shell);
+  gap: var(--pad-shell);
+}
+.try-stage .demo-modes,
+body .mr .segments {
+  border-radius: var(--r-inner);
+  padding: 4px;
+  background: linear-gradient(#c9dbe5, #e1eef4);
+  box-shadow: var(--well);
+}
+.try-stage .demo-modes button,
+body .mr .segments .thumb {
+  border-radius: calc(var(--r-inner) - 4px);
+}
+.try-stage .demo-toggle {
+  min-width: 52px;
+  min-height: 52px;
+  border-radius: var(--r-inner);
+}
+.demo-meta span:first-child {
+  color: var(--link);
+}
+.demo-topic span {
+  box-shadow: var(--key-edge);
+  background: var(--silver);
+  color: var(--pine);
+}
+.try-stage .demo-parts [aria-pressed="true"] {
+  border-color: var(--mist);
+}
+.demo-parts button .metal-selection {
+  inset: auto 0 -2px;
+  height: 3px;
+  background: var(--forest);
+  box-shadow: none;
+  border-radius: 3px;
+}
+body :is(.top .demo-modes, .picks, .admin-actions) button[aria-pressed="true"] {
+  background: transparent;
+  color: white;
+  box-shadow: none;
+  border-color: transparent;
+}
+body :is(.demo-modes, .demo-parts, .picks) button,
+.rail-links a,
+.queue-filter {
+  position: relative;
+  isolation: isolate;
+}
+.metal-selection {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Light brushed surfaces, with reflections limited to the featured pieces. */
+body
+  :is(
+    .account-card,
+    .admin-kpi,
+    .card,
+    .panel,
+    .quiet,
+    .spotlight,
+    .sitting-grid :where(article),
+    .photo-note,
+    .teach-banner,
+    .admin-inbox-card,
+    .seat-entry,
+    .application-form,
+    .admin-preview,
+    .mr-alert,
+    .mr-menu,
+    .rail,
+    .desktop-rail,
+    .mobile-bar,
+    .mr-sheet,
+    dialog:where(:not(.drawer))
+  ):not(.exam-area *) {
+  background: var(--brush), var(--satin), #f8fcff;
+  border: 0;
+  border-radius: var(--r-card);
+  box-shadow: var(--bevel);
+  color: var(--ink);
+}
+body
+  :is(
+    .rail,
+    .desktop-rail,
+    .mobile-bar,
+    .mr-sheet,
+    .mr-alert,
+    .photo-note,
+    .teach-banner,
+    .spotlight,
+    .mr .metrics,
+    dialog
+  ):not(.exam-area *) {
+  background: var(--brush), var(--satin), #f8fcff88;
+  backdrop-filter: blur(16px) saturate(140%);
+}
+body
+  :is(.admin-kpi, .card, .spotlight, .metrics, .teach-banner):not(
+    .exam-area *
+  ) {
+  background:
+    radial-gradient(
+      210px 135px at var(--mx, 0%) var(--my, 0%),
+      #ffffffb5,
+      transparent
+    ),
+    var(--brush), var(--satin), #f8fcff88;
+}
+body .workspace .spotlight::before {
+  opacity: 0.35;
+  mask-image: linear-gradient(90deg, transparent 32%, black);
+}
+body
+  :is(
+    .photo-note,
+    .admin-inbox-card,
+    .admin-preview,
+    .sitting-grid article,
+    .mr-menu
+  ) {
+  border-radius: var(--r-inner);
+}
+body .directory .photo-note {
+  padding: 8px 16px 8px 8px;
+  border-radius: var(--r-shell);
+}
+.photo-note svg,
+.lesson-guide li > span,
+.parts summary svg:first-child {
+  border-radius: var(--r-inner);
+  background: var(--silver);
+  color: var(--pine);
+  box-shadow: var(--key-edge);
+}
+body .cards .card {
+  padding: var(--pad-shell);
+  border-radius: var(--r-shell);
+}
+.card .picture {
+  border-radius: var(--r-inner);
+}
+.card .info {
+  padding: 14px 8px 8px;
+}
+.cards article .like {
+  right: 16px;
+  top: 16px;
+}
+body .card::after {
+  border-radius: var(--r-shell);
+  border-color: var(--river);
+}
+body .exam-guide,
+body .school-footer,
+.rail .identity {
+  background:
+    var(--brush),
+    linear-gradient(123deg, #193924 13%, #254b34 55%, #193924 76%, #254c47);
+  color: white;
+  box-shadow: var(--rim);
+}
+body .exam-guide {
+  background:
+    radial-gradient(
+      220px 160px at var(--mx, 80%) var(--my, 10%),
+      #e5f1f914,
+      transparent
+    ),
+    var(--brush),
+    linear-gradient(123deg, #193924 13%, #254b34 55%, #193924 76%, #254c47);
+  --inset: clamp(22px, 3vw, 44px);
+  padding: var(--inset);
+  border-radius: calc(var(--inset) + var(--r-inner));
+}
+body .exam-guide .prep {
+  background: var(--satin), white;
+  border-radius: var(--r-inner);
+  box-shadow: var(--bevel);
+}
+body .exam-guide .btn.mint {
+  color: var(--ink);
+  background: var(--silver);
+}
+body .pass-action::after,
+body .pass-action::before {
+  background: var(--canvas);
+}
+/* Floating workspace rails, including mobile portals. */
+@media (min-width: 768px) {
+  body .workspace {
+    padding-left: calc(var(--rail-width) + 16px);
+  }
+  body .workspace aside.rail {
+    inset: 16px auto 16px 16px;
+    height: auto;
+  }
+}
+body .workspace .rail,
+body .mr .desktop-rail {
+  border-radius: var(--r-shell);
+}
+body .workspace .rail,
+body .desktop-rail .master-rail {
+  padding: 18px var(--pad-shell) var(--pad-shell);
+}
+.rail .identity,
+.rail .rail-links a,
+body .mr nav a,
+body .mr nav a .highlight,
+body .mr .system {
+  border-radius: var(--r-inner);
+}
+.rail .rail-head {
+  padding-inline: 6px;
+}
+.rail .identity {
+  margin-block: 22px 16px;
+}
+.rail .rail-links a[aria-current],
+body .mr nav a[aria-current],
+body .mr nav a[aria-current] small:not(.pending) {
+  color: white;
+}
+.rail-links a[aria-current] i {
+  background: var(--lime);
+}
+body .mr .segments button[aria-pressed="true"] {
+  color: var(--ink);
+}
+body .mr .segments .thumb,
+body .mr .system {
+  background: var(--silver);
+  box-shadow: var(--key-edge);
+}
+body .mr .system {
+  border: 0;
+  padding: var(--pad-shell);
+}
+body .mr .nav-heading,
+body .mr :is(.slate, .fields dt) {
+  color: #465d54;
+}
+body .mr .desk > main,
+body .mr .duo {
+  gap: var(--group-gap);
+}
+body .mr .panel {
+  border-radius: calc(var(--pad) + 10px);
+}
+body .mr .metrics dd {
+  margin-top: var(--label-gap);
+}
+body .mr :is(th, td) {
+  background-color: transparent;
+}
+body .mr thead,
+body .admin-table thead {
+  background: #e5f1f9;
+}
+body
+  :is(
+    .mr .clickable,
+    .mr .queue button,
+    .mr .system a,
+    .rail-links a:not([aria-current]),
+    .admin-inbox-card,
+    .admin-table tbody tr,
+    .activity:has(a, button)
+  ):hover {
+  background: linear-gradient(110deg, #d8ebf7, #edf6fb);
+  color: var(--ink);
+}
+body .mr .master-rail .nav-set a:hover:not([aria-current]) {
+  background: linear-gradient(110deg, #d8ebf7, #edf6fb);
+}
+body .admin-inbox-card.is-active {
+  outline: 2px solid var(--forest);
+}
+body .workspace .mobile-bar {
+  border-radius: 0;
+}
+body .mr-sheet:not(.mr-alert) {
+  border-radius: var(--r-shell) 0 0 var(--r-shell);
+}
+body .mr-sheet.mr-left,
+body .workspace dialog.drawer {
+  border-radius: 0 var(--r-shell) var(--r-shell) 0;
+}
+body .mr-sheet.mr-left {
+  padding: var(--pad-shell);
+}
+body .mr-left .sheet-title {
+  padding: 6px 6px 12px;
+}
+body .workspace .account-shell {
+  max-width: 1200px;
+}
+body .account-shell .account-card {
+  border-radius: calc(var(--gap) + 10px);
+}
+body .account-shell .admin-kpi {
+  gap: var(--label-gap);
+  border-radius: var(--r-shell);
+}
+body :is(.account-shell, .mr, .inside) form {
+  row-gap: var(--group-gap);
+}
+body :is(.account-shell, .mr, .inside) label {
+  row-gap: var(--label-gap);
+}
+/* Keycaps. One inset controls both axes, with smaller steps for dense layouts. */
+body
+  :is(
+    .btn,
+    .mr .action,
+    .picks button,
+    .saved-filter,
+    .demo-toggle,
+    .demo-options button,
+    .scroll-paper
+  ):not(.exam-area *),
+body .landing .promise-actions .teach-link {
+  padding: var(--py, 10px) calc(2 * var(--py, 10px));
+  border: 0;
+  background: var(--silver);
+  color: var(--ink);
+  box-shadow: var(--key-edge);
+}
+body .top header .btn,
+body .account-shell .btn,
+body .mr .action:not(.icon) {
+  --py: 9px;
+}
+body :is(.mr .icon.action, .demo-toggle, .scroll-paper, .heart.btn) {
+  --py: 0px;
+}
+body .try-stage .demo-options button {
+  --py: 5px;
+}
+body
+  :is(
+    .btn:not(.heart),
+    .mr .action,
+    .picks button,
+    .saved-filter,
+    .demo-toggle,
+    .demo-options button
+  ):not(.exam-area *) {
+  position: relative;
+}
+body .landing .promise-actions :is(.btn, .teach-link) {
+  --py: 12px;
+}
+body .landing .promise-actions .teach-link {
+  position: static;
+}
+body .landing .promise-actions .mint {
+  --py: 14px;
+}
+body .mr .segments button {
+  color: var(--soft-ink);
+  padding: 5px 10px;
+}
+body .mr .master-rail .segments button {
+  padding: 4px 8px;
+}
+body .mr nav a {
+  padding: 6px 12px;
+}
+body .rail .rail-links a {
+  padding: 6px 12px;
+}
+body .workspace[data-compact="true"] .rail-links a {
+  padding: 0;
+}
+body .mr .compact .nav-set a {
+  padding: 0;
+}
+body .try-stage .demo-modes button,
+body .try-stage .demo-parts button {
+  padding: 4px 8px;
+}
+body
+  :is(
+    .btn.dark,
+    .btn.mint,
+    .mr .action.solid,
+    .saved-filter[aria-pressed="true"]
+  ):not(
+    .exam-area *,
+    header *,
+    .choice-grid *,
+    .exam-guide *,
+    .heart,
+    .admin-actions .dark ~ .dark,
+    .activity *,
+    td *
+  ),
+body .mr nav a .highlight,
+body .metal-selection,
+body .choice-grid .btn.dark {
+  background: var(--anodized);
+  box-shadow: var(--rim);
+  color: white;
+}
+body .demo-parts button .metal-selection {
+  background: var(--forest);
+  box-shadow: none;
+}
+body .landing .promise-actions .mint {
+  background: var(--anodized);
+  color: white;
+  box-shadow:
+    var(--rim),
+    0 6px 14px -6px #19392477;
+}
+body .landing .promise-actions .mint::before {
+  inset: -2px;
+  padding: 2px;
+}
+body
+  :is(
+    .btn,
+    .mr .action,
+    .demo-options button,
+    .saved-filter,
+    .picks button,
+    .demo-toggle,
+    .teach-link
+  ):is(:hover, :focus-visible):not(:disabled, .exam-area *) {
+  box-shadow:
+    inset 0 1px 0 #fff5,
+    0 0 0 1px var(--forest),
+    0 0 0 3px #9ac44b31,
+    0 3px 7px #19392412;
+}
+body .landing .try-stage .demo-options [aria-pressed="true"] {
+  color: var(--ink);
+  background: linear-gradient(#effbda, #dbefb5);
+  box-shadow:
+    inset 0 0 0 1px var(--forest),
+    var(--well);
+}
+body :is(.btn, button, a, summary):focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+body :is(.exam-guide, .school-footer) button:focus-visible {
+  outline-color: var(--mist);
+}
+.press-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+body
+  :is(.account-shell, .mr, .inside, .tutor-search, .directory-tools)
+  :is(input, select, textarea):not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    .exam-area *
+  ) {
+  color: var(--ink);
+  background-color: white;
+  border: 1px solid #67828e;
+  box-shadow: var(--well);
+}
+body .mr :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+body
+  :is(input, textarea, select):focus:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    .exam-area *
+  ) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-color: transparent;
+  background:
+    linear-gradient(white, white) padding-box,
+    var(--chrome) 0 50% / 200% 100% border-box;
+  box-shadow: 0 0 0 5px #5fa1cf2b;
+}
+@media (max-width: 767px) {
+  body {
+    --group-gap: 20px;
+  }
+  body .top header .btn {
+    --py: 7px;
+  }
+  body .landing .promise-actions :is(.btn, .mint) {
+    --py: 8px;
+    min-height: 46px;
+  }
+  body .landing .promise-actions .teach-link {
+    --py: 5px;
+    min-height: 38px;
+  }
+  body .landing .promise-actions {
+    gap: 10px;
+  }
+  body .try-stage :is(.demo-parts, .demo-modes) button {
+    padding: 2px 4px;
+  }
+  body .try-stage .demo-options button {
+    --py: 3px;
+  }
+  body .picks button,
+  body .saved-filter {
+    --py: 7px;
+  }
+  body .landing .try-stage {
+    width: min(100%, 470px);
+  }
+  body .mr .desk > main {
+    gap: 16px;
+  }
+  body .account-shell .admin-kpi {
+    padding: 15px;
+  }
+}
+@media (max-width: 640px) {
+  body .landing .promise-actions .teach-link {
+    position: absolute;
+    box-shadow: none;
+    background: transparent;
+  }
+  body .landing .promise-actions .btn {
+    --py: clamp(5px, 1.85vw, 8px);
+  }
+  body .admin-actions .btn {
+    --py: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body .landing .try-stage::before,
+  .promise-actions .mint::before {
+    animation: polish 7s ease-in-out infinite alternate;
+  }
+  body .landing:has(.try-stage[data-running="false"]) .mint::before,
+  body .landing .try-stage[data-running="false"]::before {
+    animation-play-state: paused;
+  }
+  body :is(input, textarea, select):focus:not(.exam-area *) {
+    animation: polish 1.1s var(--settle) both;
+  }
+  body
+    :is(button:enabled, a.btn, .rail-links a, .mr nav a, summary):active:not(
+      .exam-area *,
+      .mr button,
+      .mr a.btn
+    ) {
+    scale: 0.975;
+  }
+  body :is(.mr nav a, .rail-links a) {
+    transition:
+      scale 155ms var(--settle),
+      color 155ms ease,
+      box-shadow 180ms ease;
+  }
+  body .workspace dialog.drawer[data-open="true"],
+  body .mr-sheet[data-state="open"] {
+    --drawer-spring: linear(
+      0,
+      0.075 7%,
+      0.27 16%,
+      0.62 31%,
+      0.86 47%,
+      0.97 63%,
+      1.004 81%,
+      1
+    );
+    animation-timing-function: var(--drawer-spring);
+    transition-timing-function: var(--drawer-spring);
+  }
+}
+@keyframes polish {
+  to {
+    background-position: 100% 50%;
+  }
+}
+@media (forced-colors: active) {
+  .top :is(.promise, .page-banner) em {
+    -webkit-text-fill-color: currentColor;
+  }
+  body
+    :is(.rail-links, .master-rail, .segments, .demo-modes, .picks)
+    :is([aria-current], [aria-pressed="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

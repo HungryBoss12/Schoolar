@@ -2,7 +2,7 @@ import SchoolarLogo from "./brand/SchoolarLogo";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Eye, EyeOff, MailCheck } from "lucide-react";
 import { act } from "schoolar-api";
-import { transitionView } from "./motion";
+
 import { googleLogin } from "./google";
 import type { State } from "./model";
 import { clearReturn, saveReturn, type AuthStart } from "./entry";
@@ -54,7 +54,7 @@ export default function AuthDialog({
     setMode(next);
   }
   function changeMode(next: Mode) {
-    transitionView("auth-change", () => switchTo(next));
+    switchTo(next);
   }
   useEffect(() => {
     const root = panel.current!;

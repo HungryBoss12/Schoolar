@@ -1,90 +1,9 @@
-/* Navigation uses one viewport snapshot. The header stays anchored while the
-   old page recedes and the next page comes into focus. */
 :root {
   --settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:active-view-transition-type(page-forward, page-back) header {
-    view-transition-name: schoolar-header;
-  }
-  :root:active-view-transition-type(
-      page-forward,
-      page-back
-    )::view-transition-group(schoolar-header) {
-    animation: none;
-  }
-  ::view-transition-old(schoolar-header) {
-    animation: fade-away 150ms var(--settle) both;
-  }
-  ::view-transition-new(schoolar-header) {
-    animation: enter 150ms var(--settle) both;
-  }
-  :root:active-view-transition-type(
-      page-forward,
-      page-back
-    )::view-transition-old(root) {
-    animation: page-out 180ms var(--settle) both;
-  }
-  :root:active-view-transition-type(
-      page-forward,
-      page-back
-    )::view-transition-new(root) {
-    animation: page-in 180ms var(--settle) both;
-  }
-  :root:active-view-transition-type(page-back)::view-transition-image-pair(
-      root
-    ) {
-    --direction: -1;
-  }
-  /* Allow another click during the transition. */
-  ::view-transition {
-    pointer-events: none;
-  }
-
-  /* Keep tutors identifiable as filters or sorting move them around. */
-  :root:active-view-transition-type(tutor-results) .cards article {
-    view-transition-name: match-element;
-    view-transition-class: tutor-tile;
-  }
-  :root:active-view-transition-type(tutor-results)::view-transition-group(*) {
-    animation-duration: 260ms;
-    animation-timing-function: var(--settle);
-  }
-  :root:active-view-transition-type(tutor-results)::view-transition-old(root),
-  :root:active-view-transition-type(tutor-results)::view-transition-new(root) {
-    animation-duration: 150ms;
-  }
-  /* Unlike ordinary pseudo-elements, view-transition snapshots have a
-     pseudo-element tree where :only-child matches unpaired snapshots. */
-  /* stylelint-disable selector-no-unmatchable */
-  ::view-transition-old(.tutor-tile):only-child {
-    animation: tile-out 150ms var(--settle) both;
-  }
-  ::view-transition-new(.tutor-tile):only-child {
-    animation: detail-in 220ms var(--settle) 40ms backwards;
-  }
-
-  /* stylelint-enable selector-no-unmatchable */
-
-  :root:active-view-transition-type(auth-change) dialog[open] {
-    view-transition-name: account-form;
-  }
-  ::view-transition-group(account-form) {
-    animation-duration: 230ms;
-    animation-timing-function: var(--settle);
-  }
-  ::view-transition-old(account-form),
-  ::view-transition-new(account-form) {
-    animation-duration: 160ms;
-  }
-  :root:active-view-transition-type(auth-change)::view-transition-old(root),
-  :root:active-view-transition-type(auth-change)::view-transition-new(root) {
-    animation: none;
-  }
-
   /* These also provide entrances on initial loads and older browsers. */
-  .page-banner h1,
   .intent-step > h1,
   .teach-gate > div > h1,
   .application-flow > .between,
@@ -212,21 +131,11 @@
     background: var(--lime);
     animation: sending 950ms ease-in-out infinite;
   }
-  .slot-grid label,
-  .intent-options button,
-  :is(input, textarea, select),
-  summary {
-    transition:
-      background-color 150ms var(--settle),
-      border-color 150ms var(--settle),
-      color 150ms var(--settle);
-  }
+
   .tutor-search svg,
   .entry-field label,
   .step-meta small {
-    transition:
-      color 160ms var(--settle),
-      opacity 160ms var(--settle);
+    transition: opacity 160ms var(--settle);
   }
   .tutor-search:focus-within svg,
   .entry-field:focus-within label {
@@ -345,27 +254,9 @@
     transform: translateX(100%);
   }
 }
-@keyframes page-out {
-  to {
-    opacity: 0;
-    transform: translateY(calc(-6px * var(--direction, 1)));
-  }
-}
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(6px * var(--direction, 1)));
-  }
-}
 @keyframes fade-away {
   to {
     opacity: 0;
-  }
-}
-@keyframes tile-out {
-  to {
-    opacity: 0;
-    transform: scale(0.97);
   }
 }
 @keyframes dialog-in {

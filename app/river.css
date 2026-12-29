@@ -597,20 +597,11 @@ body:has(.access) {
     .exam-choice
   ) {
     transition:
-      color 180ms var(--settle),
-      background-color 190ms var(--settle),
-      border-color 190ms var(--settle),
-      box-shadow 200ms var(--settle),
       opacity 180ms var(--settle),
       scale 165ms var(--settle);
   }
   .landing button {
-    transition:
-      color 180ms var(--settle),
-      background-color 190ms var(--settle),
-      border-color 190ms var(--settle),
-      box-shadow 200ms var(--settle),
-      scale 165ms var(--settle);
+    transition: scale 165ms var(--settle);
   }
   button:enabled:active,
   a.btn:active,
@@ -699,7 +690,6 @@ body:has(.access) {
 @keyframes focus-photo {
   from {
     opacity: 0.4;
-    filter: blur(5px);
   }
 }
 @keyframes heart-pop {

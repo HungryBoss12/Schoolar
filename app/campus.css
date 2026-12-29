@@ -302,9 +302,6 @@
   padding: 0;
   border-radius: 6px;
   cursor: pointer;
-  transition:
-    background-color 180ms,
-    border-color 180ms;
 }
 .prep input:checked {
   background-color: var(--pine);

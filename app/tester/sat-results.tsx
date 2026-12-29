@@ -17,6 +17,8 @@ import {
   type AttemptSession,
   type SectionKey,
 } from "../testing";
+import { Fill } from "../motion-ui";
+import { Selection } from "../metal";
 import SatRunner, { type Graded } from "./sat-runner";
 
 function record(v: unknown): v is Record<string, unknown> {
@@ -101,7 +103,7 @@ function Meter({ s }: { s: Module["result"] }) {
         <span>{percent}%</span>
       </div>
       <div className="sr-track">
-        <div style={{ width: percent + "%" }} />
+        <Fill fraction={percent / 100} />
       </div>
     </>
   );
@@ -182,6 +184,7 @@ export default function SatResults({ session }: { session: AttemptSession }) {
                 change("All");
               }}
             >
+              {part === i && <Selection id="score-part" />}
               {i ? <Calculator /> : <BookOpen />}
               <span>
                 {label} · {fraction(sum(groups[i]))} correct
@@ -217,13 +220,14 @@ export default function SatResults({ session }: { session: AttemptSession }) {
                   aria-pressed={filter === f}
                   onClick={() => change(f)}
                 >
+                  {filter === f && <Selection id="review-filter" />}
                   {f}
                 </button>
               ))}
             </div>
             {!list.length && <p>No questions match this filter.</p>}
             {list.map(({ m, q, i }) => (
-              <section className="sr-row" key={m.key + q.id}>
+              <section className="sr-row" key={filter + m.key + q.id}>
                 <div>
                   <div className="sr-meta">
                     {q.is_correct ? (

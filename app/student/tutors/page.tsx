@@ -133,7 +133,16 @@ function TutorFeed({ studentId }: { studentId: string }) {
       ) : !visible.length ? (
         <Empty>No published tutors match these filters.</Empty>
       ) : (
-        <div className="tutor-feed">
+        <div
+          className="tutor-feed"
+          key={JSON.stringify([
+            subject,
+            maxRate,
+            likedOnly,
+            availableOnly,
+            sort,
+          ])}
+        >
           {visible.map((tutor) => (
             <section className="account-card feed-item" key={tutor.id}>
               <div className="between">

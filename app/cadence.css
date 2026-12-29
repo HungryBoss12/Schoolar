@@ -1,0 +1,440 @@
+/* The mask includes space for the serif descenders and the ink stroke. */
+.scroll-brand {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.line-clip,
+.line-rise {
+  display: block;
+}
+.line-clip {
+  overflow: hidden;
+  padding: 0.13em 0.14em;
+  margin: -0.13em -0.14em;
+}
+.line-rise {
+  padding-inline: 0.14em;
+  margin-inline: -0.14em;
+}
+body .top .promise em.word-mask {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: #193924;
+}
+.top header.frame {
+  position: sticky;
+  top: 0;
+}
+.top nav button,
+.mock-switch button,
+.sr-report :is(.sr-switch, .sr-filters) button {
+  position: relative;
+  isolation: isolate;
+}
+.top nav button {
+  min-height: 40px;
+  font-weight: 600;
+}
+.top nav [aria-current="page"] {
+  font-weight: 600;
+}
+body .top nav .metal-selection {
+  inset: 0 -10px;
+  background: #e5f1f9;
+  box-shadow: inset 0 0 0 1px #1939240a;
+  border-radius: 12px;
+}
+.mock-switch {
+  display: flex;
+  padding: 4px;
+  border-radius: 24px;
+  background: #e5f1f9;
+  gap: 8px;
+  margin: 16px 0;
+}
+.mock-switch button {
+  border-radius: 20px;
+  min-height: 40px;
+  flex: 1;
+  font-weight: 600;
+  color: #193924;
+}
+.mock-switch button[aria-pressed="true"] {
+  color: white;
+}
+.mock-order {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0;
+  list-style-position: inside;
+  font-variant-numeric: tabular-nums;
+}
+.mock-order li::marker {
+  color: #47624e;
+}
+body .sr-report :is(.sr-switch, .sr-filters) button[aria-pressed="true"] {
+  background: var(--ice);
+  color: white;
+}
+.reading {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+body .admin-kpi strong span {
+  font-size: inherit;
+  color: inherit;
+  font-weight: inherit;
+}
+body
+  :is(.btn:not(.heart), .mr .action:not(.icon), .teach-link):not(
+    .exam-area *,
+    .queue-filter,
+    .tab-row *
+  ) {
+  border-radius: 12px;
+}
+body .landing .promise-actions .teach-link {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+body .landing .promise-actions .mint:active {
+  scale: 1;
+}
+body .workspace .account-shell {
+  --gap: 24px;
+}
+body .workspace .account-shell h1 {
+  margin: 8px 0 24px;
+}
+body .workspace .account-shell :is(.account-card, .spotlight),
+body .mr .desk .panel {
+  background: #fff;
+  box-shadow: 0 6px 18px -12px #1939241c;
+  border: 1px solid #19392419;
+  gap: 12px;
+  border-radius: calc(var(--gap, var(--pad)) + 8px);
+}
+body .workspace .spotlight::before {
+  content: none;
+}
+body .workspace .account-shell .spotlight {
+  margin-bottom: 24px;
+  min-height: 0;
+  padding: 16px 24px;
+  background: #f7fbf9;
+}
+body .workspace .spotlight p {
+  color: var(--muted);
+  margin-top: 4px;
+}
+body .workspace .activity-grid,
+body .mr .desk > main,
+body .mr .desk .duo {
+  gap: 24px;
+}
+body .workspace .activity-grid .account-card {
+  margin: 0;
+}
+body .workspace .account-card .quiet,
+body .mr .desk .blank {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+body .workspace .account-shell .admin-kpis,
+body .mr .desk .metrics {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: 1.4fr repeat(2, minmax(0, 1fr));
+  padding: 8px;
+  gap: 8px;
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid #19392419;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px -16px #19392428;
+  font-variant-numeric: tabular-nums;
+}
+body .workspace .account-shell .admin-kpis {
+  margin-bottom: 24px;
+}
+body .workspace .admin-kpis .admin-kpi,
+body .mr .desk .metrics > div {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 16px;
+  color: #466052;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+body .workspace .admin-kpis .admin-kpi:first-child,
+body .mr .desk .metrics > div:first-child {
+  background: #e5f1f9;
+  color: #193924;
+}
+body .workspace .admin-kpi svg:not(.completion) {
+  display: none;
+}
+body .workspace .admin-kpi .completion {
+  position: static;
+  margin: 0;
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+  height: 28px;
+  width: 28px;
+}
+body .workspace .admin-kpi:has(.completion) {
+  grid-template-columns: 1fr auto;
+}
+body .workspace .admin-kpi:has(.completion) strong {
+  grid-column: 1/-1;
+}
+body .workspace .admin-kpis strong,
+body .mr .desk .metrics dd {
+  font-size: 26px;
+  line-height: 1.08;
+  margin: 0;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+body .workspace .admin-kpis .admin-kpi:first-child strong,
+body .mr .desk .metrics > div:first-child dd {
+  font-size: clamp(40px, 3.6vw, 56px);
+  font-weight: 730;
+}
+body .workspace .admin-kpis .admin-kpi {
+  grid-column: auto;
+}
+@media (min-width: 1100px) {
+  body
+    :is(.workspace .account-shell .admin-kpis, .mr .desk .metrics):has(
+      > :nth-child(4)
+    ) {
+    grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  }
+  body
+    :is(.workspace .account-shell .admin-kpis, .mr .desk .metrics):has(
+      > :nth-child(5)
+    ) {
+    grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1099px) {
+  body .workspace .account-shell {
+    --gap: 16px;
+  }
+  body .workspace .account-shell .admin-kpis,
+  body .mr .desk .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body
+    :is(.workspace .account-shell .admin-kpis, .mr .desk .metrics):has(
+      > :last-child:nth-child(odd)
+    )
+    > :first-child {
+    grid-column: 1/-1;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  body .workspace .admin-kpis .admin-kpi,
+  body .mr .desk .metrics > div {
+    padding: 12px;
+  }
+}
+body :is(.admin-actions, .entry-actions, .mr .tools, .picks, .tab-row) {
+  gap: 8px;
+}
+body
+  .workspace
+  .admin-actions:not(:has(.queue-filter))
+  > .btn:first-child:not(:has(~ .dark), .danger, .negative, :disabled) {
+  background: var(--anodized);
+  color: white;
+  box-shadow: var(--rim);
+}
+body
+  :is(.admin-actions, .entry-actions):not(:has(.queue-filter))
+  > .btn:nth-child(n + 3):not(.dark),
+body :is(.admin-actions, .entry-actions) > .btn.dark ~ .btn.dark,
+body .mr .tools > .action.solid ~ .action.solid,
+body .mr .tools > .action:nth-child(n + 3):not(.solid, .icon),
+body .workspace .admin-actions .btn.danger,
+body
+  .workspace
+  .admin-actions:has(.dark)
+  > :nth-child(n + 2 of .btn:not(.dark)),
+body .mr .tools:has(.solid) > :nth-child(n + 2 of .action:not(.solid, .icon)) {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  color: var(--ink);
+}
+body :is(.admin-table, .mr table) :is(.num, [data-numeric]) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Leave static text visible without JS and while the user prefers reduced motion. */
+  .line-clip[data-shown="true"] .line-rise {
+    animation: line-rise 320ms var(--settle) backwards;
+  }
+  .line-clip[data-shown="true"] .line-rise.sweep {
+    background: linear-gradient(
+        90deg,
+        #193924 30%,
+        #5e8647 43%,
+        #9ac44b 50%,
+        #5e8647 57%,
+        #193924 70%
+      )
+      0 50% / 350% 100%;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation:
+      line-rise 320ms var(--settle) 60ms backwards,
+      river-sweep 1.3s linear 240ms backwards;
+  }
+  body
+    :is(
+      .cards > article,
+      .tutor-feed > .feed-item,
+      .sitting-grid > article,
+      .mock-order > li,
+      .sr-row,
+      .admin-table tbody tr,
+      .mr tbody tr,
+      .activity
+    ) {
+    animation: detail-in 240ms var(--settle) backwards;
+    animation-delay: min(240ms, calc((sibling-index() - 1) * 35ms));
+  }
+  body .workspace .account-shell [data-direction] {
+    animation: river-step 240ms var(--settle) backwards;
+  }
+  .sat-shell[data-review="true"] :is(.sat-question, .sat-text) {
+    animation: river-step 220ms var(--settle);
+  }
+  .sat-shell[data-back="true"] {
+    --start: -14px;
+  }
+  body .exam-area *,
+  body .sat-shell[data-review="false"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+  body .sat-shell .sat-pop,
+  body .sat-shell .sat-reference[open] {
+    animation: sat-in 120ms var(--settle) !important;
+  }
+  body :is(.sat-option label, .sat-strip button, .exam-choice) {
+    transition: transform 100ms var(--settle) !important;
+  }
+  body :is(.sat-option label, .sat-strip button, .exam-choice):active {
+    transform: scale(0.99);
+  }
+}
+@keyframes line-rise {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes river-sweep {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+@media (forced-colors: active) {
+  .line-rise.sweep {
+    -webkit-text-fill-color: currentColor !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+body .workspace .mobile-bar,
+body .mr.console .phone {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #f5f9fc;
+}
+body .prep-track div,
+body .entry-progress span,
+body .workspace dialog.drawer {
+  transition: none;
+}
+body .workspace dialog.drawer[open] {
+  animation: none;
+}
+body
+  .workspace
+  .account-shell
+  .admin-actions
+  .btn:not(:first-child):not(.dark) {
+  font-weight: 550;
+}
+body
+  .workspace
+  .account-shell
+  .admin-actions
+  .btn:nth-child(n + 3):not(.dark, .queue-filter) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+body .workspace .overview .account-card:has(+ .account-card) {
+  margin-bottom: 24px;
+}
+body .workspace .overview .activity-grid .account-card {
+  margin-bottom: 0;
+}
+/* Keep the inset metric aligned to the heading at each rail breakpoint. */
+body .mr .desk .metrics {
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1px #19392419,
+    0 8px 24px -16px #19392428;
+}
+body .mr .desk .metrics > div {
+  padding-inline: calc(var(--pad) - 8px);
+}
+.dashboard .entry-empty h2 {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .workspace .overview .admin-table {
+    table-layout: fixed;
+  }
+  .workspace .overview .admin-table :is(th, td) {
+    min-width: 0;
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+  .workspace .overview .admin-table :is(th, td):nth-child(2) {
+    width: 40%;
+  }
+  .workspace .overview .admin-table .audit-name .portrait {
+    display: none;
+  }
+}

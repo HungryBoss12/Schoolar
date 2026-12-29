@@ -7,6 +7,7 @@ type LogoProps = {
   variant?: "lockup" | "mark" | "wordmark";
   tone?: "auto" | "light" | "dark" | "mono";
   size?: keyof typeof sizes | number;
+  word?: React.ReactNode;
   className?: string;
 };
 
@@ -14,6 +15,7 @@ export default function SchoolarLogo({
   variant = "lockup",
   tone = "auto",
   size = "md",
+  word = "Schoolar",
   className = "",
 }: LogoProps) {
   const id = useId();
@@ -53,7 +55,7 @@ export default function SchoolarLogo({
           <path className="peers" d={peers} fill={colors.lime} />
         </svg>
       )}
-      {!markOnly && "Schoolar"}
+      {!markOnly && word}
     </span>
   );
 }

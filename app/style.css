@@ -63,11 +63,7 @@ button {
   cursor: pointer;
   padding: 0;
   font-weight: 650;
-  transition:
-    background-color 160ms ease-out,
-    color 160ms ease-out,
-    border-color 160ms ease-out,
-    opacity 160ms ease-out;
+  transition: opacity 160ms ease-out;
 }
 /* Light surfaces invert body copy and primary actions together. */
 .card,
@@ -786,17 +782,15 @@ summary {
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.handbook, .parts) details::details-content {
-    interpolate-size: allow-keywords;
-    block-size: 0;
-    overflow: clip;
+    clip-path: inset(0 0 100%);
     opacity: 0;
     transition:
-      block-size 250ms var(--settle),
-      opacity 0.24s ease,
-      content-visibility 250ms allow-discrete;
+      clip-path 220ms var(--settle),
+      opacity 180ms var(--settle),
+      content-visibility 220ms allow-discrete;
   }
   :is(.handbook, .parts) details[open]::details-content {
-    block-size: auto;
+    clip-path: inset(0);
     opacity: 1;
   }
   @supports not (interpolate-size: allow-keywords) {

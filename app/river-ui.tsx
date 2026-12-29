@@ -1,4 +1,5 @@
 "use client";
+import { Count } from "./motion-ui";
 import SchoolarLogo from "./brand/SchoolarLogo";
 import {
   useState,
@@ -80,8 +81,10 @@ export function Metric({
   return (
     <div className="admin-kpi">
       <Icon size={21} />
-      {label}
-      <strong>{value}</strong>
+      <span>{label}</span>
+      <strong>
+        {typeof value === "number" ? <Count value={value} /> : value}
+      </strong>
     </div>
   );
 }

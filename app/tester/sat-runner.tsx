@@ -57,6 +57,7 @@ export default function SatRunner({
   exit,
   review,
 }: Props) {
+  const [back, setBack] = useState(false);
   const [index, setIndex] = useState(review?.start ?? 0);
   const [popup, open] = useState("");
   const [hidden, hide] = useState(false);
@@ -80,6 +81,7 @@ export default function SatRunner({
     main.current?.scrollTo(0, 0);
     open("");
     check(false);
+    if (review) setBack(n < index);
     setIndex(n);
     main.current?.focus();
   };
@@ -201,7 +203,12 @@ export default function SatRunner({
   const correct = graded?.correct_answer;
   const toolTitle = `Section ${math ? 2 : 1}, Module ${moduleNo}: ${math ? "Math" : "Reading and Writing"}`;
   return (
-    <div role="main" className="sat-shell" data-review={!!review}>
+    <div
+      role="main"
+      className="sat-shell"
+      data-review={!!review}
+      data-back={review && back}
+    >
       {review ? (
         <div className="sat-top">
           <button onClick={review.close}>

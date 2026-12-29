@@ -256,7 +256,9 @@ function UsersPanel({ profile }: { profile: Profile }) {
                   <th></th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody
+                key={JSON.stringify([query, role, tutorStatus, banned, sort])}
+              >
                 {visible.map((row) => (
                   <tr key={row.id}>
                     <td>

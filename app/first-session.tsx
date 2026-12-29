@@ -1,3 +1,4 @@
+import { Fill } from "./motion-ui";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -104,7 +105,7 @@ export function FirstLesson({
         {count} of 3 complete
       </div>
       <div className="entry-progress">
-        <span style={{ transform: "scaleX(" + count / 3 + ")" }} />
+        <Fill inline fraction={count / 3} />
       </div>
       <ol>
         {steps.map(({ label, done }, i) => (
@@ -215,8 +216,8 @@ export function TeachGate({
           <div>
             <strong>Get your certificate reviewed</strong>
             <p>
-              A Platform Admin checks your certificate before your profile appears in
-              Find tutors.
+              A Platform Admin checks your certificate before your profile
+              appears in Find tutors.
             </p>
           </div>
         </li>

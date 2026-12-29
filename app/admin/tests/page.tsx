@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminGate from "../../admin-gate";
-import type { Profile } from "../../profile";
 import {
   adminErrorMessage,
   listAdminTests,
@@ -11,14 +10,10 @@ import {
 } from "../../admin-testing";
 
 export default function AdminTestsPage() {
-  return (
-    <AdminGate section="tests">
-      {(profile) => <TestsList profile={profile} />}
-    </AdminGate>
-  );
+  return <AdminGate section="tests">{() => <TestsList />}</AdminGate>;
 }
 
-function TestsList({ profile }: { profile: Profile }) {
+function TestsList() {
   const [rows, setRows] = useState<AdminTestRow[]>([]);
   const [type, setType] = useState("");
   const [query, setQuery] = useState("");
@@ -93,7 +88,7 @@ function TestsList({ profile }: { profile: Profile }) {
         {visible.length === 0 ? (
           <p>No tests match this filter.</p>
         ) : (
-          <div className="sitting-grid">
+          <div className="sitting-grid" key={JSON.stringify([query, type])}>
             {visible.map((row) => (
               <article key={row.id}>
                 <div className="between">

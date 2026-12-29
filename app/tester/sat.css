@@ -785,12 +785,10 @@ body:has(.sat-shell) {
 @media (prefers-reduced-motion: no-preference) {
   .sat-pop,
   .sat-reference[open] {
-    animation: sat-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: sat-in 120ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .sat-option label {
-    transition:
-      background-color 0.15s,
-      border-color 0.15s;
+    transition: transform 100ms var(--settle);
   }
 }
 @keyframes sat-in {

@@ -1,10 +1,10 @@
 "use client";
+import { Count } from "../../motion-ui";
 import { Trend, Completion } from "./trend";
 import { SaveButton } from "../../river-ui";
 
 import { useEffect, useState } from "react";
 import AdminGate from "../../admin-gate";
-import type { Profile } from "../../profile";
 import {
   adminErrorMessage,
   formatMetric,
@@ -17,14 +17,10 @@ import {
 } from "../../admin-testing";
 
 export default function AdminStatsPage() {
-  return (
-    <AdminGate section="stats">
-      {(profile) => <StatsPanel profile={profile} />}
-    </AdminGate>
-  );
+  return <AdminGate section="stats">{() => <StatsPanel />}</AdminGate>;
 }
 
-function StatsPanel({ profile }: { profile: Profile }) {
+function StatsPanel() {
   const [tests, setTests] = useState<AdminTestRow[]>([]);
   const [testId, setTestId] = useState("");
   const [type, setType] = useState("");
@@ -165,11 +161,11 @@ function StatsPanel({ profile }: { profile: Profile }) {
       <div className="admin-kpis">
         <div className="admin-kpi">
           Sittings
-          <strong>{stats ? stats.sittings : "—"}</strong>
+          <strong>{stats ? <Count value={stats.sittings} /> : "—"}</strong>
         </div>
         <div className="admin-kpi">
           Attempts
-          <strong>{stats ? stats.attempts : "—"}</strong>
+          <strong>{stats ? <Count value={stats.attempts} /> : "—"}</strong>
         </div>
         <div className="admin-kpi">
           Completion
@@ -216,11 +212,11 @@ function StatsPanel({ profile }: { profile: Profile }) {
                   <th>Test</th>
                   <th>Type</th>
                   <th>Status</th>
-                  <th>Score</th>
+                  <th data-numeric>Score</th>
                   <th></th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody key={JSON.stringify([testId, type, from, to])}>
                 {stats.results.map((row) => (
                   <tr key={row.attempt_id}>
                     <td>{row.tester_name}</td>
@@ -231,7 +227,7 @@ function StatsPanel({ profile }: { profile: Profile }) {
                         {row.status.replaceAll("_", " ")}
                       </span>
                     </td>
-                    <td>{row.total_score ?? "—"}</td>
+                    <td data-numeric>{row.total_score ?? "—"}</td>
                     <td>
                       {row.type === "ielts" && row.status === "submitted" ? (
                         <button

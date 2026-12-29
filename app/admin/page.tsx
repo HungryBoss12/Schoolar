@@ -36,7 +36,7 @@ function metric(
 ) {
   if (!data) return failed ? "—" : "…";
   const value = data[key];
-  return value == null ? "—" : String(value);
+  return value == null ? "—" : value;
 }
 
 function Dashboard({ profile }: { profile: Profile }) {
@@ -74,7 +74,7 @@ function Dashboard({ profile }: { profile: Profile }) {
             <>
               <Metric
                 icon={Inbox}
-                label="Pending Inbox"
+                label="Pending reviews"
                 value={metric(data, failed, "pending_inbox")}
               />
               <Metric
@@ -92,14 +92,14 @@ function Dashboard({ profile }: { profile: Profile }) {
           {testing && (
             <>
               <Metric
-                icon={School}
-                label="Testers"
-                value={metric(data, failed, "testers")}
-              />
-              <Metric
                 icon={Clock3}
                 label="Live sittings"
                 value={metric(data, failed, "live_sittings")}
+              />
+              <Metric
+                icon={School}
+                label="Testers"
+                value={metric(data, failed, "testers")}
               />
             </>
           )}

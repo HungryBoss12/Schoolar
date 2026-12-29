@@ -1,3 +1,4 @@
+import { Fill } from "./motion-ui";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -217,7 +218,7 @@ export function TutorApplication({
             </small>
           </div>
           <div className="entry-progress">
-            <span style={{ transform: "scaleX(" + (step + 1) / 4 + ")" }} />
+            <Fill inline fraction={(step + 1) / 4} />
           </div>
           <div
             className={"step-content" + (backward ? " step-back" : "")}

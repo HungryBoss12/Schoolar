@@ -21,7 +21,6 @@
   min-height: 100dvh;
   padding-left: calc(var(--sidebar) + 18px);
   background: linear-gradient(130deg, #ecf8d8, #f7fbf2 52%, #e5f1f9) fixed;
-  transition: padding-left 210ms var(--settle);
 }
 .mr.console.collapsed {
   --sidebar: 78px;
@@ -167,7 +166,6 @@ body .mr :is(button:enabled, a.btn):active {
     0 2px 4px #19392405,
     0 14px 36px #1939240a;
   border: 1px solid var(--hair);
-  transition: width 210ms var(--settle);
   overflow: hidden;
   z-index: 4;
 }

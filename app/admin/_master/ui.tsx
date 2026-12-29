@@ -7,7 +7,7 @@ import {
   useId,
   type ReactNode,
 } from "react";
-import { motion, LayoutGroup, useReducedMotion } from "motion/react";
+import { motion, LayoutGroup } from "motion/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Alert from "@radix-ui/react-alert-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -22,7 +22,9 @@ import {
   ClockIcon,
 } from "@phosphor-icons/react";
 
-export const spring = { type: "spring", stiffness: 420, damping: 34 } as const;
+import { springSnappy as spring } from "../../motion";
+import { Count, useQuiet } from "../../motion-ui";
+export { spring };
 export type Scope = "All" | "Tutoring" | "Testing";
 export const fmt = (n?: number | null) =>
   n == null || !Number.isFinite(n)
@@ -170,7 +172,7 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   const id = useId();
-  const reduced = useReducedMotion();
+  const reduced = useQuiet();
   return (
     <LayoutGroup id={id}>
       <div className="segments" role="group" aria-label={label}>
@@ -468,7 +470,15 @@ export function Metrics({
       {Object.entries(values).map(([k, v]) => (
         <div key={k}>
           <dt>{k}</dt>
-          <dd>{typeof v === "string" ? v : fmt(v)}</dd>
+          <dd>
+            {typeof v === "number" && Number.isSafeInteger(v) ? (
+              <Count value={v} grouped />
+            ) : typeof v === "string" ? (
+              v
+            ) : (
+              fmt(v)
+            )}
+          </dd>
         </div>
       ))}
     </dl>

@@ -64,7 +64,8 @@ function ResultsPanel() {
         <section className="account-card">
           <h2>{session.test.title}</h2>
           <p>
-            Status: {session.status} · Total: {session.total_score ?? "—"}
+            {session.status.replaceAll("_", " ")} · Total:{" "}
+            {session.total_score ?? "—"}
           </p>
           {Object.entries(session.section_scores).map(([key, value]) => (
             <p key={key}>

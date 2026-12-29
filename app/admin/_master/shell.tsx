@@ -1,15 +1,12 @@
 "use client";
+import { easeOutQuint } from "../../motion";
+import { ScrollBrand, useQuiet } from "../../motion-ui";
 import SchoolarLogo from "../../brand/SchoolarLogo";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import {
-  LayoutGroup,
-  motion,
-  MotionConfig,
-  useReducedMotion,
-} from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
 import { Toaster, toast } from "sonner";
 import {
   SquaresFourIcon,
@@ -121,7 +118,7 @@ export default function Master({ profile }: { profile: Profile }) {
   const [collapsed, collapse] = useState(false);
   const [menu, show] = useState(false);
   const [now, clock] = useState(() => Date.now());
-  const reduced = useReducedMotion();
+  const reduced = useQuiet();
   const dashboard = useData(loadDashboard, "", 60000);
   const api = useData(loadAdminApiStatus, "", 120000);
   const d = dashboard.data;
@@ -357,13 +354,13 @@ export default function Master({ profile }: { profile: Profile }) {
     }
   }
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <Tooltip.Provider delayDuration={350}>
         <div className={"mr console" + (collapsed ? " collapsed" : "")}>
           <aside className="desktop-rail">{rail(collapsed)}</aside>
           <div className="phone">
             <a href="/" className="wordmark">
-              <SchoolarLogo tone="light" size={36} />
+              <ScrollBrand size={36} />
             </a>
             <button
               className="icon"
@@ -386,7 +383,7 @@ export default function Master({ profile }: { profile: Profile }) {
             key={section + id}
             initial={reduced ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: reduced ? 0 : 0.18, ease: easeOutQuint }}
           >
             {["import", "ielts", "sat"].includes(section || "") ? (
               view()
@@ -401,6 +398,6 @@ export default function Master({ profile }: { profile: Profile }) {
           toastOptions={{ className: "master-toast" }}
         />
       </Tooltip.Provider>
-    </MotionConfig>
+    </>
   );
 }

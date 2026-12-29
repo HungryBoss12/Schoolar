@@ -1,4 +1,7 @@
 "use client";
+import { motion } from "motion/react";
+import { springSnappy } from "./motion";
+import { ScrollBrand, useQuiet } from "./motion-ui";
 import { Selection } from "./metal";
 import SchoolarLogo from "./brand/SchoolarLogo";
 import Link from "next/link";
@@ -262,6 +265,7 @@ export default function Workspace({ children }: { children: ReactNode }) {
   const [collapsed, collapse] = useState(false);
   const [desktop, setDesktop] = useState(true);
   const [open, setOpen] = useState(false);
+  const quiet = useQuiet();
   const exam = path === "/tester/exam";
   useEffect(() => {
     const media = matchMedia("(min-width: 768px)");
@@ -279,7 +283,7 @@ export default function Workspace({ children }: { children: ReactNode }) {
   }, [path]);
   useEffect(() => {
     if (!open && drawer.current?.open) {
-      const timer = setTimeout(() => drawer.current?.close(), 260);
+      const timer = setTimeout(() => drawer.current?.close(), 500);
       return () => clearTimeout(timer);
     }
   }, [open]);
@@ -312,7 +316,9 @@ export default function Workspace({ children }: { children: ReactNode }) {
             <>
               <aside className="rail">{desktop && rail}</aside>
               <div className="mobile-bar">
-                <Brand />
+                <Link className="river-brand" href="/">
+                  <ScrollBrand />
+                </Link>
                 <button
                   aria-label="Open menu"
                   aria-expanded={open}
@@ -324,7 +330,13 @@ export default function Workspace({ children }: { children: ReactNode }) {
                   <Menu />
                 </button>
               </div>
-              <dialog
+              <motion.dialog
+                initial={false}
+                animate={{ x: open ? "0%" : "-100%" }}
+                transition={quiet ? { duration: 0 } : springSnappy}
+                onAnimationComplete={() => {
+                  if (!open) drawer.current?.close();
+                }}
                 ref={drawer}
                 aria-label="Workspace menu"
                 data-open={open}
@@ -340,17 +352,9 @@ export default function Workspace({ children }: { children: ReactNode }) {
                   )
                     close();
                 }}
-                onTransitionEnd={(e) => {
-                  if (
-                    !open &&
-                    e.target === e.currentTarget &&
-                    e.propertyName === "transform"
-                  )
-                    drawer.current?.close();
-                }}
               >
                 {!desktop && rail}
-              </dialog>
+              </motion.dialog>
             </>
           )}
           {children}

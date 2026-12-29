@@ -767,9 +767,6 @@ body
   body .landing .try-stage[data-running="false"]::before {
     animation-play-state: paused;
   }
-  body :is(input, textarea, select):focus:not(.exam-area *) {
-    animation: polish 1.1s var(--settle) both;
-  }
   body
     :is(button:enabled, a.btn, .rail-links a, .mr nav a, summary):active:not(
       .exam-area *,
@@ -779,12 +776,8 @@ body
     scale: 0.975;
   }
   body :is(.mr nav a, .rail-links a) {
-    transition:
-      scale 155ms var(--settle),
-      color 155ms ease,
-      box-shadow 180ms ease;
+    transition: scale 155ms var(--settle);
   }
-  body .workspace dialog.drawer[data-open="true"],
   body .mr-sheet[data-state="open"] {
     --drawer-spring: linear(
       0,
@@ -802,7 +795,7 @@ body
 }
 @keyframes polish {
   to {
-    background-position: 100% 50%;
+    opacity: 0.65;
   }
 }
 @media (forced-colors: active) {

@@ -1,5 +1,8 @@
 "use client";
 
+import { Headline, useQuiet } from "./motion-ui";
+import { motion } from "motion/react";
+import { springTactile } from "./motion";
 import { Selection } from "./metal";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
@@ -268,22 +271,25 @@ export default function Hero({
 }) {
   const root = useRef<HTMLDivElement>(null);
   useHeroSurface(root);
+  const quiet = useQuiet();
   return (
     <div ref={root} className="booking-hero">
       <div className="frame hero-layout">
         <div className="promise">
           <h1>
             <span className="word-mask">
-              <span>Peer</span> <span>tutors.</span>
+              <Headline>Peer tutors.</Headline>
             </span>{" "}
             <em className="word-mask">
-              <span>IELTS</span>{" "}
-              <span>
-                and SAT mocks.
-                <svg aria-hidden viewBox="0 0 310 25">
-                  <path d="M2 19 Q124 -8 300 9 Q314 11 304 15 Q158 5 6 24 Z" />
-                </svg>
-              </span>
+              <Headline accent>
+                IELTS{" "}
+                <span>
+                  and SAT mocks.
+                  <svg aria-hidden viewBox="0 0 310 25">
+                    <path d="M2 19 Q124 -8 300 9 Q314 11 304 15 Q158 5 6 24 Z" />
+                  </svg>
+                </span>
+              </Headline>
             </em>
           </h1>
           <p>
@@ -291,9 +297,14 @@ export default function Hero({
             mock test at your school.
           </p>
           <div className="promise-actions">
-            <button className="btn mint" onClick={() => go("tutors")}>
+            <motion.button
+              whileTap={quiet ? undefined : { scale: 0.97 }}
+              transition={springTactile}
+              className="btn mint"
+              onClick={() => go("tutors")}
+            >
               Find a tutor <ArrowRight size={20} />
-            </button>
+            </motion.button>
 
             <button
               className="btn outline"

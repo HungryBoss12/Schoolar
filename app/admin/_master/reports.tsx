@@ -352,23 +352,23 @@ export function Overview({ summary: d, scope, refresh, error }: ReportProps) {
   );
   const values = review
     ? {
+        "Pending reviews": d?.pending_inbox,
         "Users & tutors": d?.users,
         "Confirmed tutors": d?.confirmed_tutors,
         "Bookings · 7 days": d?.recent_bookings,
-        "Pending reviews": d?.pending_inbox,
       }
     : scope === "Testing"
       ? {
-          Testers: d?.testers,
           "Live sittings": d?.live_sittings,
+          Testers: d?.testers,
           "Attempts · 7 days": d?.recent_attempts,
         }
       : {
+          "Pending reviews": d?.pending_inbox,
           "Users & tutors": d?.users,
           "Confirmed tutors": d?.confirmed_tutors,
-          Testers: d?.testers,
           "Live sittings": d?.live_sittings,
-          "Pending reviews": d?.pending_inbox,
+          Testers: d?.testers,
         };
   return (
     <>

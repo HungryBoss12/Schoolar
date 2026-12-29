@@ -14,7 +14,7 @@ import {
   LayoutGrid,
   Plus,
 } from "lucide-react";
-import { changeResults } from "./motion";
+import { Headline, Fill } from "./motion-ui";
 import { EmptyState } from "./first-session";
 import type { Tutor } from "./model";
 
@@ -69,7 +69,7 @@ export function Subjects({
           <button
             key={name}
             aria-pressed={active === name}
-            onClick={() => changeResults(() => pick(name))}
+            onClick={() => pick(name)}
           >
             {active === name && <Selection id="subject" />}
             <Icon size={16} />
@@ -113,7 +113,9 @@ function LessonGuide({ go }: { go: Go }) {
             <GraduationCap size={19} /> Peer tutoring
           </span>
           <h2 id="lesson-heading">
-            Your first <em>lesson</em>
+            <Headline>
+              Your first <em>lesson</em>
+            </Headline>
           </h2>
         </div>
         <ol>
@@ -169,12 +171,14 @@ function ExamGuide({ go }: { go: Go }) {
           <Headphones size={18} /> IELTS and SAT mocks
         </span>
         <h2 id="exam-heading">
-          Ready for <em>exam day?</em>
+          <Headline>
+            Ready for <em>exam day?</em>
+          </Headline>
         </h2>
         <p>
-          Sign in as a tester and enter the code for a live sitting. IELTS covers
-          Listening, Reading, and Writing. Digital SAT covers EBRW M1, EBRW M2,
-          Math M1, and Math M2.
+          Sign in as a tester and enter the code for a live sitting. IELTS
+          covers Listening, Reading, and Writing. Digital SAT covers EBRW M1,
+          EBRW M2, Math M1, and Math M2.
         </p>
         <button className="btn mint" onClick={() => go("mocks")}>
           Open mock tests <ArrowUpRight size={19} />
@@ -194,11 +198,7 @@ function ExamGuide({ go }: { go: Go }) {
           </span>
         </div>
         <div className="prep-track" aria-hidden="true">
-          <div
-            style={{
-              transform: "scaleX(" + checked.length / examPrep.length + ")",
-            }}
-          />
+          <Fill fraction={checked.length / examPrep.length} />
         </div>
         {examPrep.map((task, i) => (
           <label key={task}>
@@ -233,6 +233,7 @@ function ExamGuide({ go }: { go: Go }) {
 }
 
 export function MockDesk() {
+  const [exam, select] = useState("IELTS");
   return (
     <section className="exam-guide" aria-labelledby="mock-desk-heading">
       <div>
@@ -240,7 +241,9 @@ export function MockDesk() {
           <Headphones size={18} /> Tester entry
         </span>
         <h2 id="mock-desk-heading">
-          Sit a timed <em>mock</em>
+          <Headline>
+            Sit a timed <em>mock</em>
+          </Headline>
         </h2>
         <p>
           Testers sign in, then enter the code for an IELTS or Digital SAT
@@ -256,8 +259,26 @@ export function MockDesk() {
           <ClipboardCheck aria-hidden size={22} />
           <h3>What the sitting includes</h3>
         </div>
-        <p>IELTS: Listening, Reading, Writing.</p>
-        <p>SAT: EBRW M1, EBRW M2, Math M1, Math M2.</p>
+        <div className="mock-switch" role="group" aria-label="Mock format">
+          {["IELTS", "SAT"].map((name) => (
+            <button
+              key={name}
+              aria-pressed={exam === name}
+              onClick={() => select(name)}
+            >
+              {exam === name && <Selection id="mock-format" />}
+              {name}
+            </button>
+          ))}
+        </div>
+        <ol key={exam} className="mock-order" aria-live="polite">
+          {(exam === "IELTS"
+            ? ["Listening", "Reading", "Writing"]
+            : ["EBRW M1", "EBRW M2", "Math M1", "Math M2"]
+          ).map((label) => (
+            <li key={label}>{label}</li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -272,7 +293,7 @@ export default function Landing({
   ready: boolean;
   tutors: Tutor[];
   go: Go;
-  cards: (list: Tutor[]) => ReactNode;
+  cards: (list: Tutor[], filter: string) => ReactNode;
 }) {
   const [subject, pick] = useState("");
   // Reveal each block once. Content stays visible without JS or on a deep jump.
@@ -308,7 +329,9 @@ export default function Landing({
     <>
       <section className="discover">
         <div className="section-heading" data-reveal="">
-          <h2>Featured tutors</h2>
+          <h2>
+            <Headline>Featured tutors</Headline>
+          </h2>
           {tutors.length > 0 && (
             <button onClick={() => go("tutors")}>
               View all tutors <ArrowRight size={17} />
@@ -320,7 +343,7 @@ export default function Landing({
         )}
         <div className="matches">
           {list.length ? (
-            cards(list.slice(0, 4))
+            cards(list.slice(0, 4), active)
           ) : ready ? (
             <EmptyState kind="roster" action={() => go("teach")} />
           ) : (
@@ -335,7 +358,9 @@ export default function Landing({
           <span className="eyebrow">
             <BookOpen size={18} /> Student guide
           </span>
-          <h2>Frequently asked questions</h2>
+          <h2>
+            <Headline>Frequently asked questions</Headline>
+          </h2>
         </div>
         <div>
           {questions.map(([title, body]) => (
@@ -351,9 +376,12 @@ export default function Landing({
       </section>
       <section className="teach-banner" data-reveal="">
         <div>
-          <h2>Teach what you know.</h2>
+          <h2>
+            <Headline>Teach what you know.</Headline>
+          </h2>
           <p>
-            Set your hourly rate and submit your certificate for Platform Admin review.
+            Set your hourly rate and submit your certificate for Platform Admin
+            review.
           </p>
           <button className="btn primary" onClick={() => go("teach")}>
             Apply to teach <ArrowUpRight size={18} />

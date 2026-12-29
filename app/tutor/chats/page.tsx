@@ -1,4 +1,5 @@
 "use client";
+import { Selection } from "../../metal";
 import { Empty } from "../../river-ui";
 
 import { useEffect, useState } from "react";
@@ -95,17 +96,19 @@ function TutorInbox({ tutorId }: { tutorId: string }) {
       <div className="tab-row">
         <button
           type="button"
-          className={tab === "orders" ? "btn dark" : "btn"}
+          className="btn"
+          aria-pressed={tab === "orders"}
           onClick={() => setTab("orders")}
         >
-          Orders
+          {tab === "orders" && <Selection id="tutor-chat-view" />}Orders
         </button>
         <button
           type="button"
-          className={tab === "chats" ? "btn dark" : "btn"}
+          className="btn"
+          aria-pressed={tab === "chats"}
           onClick={() => setTab("chats")}
         >
-          Chats
+          {tab === "chats" && <Selection id="tutor-chat-view" />}Chats
         </button>
       </div>
       {error && <p role="alert">{error}</p>}

@@ -1,21 +1,19 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { springSnappy } from "./motion";
+import { useQuiet } from "./motion-ui";
+import { motion } from "motion/react";
 import { useEffect } from "react";
 
 export function Selection({ id }: { id: string }) {
-  const reduced = useReducedMotion();
+  const reduced = useQuiet();
   return (
     <motion.span
       aria-hidden
       className="metal-selection"
       layoutId={id}
       initial={false}
-      transition={
-        reduced
-          ? { duration: 0 }
-          : { type: "spring", stiffness: 420, damping: 34 }
-      }
+      transition={reduced ? { duration: 0 } : springSnappy}
     />
   );
 }

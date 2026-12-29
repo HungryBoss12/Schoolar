@@ -8,11 +8,6 @@
 .landing button {
   min-width: 44px;
   min-height: 44px;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
 }
 .landing header {
   position: sticky;
@@ -207,14 +202,10 @@ em.word-mask {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .word-mask,
   .promise p,
   .promise-actions,
   .try-stage {
     animation: hero-in 260ms var(--out) backwards;
-  }
-  em.word-mask {
-    animation-delay: 75ms;
   }
   .promise p {
     animation-delay: 135ms;

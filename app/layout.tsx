@@ -12,6 +12,8 @@ import "./hero.css";
 import "./river.css";
 import "./brand/logo.css";
 import "./metal.css";
+import "./cadence.css";
+import { MotionRoot } from "./motion-ui";
 import { Reflections } from "./metal";
 export const viewport = { themeColor: "#193924" };
 export const metadata = {
@@ -44,8 +46,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        {children}
-        <Reflections />
+        <MotionRoot>
+          {children}
+          <Reflections />
+        </MotionRoot>
       </body>
     </html>
   );

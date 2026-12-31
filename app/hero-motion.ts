@@ -21,10 +21,13 @@ export function usePreviewClock(
       setReduced(motion.matches);
       setVisible(shown && !document.hidden);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      shown = entry.isIntersecting;
-      update();
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        shown = entry.intersectionRatio >= 0.25;
+        update();
+      },
+      { threshold: 0.25 },
+    );
     observer.observe(root.current!);
     update();
     motion.addEventListener("change", update);

@@ -1,3 +1,6 @@
+import "./landing.css";
+import { animate, inView, motion } from "motion/react";
+import { easeOutQuint } from "./motion";
 import { Selection } from "./metal";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -14,8 +17,7 @@ import {
   LayoutGrid,
   Plus,
 } from "lucide-react";
-import { Headline, Fill } from "./motion-ui";
-import { EmptyState } from "./first-session";
+import { Headline, Fill, useQuiet } from "./motion-ui";
 import type { Tutor } from "./model";
 
 const subjectIcons: Record<string, typeof Atom> = {
@@ -81,10 +83,65 @@ export function Subjects({
   );
 }
 
+function SectionAction({
+  children,
+  onClick,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+}) {
+  const quiet = useQuiet();
+  return (
+    <motion.button
+      className="section-action"
+      onClick={onClick}
+      whileTap={quiet ? undefined : { scale: 0.975 }}
+      transition={{ duration: 0.165, ease: easeOutQuint }}
+    >
+      {children}
+    </motion.button>
+  );
+}
+
+const reveal = { duration: 0.24, ease: easeOutQuint };
+const DisclosureIcon = motion.create(Plus);
+
+function Question({ title, answer }: { title: string; answer: string }) {
+  const quiet = useQuiet();
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      name="questions"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>
+        {title}
+        <span aria-hidden>
+          <DisclosureIcon
+            size={19}
+            initial={false}
+            animate={{ rotate: open ? 45 : 0 }}
+            transition={quiet ? { duration: 0 } : reveal}
+          />
+        </span>
+      </summary>
+      <motion.p
+        initial={false}
+        animate={
+          open && !quiet ? { opacity: [0, 1], y: [4, 0] } : { opacity: 1, y: 0 }
+        }
+        transition={quiet ? { duration: 0 } : reveal}
+      >
+        {answer}
+      </motion.p>
+    </details>
+  );
+}
+
 const lessonSteps = [
   [
     "Choose a verified tutor",
-    "Platform Admins approve tutors. Compare subjects, certificates, and hourly rates on each profile.",
+    "We review every tutor’s credentials. Compare subjects, certificates, and hourly rates on each profile.",
   ],
   [
     "Lock a one-hour slot",
@@ -98,9 +155,12 @@ const lessonSteps = [
 
 function LessonGuide({ go }: { go: Go }) {
   return (
-    <section className="lesson-guide" aria-labelledby="lesson-heading">
+    <section
+      className="lesson-guide"
+      data-reveal=""
+      aria-labelledby="lesson-heading"
+    >
       <img
-        data-reveal=""
         src="/library-lesson.webp"
         width="1254"
         height="1254"
@@ -108,19 +168,15 @@ function LessonGuide({ go }: { go: Go }) {
         alt="Two students working through a problem in the school library"
       />
       <div>
-        <div data-reveal="">
+        <div>
           <span className="eyebrow">
             <GraduationCap size={19} /> Peer tutoring
           </span>
-          <h2 id="lesson-heading">
-            <Headline>
-              Your first <em>lesson</em>
-            </Headline>
-          </h2>
+          <h2 id="lesson-heading">Your first lesson</h2>
         </div>
         <ol>
           {lessonSteps.map(([title, body], i) => (
-            <li key={title} data-reveal="">
+            <li key={title}>
               <span aria-hidden="true">{i + 1}</span>
               <div>
                 <h3>{title}</h3>
@@ -129,9 +185,9 @@ function LessonGuide({ go }: { go: Go }) {
             </li>
           ))}
         </ol>
-        <button className="btn mint" onClick={() => go("tutors")}>
+        <SectionAction onClick={() => go("tutors")}>
           Compare tutors <ArrowRight size={19} />
-        </button>
+        </SectionAction>
       </div>
     </section>
   );
@@ -165,31 +221,26 @@ function ExamGuide({ go }: { go: Go }) {
     }
   }
   return (
-    <section className="exam-guide" aria-labelledby="exam-heading">
-      <div data-reveal="">
+    <section
+      className="exam-guide"
+      data-reveal=""
+      aria-labelledby="exam-heading"
+    >
+      <div>
         <span className="eyebrow">
           <Headphones size={18} /> IELTS and SAT mocks
         </span>
-        <h2 id="exam-heading">
-          <Headline>
-            Ready for <em>exam day?</em>
-          </Headline>
-        </h2>
+        <h2 id="exam-heading">Ready for exam day?</h2>
         <p>
           Sign in as a tester and enter the code for a live sitting. IELTS
           covers Listening, Reading, and Writing. Digital SAT covers EBRW M1,
           EBRW M2, Math M1, and Math M2.
         </p>
-        <button className="btn mint" onClick={() => go("mocks")}>
+        <SectionAction onClick={() => go("mocks")}>
           Open mock tests <ArrowUpRight size={19} />
-        </button>
+        </SectionAction>
       </div>
-      <div
-        className="prep"
-        data-reveal=""
-        role="group"
-        aria-labelledby="prep-heading"
-      >
+      <div className="prep" role="group" aria-labelledby="prep-heading">
         <div className="prep-heading">
           <ClipboardCheck aria-hidden size={22} />
           <h3 id="prep-heading">Mock checklist</h3>
@@ -296,42 +347,33 @@ export default function Landing({
   cards: (list: Tutor[], filter: string) => ReactNode;
 }) {
   const [subject, pick] = useState("");
-  // Reveal each block once. Content stays visible without JS or on a deep jump.
+  const quiet = useQuiet();
   useEffect(() => {
-    if (!("IntersectionObserver" in window)) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          observer.unobserve(entry.target);
-          if (
-            !reduced.matches &&
-            entry.boundingClientRect.top > window.innerHeight / 2
-          ) {
-            entry.target.setAttribute("data-arrived", "");
-          }
-        }
-      },
-      { rootMargin: "0px 0px 12px" },
-    );
-    document
-      .querySelectorAll(
-        "main.home :is([data-reveal], .discover article, .picks)",
-      )
-      .forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [tutors.length]);
+    if (quiet || !("IntersectionObserver" in window)) return;
+    // Keep the initial render visible, including deep links and keyboard jumps.
+    const animations = new Set<ReturnType<typeof animate>>();
+    const stop = inView("main.home [data-reveal]", (element, entry) => {
+      if (entry.boundingClientRect.top < window.innerHeight / 2) return;
+      const animation = animate(
+        element,
+        { opacity: [0, 1], y: [4, 0] },
+        reveal,
+      );
+      animations.add(animation);
+    });
+    return () => {
+      stop();
+      animations.forEach((animation) => animation.complete());
+    };
+  }, [quiet]);
   const subjects = Array.from(new Set(tutors.map((t) => t.subject)));
   const active = subjects.includes(subject) ? subject : "";
   const list = tutors.filter((t) => !active || active === t.subject);
   return (
     <>
-      <section className="discover">
-        <div className="section-heading" data-reveal="">
-          <h2>
-            <Headline>Featured tutors</Headline>
-          </h2>
+      <section className="discover" data-reveal="">
+        <div className="section-heading">
+          <h2>Featured tutors</h2>
           {tutors.length > 0 && (
             <button onClick={() => go("tutors")}>
               View all tutors <ArrowRight size={17} />
@@ -345,7 +387,14 @@ export default function Landing({
           {list.length ? (
             cards(list.slice(0, 4), active)
           ) : ready ? (
-            <EmptyState kind="roster" action={() => go("teach")} />
+            <div className="roster-empty">
+              <GraduationCap size={24} aria-hidden />
+              <h3>No tutor profiles yet</h3>
+              <p>Verified tutor profiles will appear here when available.</p>
+              <SectionAction onClick={() => go("teach")}>
+                Become a tutor <ArrowRight size={19} />
+              </SectionAction>
+            </div>
           ) : (
             <p role="status">Loading tutors…</p>
           )}
@@ -353,39 +402,26 @@ export default function Landing({
       </section>
       <LessonGuide go={go} />
       <ExamGuide go={go} />
-      <section className="handbook">
-        <div data-reveal="">
+      <section className="handbook" data-reveal="">
+        <div>
           <span className="eyebrow">
             <BookOpen size={18} /> Student guide
           </span>
-          <h2>
-            <Headline>Frequently asked questions</Headline>
-          </h2>
+          <h2>Frequently asked questions</h2>
         </div>
         <div>
           {questions.map(([title, body]) => (
-            <details key={title} name="questions" data-reveal="">
-              <summary>
-                {title}
-                <Plus size={21} />
-              </summary>
-              <p>{body}</p>
-            </details>
+            <Question key={title} title={title} answer={body} />
           ))}
         </div>
       </section>
       <section className="teach-banner" data-reveal="">
         <div>
-          <h2>
-            <Headline>Teach what you know.</Headline>
-          </h2>
-          <p>
-            Set your hourly rate and submit your certificate for Platform Admin
-            review.
-          </p>
-          <button className="btn primary" onClick={() => go("teach")}>
-            Apply to teach <ArrowUpRight size={18} />
-          </button>
+          <h2>Teach what you know.</h2>
+          <p>Set your hourly rate and submit your certificate for review.</p>
+          <SectionAction onClick={() => go("teach")}>
+            Apply to teach <ArrowUpRight size={19} />
+          </SectionAction>
         </div>
         <img
           src="/peer-lesson.webp"

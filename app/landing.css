@@ -1,0 +1,581 @@
+/* The hero owns these local tokens on .top.landing. Mirror them on its
+   siblings so no directory, dashboard or loading view inherits the finish. */
+main.frame.home,
+footer.home-footer {
+  --measure: min(1320px, 100% - 48px);
+  --hairline: #1939241c;
+  --field: #f2f6f7;
+  --edge: 0 1px 2px #1939240d;
+  --section-space: 64px;
+  --section-gap: 32px;
+  --section-size: 42px;
+  --title-size: 21px;
+  --copy-size: 20px;
+  --frame-radius: 16px;
+  --copy: var(--muted);
+  --rule: var(--hairline);
+  background: var(--paper);
+  color: var(--ink);
+}
+main.frame.home {
+  width: 100%;
+  background: linear-gradient(var(--canvas), white 360px);
+}
+main.frame.home > section {
+  width: calc(var(--measure) - 28px);
+  max-width: none;
+  margin: 0 auto;
+  padding: var(--section-space) 0;
+  gap: var(--section-gap);
+}
+main.home > section + section {
+  border-top: 1px solid var(--hairline);
+}
+main.home h2 {
+  margin: 0;
+  font-size: var(--section-size);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+main.home h3 {
+  margin: 0;
+  font-size: var(--title-size);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+main.home .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+}
+main.home .eyebrow svg {
+  width: 16px;
+  height: 16px;
+  color: var(--pine);
+}
+main.home p {
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.5;
+}
+main.home :is(.exam-guide, .teach-banner) p {
+  margin: 20px 0 32px;
+  font-size: var(--copy-size);
+  line-height: 1.4;
+  max-width: 620px;
+  color: var(--muted);
+}
+main.home .section-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 16px;
+  font:
+    500 18px/28px "DM Sans Variable",
+    sans-serif;
+  border: 1px solid var(--ink);
+  border-radius: 14px;
+  color: white;
+  background: var(--ink);
+  box-shadow:
+    inset 0 1px #ffffff29,
+    var(--edge);
+}
+main.home .section-action:hover {
+  background: #304d39;
+}
+:is(main.home, footer.home-footer) :is(button, input, summary):focus-visible {
+  outline: 3px solid var(--river);
+  outline-offset: 2px;
+}
+main.home .roster-empty .section-action {
+  border-color: var(--hairline);
+  color: var(--ink);
+  background: white;
+  box-shadow: var(--edge);
+}
+main.home .roster-empty .section-action:hover {
+  background: var(--field);
+}
+
+/* Roster */
+main.home .section-heading {
+  gap: 8px;
+  margin-bottom: 24px;
+}
+main.home :is(.section-heading button, .prep-reset) {
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 500;
+  color: var(--ink);
+  gap: 4px;
+}
+main.home .section-heading button:hover,
+.home-footer .footer-group button:hover {
+  color: var(--pine);
+  text-decoration: underline;
+}
+main.home .roster-empty {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  justify-items: start;
+  gap: 8px 16px;
+  text-align: left;
+  text-wrap: pretty;
+  padding: 32px;
+}
+main.home .roster-empty > svg {
+  box-sizing: content-box;
+  padding: 12px;
+  color: var(--pine);
+  background: var(--field);
+  border-radius: 12px;
+  grid-row: 1/3;
+}
+main.home .roster-empty p {
+  margin: 0;
+  max-width: none;
+  grid-column: 2;
+}
+main.home .roster-empty button {
+  grid-area: 1 / 3 / 3;
+}
+main.home .discover :is(.roster-empty, .card),
+main.home .exam-guide .prep {
+  background: white;
+  border: 1px solid var(--hairline);
+  border-radius: var(--frame-radius);
+  box-shadow: var(--edge);
+}
+main.home .picks {
+  width: fit-content;
+  max-width: 100%;
+  gap: 0;
+  padding: 3px;
+  margin: 0 0 24px;
+  background: #e5ecee;
+  border-radius: 10px;
+}
+main.home .discover .picks button {
+  background: transparent;
+  color: var(--ink);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 0 12px;
+  min-height: 36px;
+  gap: 6px;
+  box-shadow: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+main.home .picks .metal-selection {
+  background: white;
+  box-shadow: 0 1px 3px #19392422;
+}
+main.home .picks button[aria-pressed="false"]:hover {
+  background: var(--field);
+}
+main.home .cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+main.home .discover .card {
+  padding: 0;
+}
+main.home .card .picture {
+  border-radius: 0;
+  aspect-ratio: 3/2;
+}
+main.home .picture span,
+main.home .cards .like {
+  top: 12px;
+  bottom: auto;
+  background: white;
+  color: var(--ink);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+main.home .picture span {
+  left: 12px;
+  padding: 4px 8px;
+}
+main.home .cards .like {
+  right: 12px;
+  width: 36px;
+  height: 36px;
+}
+main.home .cards .liked {
+  color: white;
+  background: var(--ink);
+}
+main.home .discover .card:hover {
+  border-color: var(--river);
+}
+main.home .card .info {
+  padding: 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+main.home .info h3 {
+  height: 2.4em;
+  overflow-wrap: anywhere;
+}
+main.home .info p {
+  height: 3em;
+  font-size: 14px;
+  margin: 8px 0 16px;
+}
+main.home .info .between {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+main.home .info b {
+  font-size: var(--title-size);
+}
+
+/* Guides share a center axis. The illustration and checklist each occupy
+   one column, with paper between them instead of another enclosing panel. */
+main.home :is(.lesson-guide, .exam-guide, .handbook, .teach-banner) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+main.home .lesson-guide img {
+  width: 100%;
+  border-radius: var(--frame-radius);
+  outline: none;
+  object-fit: cover;
+  aspect-ratio: 1;
+  height: auto;
+}
+main.home .lesson-guide ol {
+  margin: 32px 0;
+  display: grid;
+  gap: 24px;
+}
+main.home .lesson-guide li {
+  padding: 0;
+  gap: 16px;
+}
+main.home .lesson-guide li::before {
+  content: none;
+}
+main.home .lesson-guide li > span {
+  width: 36px;
+  height: 36px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  background: var(--mist);
+  color: var(--ink);
+  border: none;
+  box-shadow: none;
+  border-radius: 8px;
+}
+main.home .lesson-guide p {
+  max-width: 620px;
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+main.home .exam-guide {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+main.home .exam-guide > div:first-child {
+  padding: 0;
+}
+main.home .exam-guide .prep {
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 0;
+}
+main.home .prep-heading {
+  padding: 16px 20px;
+  background: var(--field);
+}
+main.home .prep-heading span {
+  font-size: 14px;
+  font-weight: 500;
+}
+main.home .prep-track {
+  border-radius: 0;
+  margin: 0;
+  height: 4px;
+  background: var(--mist);
+}
+main.home .prep label {
+  display: grid;
+  gap: 12px;
+  margin: 0 20px;
+  padding: 16px 0;
+  font-size: 16px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--hairline);
+}
+main.home .prep input {
+  border: 1px solid var(--muted);
+}
+main.home .prep input:checked {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+main.home .prep input + span {
+  color: white;
+}
+main.home .prep-reset {
+  margin: 8px 20px 8px auto;
+}
+main.home .handbook h2 {
+  max-width: none;
+}
+main.home .handbook summary {
+  font-size: var(--copy-size);
+  line-height: 1.4;
+  font-weight: 500;
+  gap: 16px;
+  padding: 20px 0;
+  list-style: none;
+  cursor: pointer;
+}
+main.home .handbook summary span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: var(--field);
+  border-radius: 8px;
+}
+main.home .handbook summary svg {
+  transition: none;
+  color: var(--ink);
+  transform: none;
+}
+main.home .handbook summary:hover span,
+main.home .handbook details[open] summary span {
+  background: var(--mist);
+}
+main.home .handbook details p {
+  font-size: 16px;
+  margin: 0 32px 20px 0;
+}
+main.home .handbook details::details-content {
+  clip-path: none;
+  transition: none;
+  opacity: 1;
+}
+main.home .handbook details:last-child {
+  border: none;
+}
+main.frame.home section.teach-banner {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: var(--frame-radius);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  backdrop-filter: none;
+}
+main.home .teach-banner > div {
+  padding: 32px;
+}
+main.home .teach-banner img {
+  height: 100%;
+  max-height: none;
+  aspect-ratio: 3/2;
+}
+
+/* Match the nav rail and wordmark at the other end of the page. */
+footer.home-footer {
+  padding: var(--section-space) 0 8px;
+}
+.home-footer .footer-grid {
+  width: var(--measure);
+  padding: 32px 14px 16px;
+  background: #f5f8f7;
+  border-radius: 18px;
+  gap: 32px 16px;
+}
+.home-footer .schoolar-logo {
+  gap: 8px;
+  font-size: 22px;
+}
+.home-footer .footer-brand p,
+.home-footer .footer-brand p em {
+  font:
+    500 20px/28px "DM Sans Variable",
+    sans-serif;
+  color: var(--muted);
+  letter-spacing: normal;
+  margin-top: 16px;
+}
+.home-footer .footer-group h2 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 650;
+  color: var(--ink);
+  letter-spacing: normal;
+  text-transform: none;
+  margin: 0 0 8px;
+}
+.home-footer :is(.footer-group button, .footer-top, .footer-credit) {
+  min-height: 36px;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.home-footer .footer-credit {
+  min-height: auto;
+}
+.home-footer .footer-grid::before {
+  margin-top: -16px;
+  border-color: var(--hairline);
+}
+.home-footer .footer-top {
+  gap: 8px;
+}
+.home-footer .footer-top span {
+  width: 44px;
+  height: 44px;
+  background: white;
+  border: 1px solid var(--hairline);
+}
+.home-footer .footer-top:hover span {
+  background: var(--mist);
+}
+
+/* Motion owns the section entrances, disclosure and tap transforms. */
+main.home :is(img, article, svg, [role="status"]),
+main.home .handbook details[open] p {
+  animation: none;
+}
+:is(main.home, footer.home-footer)
+  :is(button, button svg, .schoolar-logo, .prep input, .prep input + span) {
+  transition: none;
+}
+body :is(main.home, footer.home-footer) button:enabled:active,
+footer.home-footer button:hover .schoolar-logo {
+  scale: none;
+}
+main.home button:hover :is(svg, .picture img),
+footer.home-footer .footer-top:hover svg {
+  transform: none;
+}
+
+@media (max-width: 1020px) {
+  main.home .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 920px) {
+  main.home :is(.lesson-guide, .exam-guide, .handbook, .teach-banner) {
+    grid-template-columns: 1fr;
+  }
+  main.home .lesson-guide img {
+    aspect-ratio: 3/2;
+    object-position: center 38%;
+  }
+  main.home .teach-banner img {
+    height: auto;
+  }
+}
+@media (max-width: 767px) {
+  main.frame.home,
+  footer.home-footer {
+    --measure: calc(100% - 16px);
+    --section-space: 48px;
+    --section-gap: 24px;
+    --section-size: 32px;
+    --title-size: 19px;
+    --copy-size: 17px;
+    --frame-radius: 12px;
+  }
+  main.home .roster-empty {
+    padding: 24px 16px;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  main.home .roster-empty > :is(p, button, svg) {
+    grid-area: auto;
+  }
+  main.home .roster-empty button {
+    margin-top: 8px;
+  }
+  main.home .lesson-guide img {
+    aspect-ratio: 1;
+  }
+  main.home .lesson-guide li {
+    gap: 12px;
+  }
+  main.home .lesson-guide ol {
+    margin: 24px 0;
+  }
+  main.home :is(.exam-guide, .teach-banner) p {
+    margin: 16px 0 24px;
+  }
+  main.home .section-action {
+    width: 100%;
+  }
+  main.home .prep-heading {
+    padding: 16px;
+  }
+  main.home .prep label {
+    font-size: 14px;
+    margin: 0 16px;
+  }
+  main.home .handbook summary {
+    padding: 16px 0;
+  }
+  main.home .handbook details p {
+    margin: 0 0 16px;
+  }
+  main.home .teach-banner > div {
+    padding: 24px 16px;
+  }
+  .home-footer .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 24px;
+  }
+  .home-footer .footer-brand {
+    grid-column: 1/-1;
+  }
+  .home-footer .footer-grid::before {
+    grid-row: 3;
+  }
+  .home-footer .footer-credit {
+    grid-area: 3/1;
+  }
+  .home-footer .footer-top {
+    grid-area: 3/2;
+  }
+}
+@media (max-width: 540px) {
+  main.home .cards {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 370px) {
+  .home-footer .schoolar-logo {
+    --logo-size: 27px;
+    font-size: 18px;
+  }
+}

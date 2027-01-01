@@ -588,6 +588,7 @@ export default function Schoolar({ initial }: { initial: State }) {
           )}
           {page === "home" && (
             <Landing
+              key="landing"
               ready={state.serverTime !== 0}
               tutors={tutors}
               go={go}
@@ -822,7 +823,7 @@ export default function Schoolar({ initial }: { initial: State }) {
           )}
         </motion.main>
       </AnimatePresence>
-      <footer className="school-footer">
+      <footer className={page === "home" ? "home-footer" : "school-footer"}>
         <div className="frame footer-grid">
           <div className="footer-brand">
             <button
@@ -830,7 +831,11 @@ export default function Schoolar({ initial }: { initial: State }) {
               aria-label="Return home"
               onClick={() => go("home")}
             >
-              <SchoolarLogo tone="dark" size={51} />
+              {page === "home" ? (
+                <SchoolarLogo tone="light" size={32} />
+              ) : (
+                <SchoolarLogo tone="dark" size={51} />
+              )}
             </button>
             <p>
               Learn from peers.

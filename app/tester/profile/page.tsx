@@ -80,46 +80,58 @@ function TesterProfileEditor({
 
   return (
     <main className="account-shell frame">
-      <p className="account-kicker">Account details</p>
-      <h1>
-        Tester <em>profile</em>
-      </h1>
-      <section className="account-card" onInput={() => setError("")}>
-        {error && <p role="alert">{error}</p>}
-        {notice && (
-          <p
-            className={notice.includes("saved.") ? "sr-only" : ""}
-            role="status"
-          >
-            {notice}
-          </p>
-        )}
-        <label>
-          Name
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        <label>
-          Bio
-          <textarea
-            value={bio}
-            onChange={(event) => setBio(event.target.value)}
-          />
-        </label>
-        <label>
-          Avatar
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-          />
-        </label>
-        <SaveButton className="btn dark" save={save}>
-          Save
-        </SaveButton>
-      </section>
+      <div className="river-entry settings-entry tester-settings">
+        <p className="account-kicker">Account details</p>
+        <h1>
+          Tester <em>profile</em>
+        </h1>
+        <nav aria-label="Profile sections" className="settings-links">
+          <a href="#details">Account details</a>
+          <a href="#bio">Bio</a>
+          <a href="#avatar">Avatar</a>
+        </nav>
+        <section
+          id="details"
+          tabIndex={-1}
+          className="account-card"
+          onInput={() => setError("")}
+        >
+          {error && <p role="alert">{error}</p>}
+          {notice && (
+            <p
+              className={notice.includes("saved.") ? "sr-only" : ""}
+              role="status"
+            >
+              {notice}
+            </p>
+          )}
+          <label>
+            Name
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          <label id="bio">
+            Bio
+            <textarea
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+            />
+          </label>
+          <label id="avatar">
+            Avatar
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            />
+          </label>
+          <SaveButton className="btn dark" save={save}>
+            Save
+          </SaveButton>
+        </section>
+      </div>
       <section className="account-card" onInput={() => setError("")}>
         <h2>Results history</h2>
         {history.length === 0 ? (

@@ -1,7 +1,7 @@
-/* The hero owns these local tokens on .top.landing. Mirror them on its
-   siblings so no directory, dashboard or loading view inherits the finish. */
+/* Shared measures for the landing page and its entry flows. */
 main.frame.home,
-footer.home-footer {
+.river-entry,
+.entry-top {
   --measure: min(1320px, 100% - 48px);
   --hairline: #1939241c;
   --field: #f2f6f7;
@@ -19,6 +19,7 @@ footer.home-footer {
 }
 main.frame.home {
   width: 100%;
+  padding-bottom: var(--section-space);
   background: linear-gradient(var(--canvas), white 360px);
 }
 main.frame.home > section {
@@ -77,7 +78,7 @@ main.home :is(.exam-guide, .teach-banner) p {
   max-width: 620px;
   color: var(--muted);
 }
-main.home .section-action {
+main:is(.home, .river-entry) .section-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -95,20 +96,20 @@ main.home .section-action {
     inset 0 1px #ffffff29,
     var(--edge);
 }
-main.home .section-action:hover {
+main:is(.home, .river-entry) .section-action:hover {
   background: #304d39;
 }
-:is(main.home, footer.home-footer) :is(button, input, summary):focus-visible {
+main.home :is(button, input, summary):focus-visible {
   outline: 3px solid var(--river);
   outline-offset: 2px;
 }
-main.home .roster-empty .section-action {
+main:is(.home, .tutors) .roster-empty .section-action {
   border-color: var(--hairline);
   color: var(--ink);
   background: white;
   box-shadow: var(--edge);
 }
-main.home .roster-empty .section-action:hover {
+main:is(.home, .tutors) .roster-empty .section-action:hover {
   background: var(--field);
 }
 
@@ -124,12 +125,11 @@ main.home :is(.section-heading button, .prep-reset) {
   color: var(--ink);
   gap: 4px;
 }
-main.home .section-heading button:hover,
-.home-footer .footer-group button:hover {
+main.home .section-heading button:hover {
   color: var(--pine);
   text-decoration: underline;
 }
-main.home .roster-empty {
+main:is(.home, .tutors) .roster-empty {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -139,7 +139,7 @@ main.home .roster-empty {
   text-wrap: pretty;
   padding: 32px;
 }
-main.home .roster-empty > svg {
+main:is(.home, .tutors) .roster-empty > svg {
   box-sizing: content-box;
   padding: 12px;
   color: var(--pine);
@@ -147,22 +147,23 @@ main.home .roster-empty > svg {
   border-radius: 12px;
   grid-row: 1/3;
 }
-main.home .roster-empty p {
+main:is(.home, .tutors) .roster-empty p {
   margin: 0;
   max-width: none;
   grid-column: 2;
 }
-main.home .roster-empty button {
+main:is(.home, .tutors) .roster-empty button {
   grid-area: 1 / 3 / 3;
 }
 main.home .discover :is(.roster-empty, .card),
+main.tutors .card,
 main.home .exam-guide .prep {
   background: white;
   border: 1px solid var(--hairline);
   border-radius: var(--frame-radius);
   box-shadow: var(--edge);
 }
-main.home .picks {
+main:is(.home, .tutors) .picks {
   width: fit-content;
   max-width: 100%;
   gap: 0;
@@ -171,7 +172,8 @@ main.home .picks {
   background: #e5ecee;
   border-radius: 10px;
 }
-main.home .discover .picks button {
+main.home .discover .picks button,
+body main.tutors.river-entry .directory-tools .picks button {
   background: transparent;
   color: var(--ink);
   border-radius: 7px;
@@ -184,26 +186,27 @@ main.home .discover .picks button {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-main.home .picks .metal-selection {
+main:is(.home, .tutors) .picks .metal-selection {
   background: white;
   box-shadow: 0 1px 3px #19392422;
 }
-main.home .picks button[aria-pressed="false"]:hover {
+main:is(.home, .tutors) .picks button[aria-pressed="false"]:hover {
   background: var(--field);
 }
-main.home .cards {
+main:is(.home, .tutors) .cards {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
-main.home .discover .card {
+main.home .discover .card,
+main.tutors .card {
   padding: 0;
 }
-main.home .card .picture {
+main:is(.home, .tutors) .card .picture {
   border-radius: 0;
   aspect-ratio: 3/2;
 }
-main.home .picture span,
-main.home .cards .like {
+main:is(.home, .tutors) .picture span,
+main:is(.home, .tutors) .cards .like {
   top: 12px;
   bottom: auto;
   background: white;
@@ -212,41 +215,41 @@ main.home .cards .like {
   font-size: 13px;
   font-weight: 500;
 }
-main.home .picture span {
+main:is(.home, .tutors) .picture span {
   left: 12px;
   padding: 4px 8px;
 }
-main.home .cards .like {
+main:is(.home, .tutors) .cards .like {
   right: 12px;
   width: 36px;
   height: 36px;
 }
-main.home .cards .liked {
+main:is(.home, .tutors) .cards .liked {
   color: white;
   background: var(--ink);
 }
-main.home .discover .card:hover {
+main:is(.home, .tutors) .card:hover {
   border-color: var(--river);
 }
-main.home .card .info {
+main:is(.home, .tutors) .card .info {
   padding: 16px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-main.home .info h3 {
+main:is(.home, .tutors) .info h3 {
   height: 2.4em;
   overflow-wrap: anywhere;
 }
-main.home .info p {
+main:is(.home, .tutors) .info p {
   height: 3em;
   font-size: 14px;
   margin: 8px 0 16px;
 }
-main.home .info .between {
+main:is(.home, .tutors) .info .between {
   gap: 8px;
   flex-wrap: wrap;
 }
-main.home .info b {
+main:is(.home, .tutors) .info b {
   font-size: var(--title-size);
 }
 
@@ -402,86 +405,24 @@ main.home .teach-banner img {
   aspect-ratio: 3/2;
 }
 
-/* Match the nav rail and wordmark at the other end of the page. */
-footer.home-footer {
-  padding: var(--section-space) 0 8px;
-}
-.home-footer .footer-grid {
-  width: var(--measure);
-  padding: 32px 14px 16px;
-  background: #f5f8f7;
-  border-radius: 18px;
-  gap: 32px 16px;
-}
-.home-footer .schoolar-logo {
-  gap: 8px;
-  font-size: 22px;
-}
-.home-footer .footer-brand p,
-.home-footer .footer-brand p em {
-  font:
-    500 20px/28px "DM Sans Variable",
-    sans-serif;
-  color: var(--muted);
-  letter-spacing: normal;
-  margin-top: 16px;
-}
-.home-footer .footer-group h2 {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 650;
-  color: var(--ink);
-  letter-spacing: normal;
-  text-transform: none;
-  margin: 0 0 8px;
-}
-.home-footer :is(.footer-group button, .footer-top, .footer-credit) {
-  min-height: 36px;
-  font-size: 14px;
-  line-height: 21px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.home-footer .footer-credit {
-  min-height: auto;
-}
-.home-footer .footer-grid::before {
-  margin-top: -16px;
-  border-color: var(--hairline);
-}
-.home-footer .footer-top {
-  gap: 8px;
-}
-.home-footer .footer-top span {
-  width: 44px;
-  height: 44px;
-  background: white;
-  border: 1px solid var(--hairline);
-}
-.home-footer .footer-top:hover span {
-  background: var(--mist);
-}
-
 /* Motion owns the section entrances, disclosure and tap transforms. */
 main.home :is(img, article, svg, [role="status"]),
 main.home .handbook details[open] p {
   animation: none;
 }
-:is(main.home, footer.home-footer)
+main.home
   :is(button, button svg, .schoolar-logo, .prep input, .prep input + span) {
   transition: none;
 }
-body :is(main.home, footer.home-footer) button:enabled:active,
-footer.home-footer button:hover .schoolar-logo {
+body main.home button:enabled:active {
   scale: none;
 }
-main.home button:hover :is(svg, .picture img),
-footer.home-footer .footer-top:hover svg {
+main.home button:hover :is(svg, .picture img) {
   transform: none;
 }
 
 @media (max-width: 1020px) {
-  main.home .cards {
+  main:is(.home, .tutors) .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -499,7 +440,8 @@ footer.home-footer .footer-top:hover svg {
 }
 @media (max-width: 767px) {
   main.frame.home,
-  footer.home-footer {
+  .river-entry,
+  .entry-top {
     --measure: calc(100% - 16px);
     --section-space: 48px;
     --section-gap: 24px;
@@ -508,16 +450,16 @@ footer.home-footer .footer-top:hover svg {
     --copy-size: 17px;
     --frame-radius: 12px;
   }
-  main.home .roster-empty {
+  main:is(.home, .tutors) .roster-empty {
     padding: 24px 16px;
     grid-template-columns: 1fr;
     justify-items: center;
     text-align: center;
   }
-  main.home .roster-empty > :is(p, button, svg) {
+  main:is(.home, .tutors) .roster-empty > :is(p, button, svg) {
     grid-area: auto;
   }
-  main.home .roster-empty button {
+  main:is(.home, .tutors) .roster-empty button {
     margin-top: 8px;
   }
   main.home .lesson-guide img {
@@ -532,7 +474,7 @@ footer.home-footer .footer-top:hover svg {
   main.home :is(.exam-guide, .teach-banner) p {
     margin: 16px 0 24px;
   }
-  main.home .section-action {
+  main:is(.home, .river-entry) .section-action {
     width: 100%;
   }
   main.home .prep-heading {
@@ -551,31 +493,9 @@ footer.home-footer .footer-top:hover svg {
   main.home .teach-banner > div {
     padding: 24px 16px;
   }
-  .home-footer .footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-top: 24px;
-  }
-  .home-footer .footer-brand {
-    grid-column: 1/-1;
-  }
-  .home-footer .footer-grid::before {
-    grid-row: 3;
-  }
-  .home-footer .footer-credit {
-    grid-area: 3/1;
-  }
-  .home-footer .footer-top {
-    grid-area: 3/2;
-  }
 }
 @media (max-width: 540px) {
-  main.home .cards {
+  main:is(.home, .tutors) .cards {
     grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 370px) {
-  .home-footer .schoolar-logo {
-    --logo-size: 27px;
-    font-size: 18px;
   }
 }

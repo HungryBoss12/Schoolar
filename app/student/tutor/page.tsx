@@ -1,6 +1,7 @@
 "use client";
 import { Heart } from "lucide-react";
-import { useDirection, Avatar, Undo, Skeleton } from "../../river-ui";
+import { LessonPicker } from "../../lesson-picker";
+import { Avatar, Undo, Skeleton } from "../../river-ui";
 
 import { useEffect, useMemo, useState } from "react";
 import RoleGate from "../../role-gate";
@@ -28,8 +29,7 @@ function TutorProfile({ studentId }: { studentId: string }) {
   const [loading, setLoading] = useState(true);
   const [tutor, setTutor] = useState<TutorCard | null>(null);
   const [certs, setCerts] = useState<{ title: string }[]>([]);
-  const [step, setStep] = useState(0);
-  const direction = useDirection(step);
+  const [review, setReview] = useState(false);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [place, setPlace] = useState("");
@@ -127,8 +127,44 @@ function TutorProfile({ studentId }: { studentId: string }) {
       </main>
     );
 
+  const details = (
+    <>
+      {" "}
+      <Avatar name={tutor.full_name || "Tutor"} src={tutor.avatar_url} />
+      <p>{tutor.bio || "No bio yet."}</p>
+      <p>{tutor.subjects.join(", ")}</p>
+      <p>
+        {tutor.hourly_rate?.toLocaleString() ?? "—"} {tutor.currency}
+      </p>
+      <p>
+        Approved certificates:{" "}
+        {certs.map((row) => row.title).join(", ") || "None yet"}
+      </p>
+      <p>
+        Contact: {String(tutor.contact_details.text || "Shared after booking")}
+      </p>
+      <button
+        type="button"
+        className="btn heart"
+        disabled={liking}
+        aria-pressed={tutor.liked}
+        onClick={() => void like()}
+      >
+        <Heart
+          key={String(tutor.liked)}
+          size={18}
+          fill={tutor.liked ? "currentColor" : "none"}
+        />
+        {tutor.liked ? "Unlike" : "Like"}
+      </button>
+      <p>
+        The slot is held while your tutor reviews your request. Pay after
+        acceptance.
+      </p>
+    </>
+  );
   return (
-    <main className="account-shell frame">
+    <main className="account-shell frame river-entry tutor-details">
       <p className="account-kicker">Tutor profile</p>
       <h1>{tutor.full_name || "Tutor"}</h1>
       {undo && (
@@ -140,126 +176,67 @@ function TutorProfile({ studentId }: { studentId: string }) {
           undo={() => void like(true)}
         />
       )}
-      <section className="account-card">
-        <Avatar name={tutor.full_name || "Tutor"} src={tutor.avatar_url} />
-        <p>{tutor.bio || "No bio yet."}</p>
-        <p>{tutor.subjects.join(", ")}</p>
-        <p>
-          {tutor.hourly_rate?.toLocaleString() ?? "—"} {tutor.currency}
-        </p>
-        <p>
-          Approved certificates:{" "}
-          {certs.map((row) => row.title).join(", ") || "None yet"}
-        </p>
-        <p>
-          Contact:{" "}
-          {String(tutor.contact_details.text || "Shared after booking")}
-        </p>
-        <button
-          type="button"
-          className="btn dark heart"
-          disabled={liking}
-          aria-pressed={tutor.liked}
-          onClick={() => void like()}
-        >
-          <Heart
-            key={String(tutor.liked)}
-            size={18}
-            fill={tutor.liked ? "currentColor" : "none"}
-          />
-          {tutor.liked ? "Unlike" : "Like"}
-        </button>
-      </section>
-      <section key={step} data-direction={direction} className="account-card">
+
+      <section className="booking-window">
         <h2>Book</h2>
+        {error && <p role="alert">{error}</p>}
         {!weekly ? (
-          <p>This tutor has not published a weekly schedule yet.</p>
+          <div className="booking-info">
+            {details}
+            <p>This tutor has not published a weekly schedule yet.</p>
+          </div>
         ) : (
-          <>
-            {error && <p role="alert">{error}</p>}
-            {step === 0 && (
-              <label>
-                Choose date
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => {
-                    setTime("");
-                    setDate(e.target.value);
-                  }}
-                />
-              </label>
-            )}
-            {step === 1 && (
-              <div className="slot-choice">
-                {slots.length === 0 ? (
-                  <p>No times on this date.</p>
-                ) : (
-                  slots.map((slot) => (
-                    <button
-                      key={slot.start}
-                      type="button"
-                      className={time === slot.start ? "btn dark" : "btn"}
-                      onClick={() => setTime(slot.start)}
-                    >
-                      {slot.start}–{slot.end}
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-            {step === 2 && (
-              <label>
-                Location
-                <input
-                  value={place}
-                  onChange={(e) => setPlace(e.target.value)}
-                />
-              </label>
-            )}
-            {step === 3 && (
-              <label>
-                Notes (optional)
-                <textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </label>
-            )}
+          <LessonPicker
+            details={details}
+            date={date}
+            time={time}
+            slotsFor={(key) =>
+              key
+                ? (
+                    weekly[days[new Date(key + "T00:00:00").getDay()]] ?? []
+                  ).map((slot) => ({
+                    value: slot.start,
+                    label: slot.start + "–" + slot.end,
+                  }))
+                : []
+            }
+            chooseDay={(key) => {
+              setTime("");
+              setDate(key);
+            }}
+            chooseTime={setTime}
+            review={review}
+            onReview={() => setReview(true)}
+          >
+            <label>
+              Location
+              <input value={place} onChange={(e) => setPlace(e.target.value)} />
+            </label>
+            <label>
+              Notes (optional)
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </label>
             <div className="entry-actions">
-              {step > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setStep((value) => value - 1)}
-                >
-                  Back
-                </button>
-              )}
-              {step < 3 ? (
-                <button
-                  type="button"
-                  className="btn dark"
-                  disabled={
-                    (step === 0 && !date) ||
-                    (step === 1 && !time) ||
-                    (step === 2 && !place)
-                  }
-                  onClick={() => setStep((value) => value + 1)}
-                >
-                  Continue
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn dark"
-                  disabled={busy}
-                  onClick={() => void submit()}
-                >
-                  {busy ? "Locking slot…" : "Submit request"}
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setReview(false)}
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                className="btn dark"
+                disabled={busy || !place || !date || !time}
+                onClick={() => void submit()}
+              >
+                {busy ? "Locking slot…" : "Submit request"}
+              </button>
             </div>
-          </>
+          </LessonPicker>
         )}
       </section>
     </main>

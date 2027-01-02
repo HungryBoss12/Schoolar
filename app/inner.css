@@ -1,0 +1,954 @@
+/* Public routes share the header, card grid and measures in hero.css and landing.css. */
+body:has(.entry-top, main.river-entry.access),
+body .top.entry-top {
+  background: white;
+}
+body .top.entry-top {
+  overflow: visible;
+  z-index: 3;
+}
+body .entry-top .page-banner,
+body main.frame.river-entry,
+body .river-entry .teach-gate {
+  background: none;
+  color: var(--ink);
+}
+body .entry-top .page-banner::before,
+.entry-top .page-banner :is(.tear, em svg),
+.entry-top .banner-art::before,
+.river-entry .exam-guide::before,
+.river-entry .exam-guide::after {
+  display: none;
+}
+body
+  :is(
+    .entry-top .page-banner .frame,
+    main.frame.river-entry:not(.account-shell)
+  ) {
+  width: calc(var(--measure) - 28px);
+  max-width: none;
+  margin: 0 auto;
+  padding: var(--section-space) 0;
+  gap: var(--section-gap);
+}
+body main.frame.river-entry:is(.tutors, .mocks) {
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--hairline);
+}
+body :is(.entry-top .page-banner, main.river-entry.frame, .tester-settings) h1 {
+  color: var(--ink);
+  margin: 0;
+  font:
+    700 80px/1.08 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: -0.058em;
+}
+body
+  :is(.entry-top .page-banner, main.river-entry.frame, .tester-settings)
+  h1
+  em {
+  font:
+    italic 400 1.12em/1 "Instrument Serif",
+    serif;
+  letter-spacing: -0.025em;
+  color: var(--pine);
+}
+body .river-entry :is(h2, h3),
+body .river-entry .exam-guide h2 {
+  color: var(--ink);
+  font-size: var(--title-size);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+body .river-entry :is(.results, .exam-guide, .dashboard .entry-empty) h2,
+body main.frame.account-shell.river-entry h1,
+body .account-shell .tester-settings.river-entry h1 {
+  font-size: var(--section-size);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+body .river-entry :is(.exam-guide, .dashboard) h2 em {
+  font: inherit;
+  color: inherit;
+}
+body .river-entry :is(p:not([role="alert"]), label, .panel, .account-card),
+body dialog.river-entry {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+body .river-entry p:not([role="alert"]) {
+  color: var(--muted);
+}
+body
+  :is(
+    .entry-top .page-banner,
+    .river-entry .teach-gate > div:first-child,
+    .river-entry .exam-guide > div:first-child
+  )
+  > p,
+body .entry-top .page-banner p {
+  color: var(--muted);
+  font-size: var(--copy-size);
+  line-height: 1.4;
+  font-weight: 500;
+  margin: 20px 0 var(--section-gap);
+  max-width: 620px;
+}
+body .entry-top .page-banner p:last-child {
+  margin-bottom: 0;
+}
+body .entry-top .banner-art {
+  margin: 0;
+  width: 30%;
+  background: none;
+  border-radius: var(--frame-radius);
+  padding: 0;
+  box-shadow: var(--edge);
+  transform: none;
+}
+body .entry-top .banner-art img {
+  aspect-ratio: 3/2;
+  box-shadow: none;
+  border-radius: inherit;
+  object-position: center 38%;
+  transform: none;
+}
+body .entry-top .photo-note {
+  inset: auto auto 12px 12px;
+  border-radius: 8px;
+  gap: 8px;
+  padding: 4px 8px;
+  color: var(--ink);
+  background: white;
+  box-shadow: var(--edge);
+  font-size: 14px;
+  font-weight: 500;
+}
+.entry-top .photo-note svg {
+  padding: 0;
+  background: none;
+  color: var(--pine);
+  width: 16px;
+  height: 16px;
+}
+body
+  .river-entry
+  :is(.panel, .account-card, .booking-window, .prep, .entry-empty),
+body .account-card.hours-panel,
+body dialog.river-entry {
+  border-radius: var(--frame-radius);
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--edge);
+  backdrop-filter: none;
+}
+body
+  .river-entry
+  :is(.account-card, .application-form, .application-preview .panel),
+body .account-card.hours-panel {
+  padding: var(--section-gap);
+  gap: 16px;
+  min-width: 0;
+}
+body .river-entry :is(.entry-field, label:not(.slot-grid *)) {
+  gap: 8px;
+  color: var(--ink);
+}
+body
+  .river-entry
+  :is(.entry-field label, .account-kicker, .step-meta, .text-action, .eyebrow) {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body
+  .river-entry
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
+body .entry-top .tutor-search input,
+body .river-entry .saved-filter {
+  min-width: 0;
+  max-width: 100%;
+  background: white;
+  color: var(--ink);
+  box-shadow: var(--edge);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font:
+    500 16px/24px "DM Sans Variable",
+    sans-serif;
+  min-height: 44px;
+}
+body .entry-top .tutor-search {
+  margin: 0;
+  max-width: 620px;
+}
+body .entry-top .tutor-search input {
+  padding-left: 48px;
+  width: 100%;
+  min-height: 56px;
+  border-radius: 14px;
+}
+body .entry-top .tutor-search svg {
+  left: 16px;
+}
+body .river-entry .sort-tools {
+  gap: 8px;
+}
+body main.river-entry .directory-tools .sort-tools :is(button, select) {
+  font-size: 14px;
+  background: white;
+  box-shadow: var(--edge);
+  padding: 8px 12px;
+}
+body main.river-entry .directory-tools .saved-filter[aria-pressed="true"] {
+  background: var(--mist);
+  border: 1px solid var(--river);
+  color: var(--ink);
+}
+body main.tutors.river-entry .directory-tools .picks {
+  background: #e5ecee;
+  box-shadow: none;
+}
+body main.tutors.river-entry .directory-tools .picks .metal-selection {
+  background: white;
+  box-shadow: 0 1px 3px #19392422;
+}
+body .river-entry .directory-tools {
+  gap: 16px;
+  margin: 0 0 var(--section-gap);
+  align-items: center;
+}
+body .river-entry .directory-tools .picks {
+  margin: 0;
+}
+body .river-entry .results {
+  margin: 0 0 24px;
+}
+body .river-entry .results small {
+  background: var(--field);
+  border-radius: 8px;
+  font:
+    500 16px/24px "DM Sans Variable",
+    sans-serif;
+  padding: 4px 8px;
+}
+body .river-entry .view-lesson {
+  font-size: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  margin-top: 12px;
+}
+body .river-entry .view-lesson b {
+  font-size: 14px;
+}
+body .river-entry .entry-empty h3 {
+  margin: 0;
+}
+body .river-entry .entry-empty > svg {
+  width: 28px;
+  height: 28px;
+}
+body .river-entry .entry-empty p {
+  margin: 0;
+}
+body .river-entry .btn:is(.dark, .mint, .google-entry, .heart),
+body .river-entry .btn {
+  min-height: 56px;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font:
+    500 18px/28px "DM Sans Variable",
+    sans-serif;
+  letter-spacing: normal;
+  white-space: normal;
+  border-radius: 14px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--edge);
+}
+body
+  :is(main.frame, dialog, section.account-card, div.tester-settings).river-entry
+  :is(.btn.dark, .btn.mint):not(.roster-empty *, .choice-grid .mint) {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+  box-shadow:
+    inset 0 1px #ffffff29,
+    var(--edge);
+}
+body .river-entry .btn:hover {
+  background: var(--field);
+}
+body
+  :is(main.frame, dialog, section.account-card, div.tester-settings).river-entry
+  :is(.btn.dark, .btn.mint):not(.roster-empty *, .choice-grid .mint):hover {
+  background: #304d39;
+}
+body .river-entry .btn::before,
+body .river-entry .press-light,
+body .entry-top .press-light {
+  display: none;
+}
+body
+  :is(.river-entry, .entry-top)
+  :is(button, input, select, a, textarea):focus-visible {
+  outline: 3px solid var(--river);
+  outline-offset: 2px;
+}
+body
+  :is(.river-entry, .entry-top)
+  :is(
+    button,
+    svg,
+    img,
+    input,
+    textarea,
+    a,
+    .account-card,
+    .panel,
+    .step-content,
+    .mock-order,
+    article
+  ) {
+  transition: none;
+  animation: none;
+}
+body :is(.river-entry, .entry-top) button:hover :is(svg, img) {
+  transform: none;
+}
+body :is(.river-entry, .entry-top) button:active {
+  scale: none;
+}
+body main.river-entry .exam-guide,
+body main.river-entry .teach-gate {
+  width: 100%;
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-gap);
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  align-items: center;
+}
+body main.river-entry .exam-guide > div:first-child {
+  padding: 0;
+}
+body .river-entry .exam-guide .prep {
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+body .river-entry .exam-guide .prep-heading {
+  padding: 16px 20px;
+  background: var(--field);
+  justify-content: start;
+  gap: 8px;
+}
+body .river-entry .exam-guide .eyebrow {
+  color: var(--pine);
+  margin-bottom: 16px;
+}
+body .river-entry .exam-guide .mock-switch {
+  display: flex;
+  background: #e5ecee;
+  gap: 0;
+  margin: 20px;
+  padding: 3px;
+  border-radius: 10px;
+}
+body .river-entry .mock-switch button {
+  flex: 1;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 7px;
+  color: var(--ink);
+  box-shadow: none;
+  background: transparent;
+}
+body .river-entry .mock-switch .metal-selection {
+  background: white;
+  box-shadow: 0 1px 3px #19392422;
+}
+body .river-entry .mock-order {
+  display: block;
+  padding: 0 20px 16px;
+  margin: 0;
+  list-style-position: inside;
+}
+body .river-entry .mock-order li {
+  font-size: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline);
+  font-weight: 500;
+  color: var(--ink);
+}
+body .river-entry .teach-gate .panel {
+  padding: 8px 24px;
+}
+body .river-entry .teach-gate li {
+  padding: 24px 0;
+  gap: 16px;
+  border-color: var(--hairline);
+}
+body .river-entry .teach-gate li p {
+  margin: 8px 0 0;
+}
+body .river-entry .teach-gate li strong {
+  font-size: var(--title-size);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+body .river-entry .teach-gate li svg {
+  background: var(--field);
+  color: var(--pine);
+  border-radius: 8px;
+  box-shadow: none;
+}
+body .river-entry .entry-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body .river-entry .teach-gate .entry-actions {
+  align-items: start;
+  flex-direction: column;
+  gap: 16px;
+}
+body .river-entry .application-flow {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+}
+body .river-entry .application-layout {
+  gap: var(--section-gap);
+  margin-top: var(--section-gap);
+}
+body .river-entry .application-preview h2 {
+  margin-bottom: 16px;
+}
+body .river-entry .slot-grid label {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  box-shadow: none;
+}
+body .river-entry .slot-grid label:has(:checked) {
+  color: var(--ink);
+  background: var(--mist);
+  border-color: var(--ink);
+}
+body .river-entry .slot-grid label:has(:focus-visible) {
+  outline: 3px solid var(--river);
+}
+body main.river-entry.account .dashboard {
+  max-width: 620px;
+  margin: 0 auto;
+}
+body .river-entry .dashboard .entry-empty {
+  padding: var(--section-gap);
+  background: var(--field);
+}
+body .river-entry .dashboard .entry-empty p {
+  margin: 16px 0 24px;
+}
+/* Account forms and section index */
+body:has(.access.river-entry) {
+  background: linear-gradient(white, var(--canvas));
+}
+body main.access.river-entry.frame {
+  width: min(100% - 44px, 530px);
+  padding: var(--section-space) 0;
+}
+body main.access.onboarding-entry.frame {
+  width: min(100% - 44px, 620px);
+}
+body main.access.river-entry.frame h1 {
+  margin-bottom: var(--section-gap);
+}
+body main.access.river-entry .river-brand {
+  margin: 0 auto 24px;
+}
+body main.access.river-entry > p:last-child {
+  background: none;
+  box-shadow: none;
+  border: none;
+  margin: 16px auto;
+}
+body .river-entry .auth-flow {
+  gap: 16px;
+}
+body .auth-window .auth-flow > h2 {
+  margin: 16px 0 8px;
+}
+body .auth-window .auth-flow > p {
+  margin: 0 0 16px;
+}
+body .river-entry .auth-flow .or-email {
+  margin: 16px 0;
+  gap: 12px;
+}
+body .river-entry .auth-flow .google-entry:hover {
+  box-shadow: var(--edge);
+  background: var(--field);
+}
+body main.access.river-entry .auth-flow .or-email {
+  margin: 0;
+}
+body .river-entry .auth-flow form {
+  gap: 16px;
+}
+body .river-entry .auth-flow :is(.google-entry, button[type="submit"]) {
+  width: 100%;
+}
+body .river-entry .password-field input {
+  padding-right: 44px;
+}
+body dialog.river-entry.auth-window {
+  border-radius: var(--frame-radius);
+  background: white;
+}
+body dialog.river-entry {
+  width: min(100% - 44px, 530px);
+  max-width: none;
+  box-shadow:
+    0 0 0 0.5px #19392429,
+    0 1px 2px #1939240f,
+    0 24px 64px -8px #162d3d52;
+}
+body dialog.river-entry .inside {
+  padding: var(--section-gap);
+  background: white;
+}
+body .river-entry .dismiss {
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  background: var(--field);
+  border-radius: 8px;
+  z-index: 2;
+}
+body .river-entry .dismiss svg {
+  width: 16px;
+}
+body .tester-settings {
+  margin: 0 auto 24px;
+  background: none;
+}
+body main.account-shell.river-entry:not(.access),
+body .tester-settings {
+  max-width: 933px;
+  display: grid;
+  grid-template-columns: var(--columns, minmax(0, 1fr));
+  gap: 24px;
+  align-content: start;
+}
+body .settings-entry {
+  --columns: 23.6% minmax(0, 1fr);
+}
+body .settings-entry > :is(h1, p) {
+  grid-column: 1/-1;
+}
+body .settings-entry .settings-links {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border: 0;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+body .settings-entry .settings-links a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--ink);
+}
+body .settings-entry .settings-links a:is(:hover, :focus-visible),
+body .settings-entry:not(:has(:target)) .settings-links a:first-child,
+body .settings-entry:has(#details:target) [href="#details"],
+body .settings-entry:has(#rate:target) [href="#rate"],
+body .settings-entry:has(#bio:target) [href="#bio"],
+body .settings-entry:has(#avatar:target) [href="#avatar"],
+body .settings-entry:has(#certificates:target) [href="#certificates"] {
+  background: var(--mist);
+}
+body .settings-entry .account-card {
+  display: grid;
+  grid-column: 2;
+  gap: 0;
+}
+body .settings-entry [id] {
+  scroll-margin-top: 64px;
+}
+body .settings-entry .account-card > label,
+body .river-entry .mock-resume {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hairline);
+  min-width: 0;
+}
+body .settings-entry .account-card > label:first-of-type {
+  padding-top: 0;
+}
+body .settings-entry .account-card > .btn {
+  justify-self: start;
+  margin-top: 24px;
+}
+body .river-entry .mock-resume {
+  display: flex;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+body .river-entry .quiet {
+  background: white;
+  border: 1px solid var(--hairline);
+  box-shadow: var(--edge);
+  border-radius: var(--frame-radius);
+}
+body main.river-entry:not(.access) .account-card {
+  margin: 0;
+}
+body .river-entry .workspace-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+body .river-entry .workspace-filters label {
+  min-width: 0;
+  flex: auto;
+}
+body .river-entry .tutor-feed {
+  gap: 16px;
+}
+body .river-entry .feed-item {
+  padding: 16px;
+}
+body .river-entry .feed-item h2 {
+  min-height: 2.4em;
+}
+body .river-entry .feed-item .btn {
+  margin-top: auto;
+}
+/* A weekly row can hold several independent time ranges. */
+.weekly-hours {
+  display: grid;
+  min-width: 0;
+}
+.hours-line {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 30% minmax(0, 1fr) 32px;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.hours-line strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.hours-line span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.hours-range,
+.hours-range label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.hours-range + .hours-range {
+  margin-top: 8px;
+}
+body .river-entry .hours-range input {
+  padding: 4px 8px;
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+}
+.hours-line button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: start;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.hours-line button:hover {
+  background: var(--field);
+}
+/* Live slots reuse the preview's calendar and times. */
+body dialog.book-window {
+  width: min(100% - 44px, 933px);
+  border-radius: 12px;
+}
+body dialog.book-window .inside {
+  padding: 0;
+}
+body .river-entry .booking-window {
+  max-width: 100%;
+  border-radius: 12px;
+}
+.booking-window > h2,
+.booking-window > [role="alert"],
+.book-window .inside > [role="alert"] {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+.lesson-picker {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr) 23.6%;
+  min-height: 394px;
+}
+.lesson-picker[data-review="true"] {
+  grid-template-columns: 30% 1fr;
+}
+.booking-info,
+.booking-review {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.booking-review {
+  padding: var(--section-gap);
+  gap: 16px;
+}
+.booking-review label {
+  width: 100%;
+  display: grid;
+}
+.lesson-picker .booking-info {
+  border-right: 1px solid var(--hairline);
+}
+body .river-entry .booking-info p {
+  margin: 0;
+  font-size: 14px;
+}
+body
+  .river-entry
+  .lesson-picker
+  :is(.sample-row, .sample-slots, .sample-days)
+  button,
+body .river-entry .hours-line button {
+  color: var(--ink);
+  text-decoration: none;
+}
+body
+  .river-entry
+  .lesson-picker
+  :is(.sample-row, .sample-slots, .sample-days)
+  button:disabled {
+  color: var(--muted);
+}
+body
+  .river-entry
+  .lesson-picker
+  :is(.sample-slots, .sample-days)
+  button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.lesson-picker .sample-days {
+  grid-auto-rows: minmax(36px, 1fr);
+}
+.lesson-picker .sample-days button:disabled {
+  background: none;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.lesson-picker :is(.sample-days, .sample-slots) button:enabled:hover {
+  box-shadow: inset 0 0 0 1px var(--river);
+}
+.lesson-picker .sample-times {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 44px;
+}
+.lesson-picker .sample-times strong {
+  font-size: 14px;
+}
+.lesson-picker .sample-slots {
+  margin: 0 0 auto;
+  overflow: auto;
+  max-height: 309px;
+  padding: 4px;
+}
+body .river-entry .lesson-picker .sample-times .btn {
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: 8px;
+}
+@media (max-width: 1199px) {
+  body
+    :is(.entry-top .page-banner, main.river-entry.frame:not(.account-shell))
+    h1 {
+    font-size: min(70px, 8.3vw);
+  }
+}
+@media (max-width: 1020px) {
+  .lesson-picker {
+    grid-template-columns: 38% minmax(0, 1fr);
+  }
+  .lesson-picker .sample-times {
+    padding: 16px;
+  }
+  .lesson-picker .sample-slots {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+}
+@media (max-width: 920px) {
+  body main.river-entry .exam-guide,
+  body main.river-entry .teach-gate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body .river-entry .teach-gate .entry-actions {
+    align-items: stretch;
+  }
+  body .river-entry .application-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  body
+    :is(.entry-top .page-banner, main.river-entry.frame:not(.account-shell))
+    h1 {
+    font-size: clamp(30px, 10.77vw, 56px);
+  }
+  body .entry-top .page-banner .frame {
+    justify-content: center;
+    text-align: center;
+  }
+  body .entry-top .banner-art {
+    display: none;
+  }
+  body
+    .river-entry
+    :is(.btn, .section-action, .application-flow .between, .sort-tools) {
+    width: 100%;
+  }
+  body .river-entry .sort-tools {
+    justify-content: space-between;
+  }
+  body .river-entry .directory-tools {
+    align-items: start;
+  }
+  body .river-entry .workspace-filters label {
+    flex-basis: 100%;
+  }
+  body .river-entry .settings-links a {
+    padding: 8px;
+    font-size: 14px;
+  }
+  body
+    .river-entry
+    :is(
+      .account-card,
+      .application-form,
+      .application-preview .panel,
+      .dashboard .entry-empty
+    ),
+  body dialog.auth-window .inside,
+  body .account-card.hours-panel {
+    padding: 24px 16px;
+  }
+  body .river-entry .teach-gate .panel {
+    padding: 0 16px;
+  }
+  body .river-entry .teach-gate li {
+    padding: 16px 0;
+  }
+  body .river-entry .application-flow > .between {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  body main.river-entry .choice-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  body .settings-entry {
+    --columns: minmax(0, 1fr);
+  }
+  body .settings-entry .settings-links {
+    display: flex;
+    flex-wrap: wrap;
+    position: static;
+  }
+  body .settings-entry .account-card {
+    grid-column: 1;
+  }
+  body .river-entry .entry-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hours-line {
+    grid-template-columns: minmax(0, 1fr) 32px;
+    align-items: center;
+  }
+  .hours-line > div {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .lesson-picker,
+  .lesson-picker[data-review="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lesson-picker .booking-info {
+    border: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .booking-info,
+  .booking-review {
+    padding: 24px 16px;
+  }
+  .book-window .booking-info {
+    padding-right: 44px;
+  }
+  .lesson-picker .sample-calendar {
+    padding: 16px;
+  }
+  .lesson-picker .sample-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+body .river-entry .code-link {
+  display: block;
+  width: fit-content;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 16px;
+}

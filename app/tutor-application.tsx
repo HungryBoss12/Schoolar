@@ -1,4 +1,6 @@
-import { Fill } from "./motion-ui";
+import { motion } from "motion/react";
+import { easeOutQuint } from "./motion";
+import { Fill, useQuiet } from "./motion-ui";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -87,6 +89,7 @@ export function TutorApplication({
   const [saved, save] = useState<boolean | null>(() =>
     readLocal<Draft>(key) ? true : null,
   );
+  const quiet = useQuiet();
   const [backward, reverse] = useState(false);
   const [hoursError, flag] = useState(false);
   const { field, help, validate, clear } = useValidation();
@@ -220,7 +223,10 @@ export function TutorApplication({
           <div className="entry-progress">
             <Fill inline fraction={(step + 1) / 4} />
           </div>
-          <div
+          <motion.div
+            initial={quiet ? false : { opacity: 0, x: backward ? -4 : 4 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.24, ease: easeOutQuint }}
             className={"step-content" + (backward ? " step-back" : "")}
             key={step}
           >
@@ -324,7 +330,7 @@ export function TutorApplication({
                 </dl>
               </>
             )}
-          </div>
+          </motion.div>
           <div className="entry-actions">
             {step > 0 && (
               <button

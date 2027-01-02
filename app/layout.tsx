@@ -13,6 +13,8 @@ import "./brand/logo.css";
 import "./metal.css";
 import "./cadence.css";
 import "./hero.css";
+import "./landing.css";
+import "./inner.css";
 import { MotionRoot } from "./motion-ui";
 import { Reflections } from "./metal";
 export const viewport = { themeColor: "#193924" };

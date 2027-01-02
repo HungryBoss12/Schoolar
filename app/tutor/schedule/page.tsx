@@ -12,7 +12,7 @@ import {
 } from "../../booking";
 import { supabase } from "../../supabase";
 
-const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+import { WeeklyHours } from "../../weekly-hours";
 
 export default function TutorSchedulePage() {
   return (
@@ -47,13 +47,6 @@ function ScheduleEditor({ tutorId }: { tutorId: string }) {
     })();
   }, [tutorId]);
 
-  function addSlot(day: string) {
-    setWeekly((current) => ({
-      ...current,
-      [day]: [...(current[day] ?? []), { start: "10:00", end: "11:00" }],
-    }));
-  }
-
   async function save() {
     const { error: saveError } = await supabase()
       .from("tutor_profiles")
@@ -76,47 +69,8 @@ function ScheduleEditor({ tutorId }: { tutorId: string }) {
           {notice}
         </p>
       )}
-      <section className="account-card">
-        {days.map((day) => (
-          <div className="week-day" key={day}>
-            <h2>{day}</h2>
-            {(weekly[day] ?? []).map((slot, index) => (
-              <p key={day + index}>
-                <input
-                  aria-label={day + " start " + (index + 1)}
-                  value={slot.start}
-                  onChange={(e) =>
-                    setWeekly((current) => ({
-                      ...current,
-                      [day]: (current[day] ?? []).map((item, itemIndex) =>
-                        itemIndex === index
-                          ? { ...item, start: e.target.value }
-                          : item,
-                      ),
-                    }))
-                  }
-                />
-                <input
-                  aria-label={day + " end " + (index + 1)}
-                  value={slot.end}
-                  onChange={(e) =>
-                    setWeekly((current) => ({
-                      ...current,
-                      [day]: (current[day] ?? []).map((item, itemIndex) =>
-                        itemIndex === index
-                          ? { ...item, end: e.target.value }
-                          : item,
-                      ),
-                    }))
-                  }
-                />
-              </p>
-            ))}
-            <button type="button" onClick={() => addSlot(day)}>
-              Add slot
-            </button>
-          </div>
-        ))}
+      <section className="account-card river-entry hours-panel">
+        <WeeklyHours value={weekly} onChange={setWeekly} />
         <SaveButton className="btn dark" save={save}>
           Save availability
         </SaveButton>

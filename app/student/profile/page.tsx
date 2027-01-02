@@ -68,12 +68,22 @@ function StudentProfileEditor({
   }
 
   return (
-    <main className="account-shell frame">
+    <main className="account-shell frame river-entry settings-entry">
       <p className="account-kicker">Account details</p>
       <h1>
         Student <em>profile</em>
       </h1>
-      <section className="account-card" onInput={() => setError("")}>
+      <nav aria-label="Profile sections" className="settings-links">
+        <a href="#details">Account details</a>
+        <a href="#bio">Bio</a>
+        <a href="#avatar">Avatar</a>
+      </nav>
+      <section
+        id="details"
+        tabIndex={-1}
+        className="account-card"
+        onInput={() => setError("")}
+      >
         {error && <p role="alert">{error}</p>}
         {notice && (
           <p
@@ -94,11 +104,11 @@ function StudentProfileEditor({
             onChange={(e) => setSubjects(e.target.value)}
           />
         </label>
-        <label>
+        <label id="bio">
           Bio
           <textarea value={bio} onChange={(e) => setBio(e.target.value)} />
         </label>
-        <label>
+        <label id="avatar">
           Avatar
           <input
             type="file"

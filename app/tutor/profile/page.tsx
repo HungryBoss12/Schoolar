@@ -164,12 +164,22 @@ function TutorProfileEditor({
   }
 
   return (
-    <main className="account-shell frame">
+    <main className="account-shell frame river-entry settings-entry">
       <p className="account-kicker">Account details</p>
       <h1>
         Tutor <em>profile</em>
       </h1>
-      <section className="account-card" onInput={() => setError("")}>
+      <nav aria-label="Profile sections" className="settings-links">
+        <a href="#details">Account details</a>
+        <a href="#rate">Hourly rate</a>
+        <a href="#certificates">Certificates</a>
+      </nav>
+      <section
+        id="details"
+        tabIndex={-1}
+        className="account-card"
+        onInput={() => setError("")}
+      >
         {error && <p role="alert">{error}</p>}
         {notice && (
           <p
@@ -194,7 +204,7 @@ function TutorProfileEditor({
           Bio
           <textarea value={bio} onChange={(e) => setBio(e.target.value)} />
         </label>
-        <label>
+        <label id="rate">
           Hourly rate
           <input
             value={groupNumber(rate)}
@@ -212,7 +222,12 @@ function TutorProfileEditor({
           Save
         </SaveButton>
       </section>
-      <section className="account-card" onInput={() => setError("")}>
+      <section
+        id="certificates"
+        tabIndex={-1}
+        className="account-card"
+        onInput={() => setError("")}
+      >
         <h2>Certificates</h2>
         {certs.map((cert) =>
           editing === cert.id ? (

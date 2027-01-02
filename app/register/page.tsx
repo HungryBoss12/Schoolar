@@ -57,7 +57,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="account-shell frame access" onInput={() => setError("")}>
+    <main
+      className="account-shell frame access river-entry"
+      onInput={() => setError("")}
+    >
       <Brand />
 
       <h1>

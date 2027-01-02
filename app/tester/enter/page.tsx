@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import RoleGate from "../../role-gate";
-import { enterTestByCode, testingErrorMessage } from "../../testing";
+import {
+  listMyAttempts,
+  type AttemptSummary,
+  enterTestByCode,
+  testingErrorMessage,
+} from "../../testing";
 
 export default function TesterEnterPage() {
   return <RoleGate allow="tester">{() => <EnterCodeForm />}</RoleGate>;
@@ -13,6 +18,26 @@ function EnterCodeForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [available, setAvailable] = useState<AttemptSummary[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void listMyAttempts()
+      .then((rows) => {
+        if (active)
+          setAvailable(
+            rows.filter(
+              (row) => row.status === "in_progress" || row.status === "paused",
+            ),
+          );
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -31,7 +56,7 @@ function EnterCodeForm() {
   }
 
   return (
-    <main className="account-shell frame">
+    <main className="account-shell frame river-entry code-entry">
       <p className="account-kicker">Tester</p>
       <h1>
         Enter a <em>code</em>
@@ -62,6 +87,29 @@ function EnterCodeForm() {
             {busy ? "Checking…" : "Start test"}
           </button>
         </form>
+      </section>
+      <section className="account-card">
+        <h2>IELTS and SAT mocks</h2>
+        {loadError ? (
+          <p role="status">Could not load your mocks.</p>
+        ) : !available ? (
+          <p role="status">Loading…</p>
+        ) : !available.length ? (
+          <p>No mocks in progress. Enter your school’s code to start.</p>
+        ) : (
+          available.map((row) => (
+            <a
+              className="mock-resume"
+              key={row.id}
+              href={"/tester/exam?id=" + row.id}
+            >
+              <span>
+                {row.type.toUpperCase()} · {row.title}
+              </span>{" "}
+              Resume
+            </a>
+          ))
+        )}
       </section>
     </main>
   );

@@ -43,6 +43,7 @@ import {
 import { TutorApplication } from "./tutor-application";
 import Landing, { MockDesk, Subjects } from "./landing";
 import Hero from "./hero";
+import { dateKey, LessonPicker } from "./lesson-picker";
 
 const navigation = {
   home: "Home",
@@ -124,6 +125,8 @@ function PageBanner({
 function Booking({ t, book }: { t: Tutor; book: (start: number) => void }) {
   const [busy, set] = useState<number[] | null>(null),
     [start, pick] = useState(0);
+  const [day, setDay] = useState("");
+  const [review, setReview] = useState(false);
   useEffect(() => {
     busySlots(t.id).then(set);
   }, [t.id]);
@@ -134,7 +137,7 @@ function Booking({ t, book }: { t: Tutor; book: (start: number) => void }) {
   )
     .flat()
     .filter((v) => v > now && v < now + 14 * 86400000 && !busy?.includes(v));
-  return (
+  const details = (
     <>
       <div className="row">
         {t.photo && <img className="avatar" src={t.photo} alt="" />}
@@ -144,39 +147,66 @@ function Booking({ t, book }: { t: Tutor; book: (start: number) => void }) {
         </div>
       </div>
       <p>{t.bio}</p>
-      <label>
-        Choose a time · {Intl.DateTimeFormat().resolvedOptions().timeZone}
-        <select value={start} onChange={(e) => pick(+e.target.value)}>
-          <option value={0}>
-            {!busy
-              ? "Loading…"
-              : slots.length
-                ? "Upcoming availability"
-                : "No openings in the next 14 days"}
-          </option>
-          {busy &&
-            slots.map((s) => (
-              <option key={s} value={s}>
-                {date(s)}
-              </option>
-            ))}
-        </select>
-      </label>
       <h3>1 hour · ${t.rate}</h3>
       <p>
         {t.id < 0
           ? "This is a demo tutor. Your reservation will be saved for testing only."
           : "Your email will be shared with the tutor. Arrange the lesson location and payment directly."}
       </p>
-      <button
-        className="btn dark"
-        data-ready={!!start}
-        disabled={!start}
-        onClick={() => book(start)}
-      >
-        Confirm booking <ArrowRight />
-      </button>
+
+      <p>Choose a time · {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
     </>
+  );
+  if (!busy || !slots.length)
+    return (
+      <div className="booking-info">
+        {details}
+        <p role="status">
+          {busy ? "No openings in the next 14 days" : "Loading…"}
+        </p>
+      </div>
+    );
+  const options = new Map<string, { label: string; value: string }[]>();
+  for (const slot of slots.sort((a, b) => a - b)) {
+    const instant = new Date(slot);
+    const key = dateKey(instant);
+    const list = options.get(key) ?? [];
+    list.push({
+      value: String(slot),
+      label: instant.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    });
+    options.set(key, list);
+  }
+  return (
+    <LessonPicker
+      details={details}
+      slotsFor={(key) => options.get(key) ?? []}
+      latest={dateKey(new Date(slots[slots.length - 1]))}
+      date={day || dateKey(new Date(slots[0]))}
+      time={String(start)}
+      chooseDay={(key) => {
+        setDay(key);
+        pick(0);
+      }}
+      chooseTime={(value) => pick(Number(value))}
+      review={review}
+      onReview={() => setReview(true)}
+    >
+      <div className="entry-actions">
+        <button onClick={() => setReview(false)}>Back</button>
+        <button
+          className="btn dark"
+          data-ready={!!start}
+          disabled={!slots.includes(start)}
+          onClick={() => book(start)}
+        >
+          Confirm booking <ArrowRight />
+        </button>
+      </div>
+    </LessonPicker>
   );
 }
 export default function Schoolar({ initial }: { initial: State }) {
@@ -475,7 +505,14 @@ export default function Schoolar({ initial }: { initial: State }) {
     <>
       <div
         className={
-          "top " + (page === "home" ? "landing" : directory ? "directory" : "")
+          "top " +
+          (page === "home"
+            ? "landing"
+            : directory
+              ? "directory entry-top"
+              : page === "teach" || !user
+                ? "entry-top"
+                : "")
         }
       >
         <header
@@ -577,253 +614,263 @@ export default function Schoolar({ initial }: { initial: State }) {
         <motion.main
           {...scene}
           ref={focusPage}
-          className={"frame " + page}
+          className={
+            "frame " +
+            page +
+            (directory || page === "teach" || (page === "account" && !user)
+              ? " river-entry"
+              : "")
+          }
           key={page}
           tabIndex={-1}
         >
-          {error && !modal && (
-            <div role="alert">
-              <button onClick={() => warn("")}>{error} ×</button>
-            </div>
-          )}
-          {page === "home" && (
-            <Landing
-              key="landing"
-              ready={state.serverTime !== 0}
-              tutors={tutors}
-              go={go}
-              cards={cards}
-            />
-          )}
-          {directory && state.serverTime === 0 && !error && (
-            <div className="directory-loading" role="status">
-              {page === "tutors" ? "Loading tutors…" : "Loading exam details…"}
-            </div>
-          )}
-          {page === "tutors" && state.serverTime !== 0 && (
-            <>
-              <div className="directory-tools">
-                <Subjects
-                  subjects={Array.from(new Set(tutors.map((t) => t.subject)))}
-                  active={subject}
-                  pick={filter}
-                />
-                <div className="sort-tools">
-                  <select
-                    aria-label="Sort"
-                    value={sort}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      order(value);
-                    }}
-                  >
-                    <option>Featured</option>
-                    <option>Lowest price</option>
-                    <option>Highest price</option>
-                  </select>
-                  <button
-                    className="saved-filter"
-                    aria-pressed={saved}
-                    onClick={() => only(!saved)}
-                  >
-                    <Heart size={18} fill={saved ? "currentColor" : "none"} />{" "}
-                    Saved
-                  </button>
-                </div>
+          <>
+            {error && !modal && (
+              <div role="alert">
+                <button onClick={() => warn("")}>{error} ×</button>
               </div>
-              <div className="between results">
-                <h2 aria-live="polite">
-                  {saved
-                    ? "Saved"
-                    : !subject
-                      ? query.trim()
-                        ? "Matching"
-                        : "Available"
-                      : subject}{" "}
-                  {visible.length === 1 ? "tutor" : "tutors"}{" "}
-                  <small>
-                    <Count value={visible.length} />
-                  </small>
-                </h2>
-                {visible.length > 0 &&
-                  (saved || query || subject || sort !== "Featured") && (
-                    <button onClick={resetFilters}>Reset filters</button>
-                  )}
-              </div>
-              {visible.length ? (
-                cards(visible, JSON.stringify([query, subject, saved, sort]))
-              ) : (
-                <EmptyState
-                  kind={
-                    saved && !favorites.length
-                      ? "saved"
-                      : saved || query.trim() || subject
-                        ? "filtered"
-                        : "roster"
-                  }
-                  action={
-                    saved || query.trim() || subject
-                      ? resetFilters
-                      : () => go("teach")
-                  }
-                />
-              )}
-            </>
-          )}
-          {page === "mocks" && <MockDesk />}
-          {page === "teach" &&
-            (!state.serverTime ? (
-              <p role="status">Loading application…</p>
-            ) : !user ? (
-              <TeachGate start={(mode) => auth({ kind: "teach" }, mode)} />
-            ) : application && application.status !== "declined" ? (
-              <section>
-                <h2>
-                  Become a <em>tutor</em>
-                </h2>
-                <ApplicationStatus
-                  application={application}
-                  reapply={() => go("teach")}
-                />
-              </section>
-            ) : (
-              <TutorApplication
-                key={user.id}
-                user={user}
-                previous={application}
-                loading={loading}
-                leave={() => go("account")}
-                submit={(data, clear) =>
-                  send("apply", data, () => {
-                    clear();
-                    go("account");
-                  })
-                }
+            )}
+            {page === "home" && (
+              <Landing
+                key="landing"
+                ready={state.serverTime !== 0}
+                tutors={tutors}
+                go={go}
+                cards={cards}
               />
-            ))}
-          {page === "account" && choosing && user && (
-            <IntentStep choose={decide} />
-          )}
-          {page === "account" && !choosing && (
-            <section className="dashboard">
-              {!state.serverTime ? (
-                <p role="status">Loading dashboard…</p>
-              ) : user ? (
-                <>
-                  <span className="eyebrow">Dashboard</span>
-                  <div className="between">
-                    <h2>{user.name}</h2>
-                    <button
-                      onClick={() => send("logout", {}, () => go("home"))}
+            )}
+            {directory && state.serverTime === 0 && !error && (
+              <div className="directory-loading" role="status">
+                {page === "tutors"
+                  ? "Loading tutors…"
+                  : "Loading exam details…"}
+              </div>
+            )}
+            {page === "tutors" && state.serverTime !== 0 && (
+              <>
+                <div className="directory-tools">
+                  <Subjects
+                    subjects={Array.from(new Set(tutors.map((t) => t.subject)))}
+                    active={subject}
+                    pick={filter}
+                  />
+                  <div className="sort-tools">
+                    <select
+                      aria-label="Sort"
+                      value={sort}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        order(value);
+                      }}
                     >
-                      Log out
+                      <option>Featured</option>
+                      <option>Lowest price</option>
+                      <option>Highest price</option>
+                    </select>
+                    <button
+                      className="saved-filter"
+                      aria-pressed={saved}
+                      onClick={() => only(!saved)}
+                    >
+                      <Heart size={18} fill={saved ? "currentColor" : "none"} />{" "}
+                      Saved
                     </button>
                   </div>
-                  <p>{user.email}</p>
-                  <button className="btn dark" onClick={() => go("mocks")}>
-                    <CalendarDays size={18} />
-                    {user.admin ? "Manage mock tests" : "My mock tests"}
-                  </button>
-                  {!application && (
-                    <FirstLesson
-                      key={user.id}
-                      state={state}
-                      browse={(savedOnly) => {
-                        go("tutors", savedOnly ? "saved" : "link");
-                      }}
-                    />
-                  )}
-                  {application && (
-                    <ApplicationStatus
-                      application={application}
-                      reapply={() => go("teach")}
-                    />
-                  )}
-                  {applications
-                    .filter((a) => a.id !== user.id)
-                    .map((a) => (
-                      <div className="panel" key={a.id}>
-                        <h3>{a.name} · Tutor application</h3>
+                </div>
+                <div className="between results">
+                  <h2 aria-live="polite">
+                    {saved
+                      ? "Saved"
+                      : !subject
+                        ? query.trim()
+                          ? "Matching"
+                          : "Available"
+                        : subject}{" "}
+                    {visible.length === 1 ? "tutor" : "tutors"}{" "}
+                    <small>
+                      <Count value={visible.length} />
+                    </small>
+                  </h2>
+                  {visible.length > 0 &&
+                    (saved || query || subject || sort !== "Featured") && (
+                      <button onClick={resetFilters}>Reset filters</button>
+                    )}
+                </div>
+                {visible.length ? (
+                  cards(visible, JSON.stringify([query, subject, saved, sort]))
+                ) : (
+                  <EmptyState
+                    kind={
+                      saved && !favorites.length
+                        ? "saved"
+                        : saved || query.trim() || subject
+                          ? "filtered"
+                          : "roster"
+                    }
+                    action={
+                      saved || query.trim() || subject
+                        ? resetFilters
+                        : () => go("teach")
+                    }
+                  />
+                )}
+              </>
+            )}
+            {page === "mocks" && <MockDesk />}
+            {page === "teach" &&
+              (!state.serverTime ? (
+                <p role="status">Loading application…</p>
+              ) : !user ? (
+                <TeachGate start={(mode) => auth({ kind: "teach" }, mode)} />
+              ) : application && application.status !== "declined" ? (
+                <section>
+                  <h2>
+                    Become a <em>tutor</em>
+                  </h2>
+                  <ApplicationStatus
+                    application={application}
+                    reapply={() => go("teach")}
+                  />
+                </section>
+              ) : (
+                <TutorApplication
+                  key={user.id}
+                  user={user}
+                  previous={application}
+                  loading={loading}
+                  leave={() => go("account")}
+                  submit={(data, clear) =>
+                    send("apply", data, () => {
+                      clear();
+                      go("account");
+                    })
+                  }
+                />
+              ))}
+            {page === "account" && choosing && user && (
+              <IntentStep choose={decide} />
+            )}
+            {page === "account" && !choosing && (
+              <section className="dashboard">
+                {!state.serverTime ? (
+                  <p role="status">Loading dashboard…</p>
+                ) : user ? (
+                  <>
+                    <span className="eyebrow">Dashboard</span>
+                    <div className="between">
+                      <h2>{user.name}</h2>
+                      <button
+                        onClick={() => send("logout", {}, () => go("home"))}
+                      >
+                        Log out
+                      </button>
+                    </div>
+                    <p>{user.email}</p>
+                    <button className="btn dark" onClick={() => go("mocks")}>
+                      <CalendarDays size={18} />
+                      {user.admin ? "Manage mock tests" : "My mock tests"}
+                    </button>
+                    {!application && (
+                      <FirstLesson
+                        key={user.id}
+                        state={state}
+                        browse={(savedOnly) => {
+                          go("tutors", savedOnly ? "saved" : "link");
+                        }}
+                      />
+                    )}
+                    {application && (
+                      <ApplicationStatus
+                        application={application}
+                        reapply={() => go("teach")}
+                      />
+                    )}
+                    {applications
+                      .filter((a) => a.id !== user.id)
+                      .map((a) => (
+                        <div className="panel" key={a.id}>
+                          <h3>{a.name} · Tutor application</h3>
+                          <p>
+                            {a.subject} · {a.certificate} · {a.status}
+                          </p>
+                          {a.id !== user.id && user.admin && (
+                            <>
+                              <p>{a.bio}</p>
+                              <a href={a.link} target="_blank" rel="noreferrer">
+                                Review certificate ↗
+                              </a>
+                              <div className="buttons">
+                                {["approve", "decline"].map((decision) => (
+                                  <button
+                                    className="btn dark"
+                                    key={decision}
+                                    onClick={() =>
+                                      send("review", { id: a.id, decision })
+                                    }
+                                  >
+                                    {decision}
+                                  </button>
+                                ))}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      ))}
+                    <h3>My lessons</h3>
+                    {!lessons.length && (
+                      <EmptyState kind="lessons" action={() => go("tutors")} />
+                    )}
+                    {lessons.map((l) => (
+                      <div key={l.id} className="panel">
+                        <b>
+                          {l.teaching ? "Teaching " + l.student : l.teacher} · $
+                          {l.rate}
+                        </b>
                         <p>
-                          {a.subject} · {a.certificate} · {a.status}
+                          {date(l.start)} · 1 hour
+                          <br />
+                          {l.teaching ? l.email : l.contact || "Demo booking"}
                         </p>
-                        {a.id !== user.id && user.admin && (
-                          <>
-                            <p>{a.bio}</p>
-                            <a href={a.link} target="_blank" rel="noreferrer">
-                              Review certificate ↗
-                            </a>
-                            <div className="buttons">
-                              {["approve", "decline"].map((decision) => (
-                                <button
-                                  className="btn dark"
-                                  key={decision}
-                                  onClick={() =>
-                                    send("review", { id: a.id, decision })
-                                  }
-                                >
-                                  {decision}
-                                </button>
-                              ))}
-                            </div>
-                          </>
+                        {l.start > Date.now() && (
+                          <button
+                            onClick={() =>
+                              confirm("Cancel this lesson?") &&
+                              send("cancel", { id: l.id })
+                            }
+                          >
+                            Cancel booking
+                          </button>
                         )}
                       </div>
                     ))}
-                  <h3>My lessons</h3>
-                  {!lessons.length && (
-                    <EmptyState kind="lessons" action={() => go("tutors")} />
-                  )}
-                  {lessons.map((l) => (
-                    <div key={l.id} className="panel">
-                      <b>
-                        {l.teaching ? "Teaching " + l.student : l.teacher} · $
-                        {l.rate}
-                      </b>
-                      <p>
-                        {date(l.start)} · 1 hour
-                        <br />
-                        {l.teaching ? l.email : l.contact || "Demo booking"}
-                      </p>
-                      {l.start > Date.now() && (
-                        <button
-                          onClick={() =>
-                            confirm("Cancel this lesson?") &&
-                            send("cancel", { id: l.id })
-                          }
-                        >
-                          Cancel booking
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      go("tutors", "saved");
-                    }}
-                  >
-                    Saved tutors ({favorites.length}) <ArrowRight />
-                  </button>
-                </>
-              ) : (
-                <div className="entry-empty">
-                  <h2>
-                    <Headline>
-                      Your <em>dashboard</em>
-                    </Headline>
-                  </h2>
-                  <p>
-                    Log in to see your lessons, saved tutors and mock tests.
-                  </p>
-                  {login}
-                </div>
-              )}
-            </section>
-          )}
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        go("tutors", "saved");
+                      }}
+                    >
+                      Saved tutors ({favorites.length}) <ArrowRight />
+                    </button>
+                  </>
+                ) : (
+                  <div className="entry-empty">
+                    <h2>
+                      <Headline>
+                        Your <em>dashboard</em>
+                      </Headline>
+                    </h2>
+                    <p>
+                      Log in to see your lessons, saved tutors and mock tests.
+                    </p>
+                    {login}
+                  </div>
+                )}
+              </section>
+            )}
+          </>
         </motion.main>
       </AnimatePresence>
-      <footer className={page === "home" ? "home-footer" : "school-footer"}>
+      <footer className="school-footer">
         <div className="frame footer-grid">
           <div className="footer-brand">
             <button
@@ -831,11 +878,7 @@ export default function Schoolar({ initial }: { initial: State }) {
               aria-label="Return home"
               onClick={() => go("home")}
             >
-              {page === "home" ? (
-                <SchoolarLogo tone="light" size={32} />
-              ) : (
-                <SchoolarLogo tone="dark" size={51} />
-              )}
+              <SchoolarLogo tone="dark" size={51} />
             </button>
             <p>
               Learn from peers.
@@ -884,6 +927,11 @@ export default function Schoolar({ initial }: { initial: State }) {
         </div>
       </footer>
       <dialog
+        className={
+          modal === "book"
+            ? "river-entry book-window"
+            : "river-entry auth-window"
+        }
         ref={dialog}
         aria-labelledby={modal && modal !== "book" ? "dialog-title" : undefined}
         aria-label={modal === "book" ? "Book a lesson" : undefined}

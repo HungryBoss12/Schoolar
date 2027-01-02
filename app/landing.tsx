@@ -1,4 +1,3 @@
-import "./landing.css";
 import { animate, inView, motion } from "motion/react";
 import { easeOutQuint } from "./motion";
 import { Selection } from "./metal";
@@ -83,7 +82,7 @@ export function Subjects({
   );
 }
 
-function SectionAction({
+export function SectionAction({
   children,
   onClick,
 }: {
@@ -301,9 +300,12 @@ export function MockDesk() {
           sitting. Timers run on the server. IELTS Writing is reviewed after
           submit. SAT objective answers score when you submit.
         </p>
-        <button className="btn mint" onClick={() => location.assign("/login")}>
+        <SectionAction onClick={() => location.assign("/login")}>
           Sign in to enter a code <ArrowRight size={19} />
-        </button>
+        </SectionAction>
+        <a className="code-link" href="/tester/enter">
+          Already signed in? Enter a code
+        </a>
       </div>
       <div className="prep">
         <div className="prep-heading">

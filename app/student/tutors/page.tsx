@@ -84,7 +84,7 @@ function TutorFeed({ studentId }: { studentId: string }) {
   }, [tutors, subject, maxRate, likedOnly, availableOnly, sort]);
 
   return (
-    <main className="account-shell frame">
+    <main className="account-shell frame river-entry student-feed">
       <p className="account-kicker">Student</p>
       <h1>
         Find a <em>tutor</em>

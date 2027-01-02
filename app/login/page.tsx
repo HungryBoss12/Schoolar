@@ -58,7 +58,10 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="account-shell frame access" onInput={() => setError("")}>
+    <main
+      className="account-shell frame access river-entry"
+      onInput={() => setError("")}
+    >
       <Brand />
 
       <h1>

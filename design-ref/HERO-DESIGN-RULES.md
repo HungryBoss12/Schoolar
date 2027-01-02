@@ -24,7 +24,7 @@ Schoolar uses tighter headline tracking than Cal.com’s `−0.01em`. The mobile
 
 ## 1. Establish a single reading order
 
-Center the landing message. Align the header logo, subcopy box and illustrated frame to the same left edge, **74** on desktop and **22** on mobile. Use left alignment for the booking content. On other pages, retain that shared edge and keep task content left aligned.
+Center the landing message. Align the header logo, subcopy box and preview frame to the same left edge, **74** on desktop and **22** on mobile. Use left alignment for the booking content. On other pages, retain that shared edge and keep task content left aligned.
 
 | Constraint | Desktop | Mobile at 390 |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Center the landing message. Align the header logo, subcopy box and illustrated f
 | Supporting copy to buttons | 32 | 32 |
 | Action grid | Max 640, two equal columns, gap 16 in both directions | One column, gap 16 |
 | Tertiary action to supporting text | 4 horizontally | 0 vertically |
-| Shortcut group | Four 36 × 36 targets, gap 12 | Same |
+| Shortcut group | Four labeled targets, 36 high, gap 12 | Gap 8, wrap as needed |
 | Preview to down arrow, then end of hero | 20, circle 44, bottom padding 24 | Same |
 
 Within a control, use **4** between a text link and its arrow, **8** between a label and icon. Within a card use **8** between related facts and **16** extra space after descriptive copy. Reserve the large intro padding for a landing page.
@@ -66,7 +66,7 @@ Use **DM Sans Variable** throughout. Keep tracking normal unless specified. **In
 
 **Headline composition.** Desktop line one carries “Find”, photo, “peer tutors.” and the lesson tile. Line two carries “IELTS”, clock and “and SAT mocks.” The first line tracks at −0.058em and the second at −0.04em. At 390, the lesson tile moves to the second line with IELTS and the clock. “and SAT mocks.” takes a full third line at −0.034em. Keep the accessible heading a continuous sentence. The three inline visuals are decorative.
 
-**Inline objects.** Size each against its local font. Desktop height is 0.86em, radius 0.2em, fill the field color with a 1px inset hairline. The photo is 1.5em wide with `cover` at center 38%. The lesson tile is 1.66em wide with 0.125em padding and 0.048em gap. Its labels are 0.19em / 1.25 at 650, the duration is 0.88 of that size at 500. The clock is 1.45em wide with a 0.74em face and a 0.19em UTC label at 600. At 80px these objects measure 120, 132.8 and 116 wide.
+**Inline objects.** Size each against its local font. Desktop height is 0.86em, radius 0.2em, fill the field color with a 1px inset hairline. The photo is 1.5em wide with `cover` at center 38%. The lesson tile is 1.66em wide with 0.125em padding and 0.048em gap. Its labels are 0.19em / 1.25 at 650, the duration is 0.88 of that size at 500. The clock is 1.45em wide with a 0.74em face and a 0.19em local clock label at 600. At 80px these objects measure 120, 132.8 and 116 wide.
 
 ## 3. Keep surfaces quiet and actions ranked
 
@@ -86,15 +86,15 @@ Use **DM Sans Variable** throughout. Keep tracking normal unless specified. **In
 2. **Enter a mock code** uses a 20 icon, white fill, ink text, hairline and edge shadow. Hover fill is the field color.
 3. **Become a tutor** uses a 15 arrow, zero padding, no fill, border or shadow. Hover adds pine text and underline.
 
-Keyboard focus is a 3px sky outline offset 2. Shortcut icons are 19 with 1.8 stroke and a 9 target radius. Hover or keyboard focus shows a field fill and a tooltip 4 below the target, 12 type, 4 8 padding, radius 6, white on ink.
+Keyboard focus is a 3px sky outline offset 2. Tutoring, IELTS, SAT and FAQ use muted 14 / 21 type at 500, 0 6 padding and an 8 radius. Hover or keyboard focus shows ink on the field fill. The exam shortcuts select the corresponding sample.
 
-**Corner construction.** For parallel nested edges use **outer radius = inner radius + actual inset**. Include the border in the inset when measuring from the outer edge. For example, the preview switcher is 10 = 7 + 3. The badge’s left edge is 8 = 4 + 3 padding + 1 border. Its inner chip is 24 high with 0 8 padding and `#ECF6DA` fill. The outer badge has minimum width `min(100%, 285px)`, height 32 (34 mobile), padding 0 12 0 3, gap 8 and a hairline. The lesson tile approximates 16 = 6.08 + 10 on desktop. The illustrated frame and floating window have independent corners because their insets differ by side.
+**Corner construction.** For parallel nested edges use **outer radius = inner radius + actual inset**. Include the border in the inset when measuring from the outer edge. For example, the preview switcher is 10 = 7 + 3. The badge’s left edge is 8 = 4 + 3 padding + 1 border. Its inner chip is 24 high with 0 8 padding and `#ECF6DA` fill. The outer badge has minimum width `min(100%, 285px)`, height 32 (34 mobile), padding 0 12 0 3, gap 8 and a hairline. The lesson tile approximates 16 = 6.08 + 10 on desktop. The preview frame and floating window have independent corners because their insets differ by side.
 
 **Elevation.** Header radius 18, flat at rest. Past 20px scroll, use `0 0 0 1px #1939241C, 0 6px 18px #1939240A`. Active nav items use radius 10 and `#E5EEE8` with no shadow. Keep internal card panels white and separate columns with single hairlines. Reserve the large shadow for the floating window.
 
 ## 4. Show a usable example
 
-- **Frame.** Inset 14 horizontally. Radius 16, padding 94 24 80, inset hairline. Layer `linear-gradient(#EEF6F899, #E5F1F957)` over the centered, cover-sized campus illustration. Keep “Sample preview” visible in a 30-high strip with 0 28 padding, 16 icon, 8 gap and `#FFFFFFBF` fill.
+- **Frame.** Inset 14 horizontally. Radius 16, padding 94 24 80, inset hairline. Use plain Ice Wash `#E5F1F9` so the calendar is the focal point. Keep “Sample preview” visible in a 30-high strip with 0 28 padding, 16 icon, 8 gap and `#FFFFFFBF` fill.
 - **Window.** Center at max width 933, radius 12, no padding. Shadow is `0 0 0 0.5px #19392429, 0 1px 2px #1939240F, 0 24px 64px -8px #162D3D52`. The white sheet meets the toolbar at a 1px hairline and shares the bottom 12 radius. No second shadow.
 - **Toolbar.** Height 46, padding 0 16, gap 12. Tutoring / IELTS / SAT share a 360 maximum-width track, `#E5ECEE` fill and 3 padding. Active white thumb shadow is `0 1px 3px #19392422`. Buttons are at least 30 high, padding 0 6, gap 6. The 32 square playback control sits 10 from the right with radius 8.
 - **Lesson.** Sheet minimum height 394, columns `30% 1fr 23.6%`. Details use 20 padding, 8 gap and 16 extra space under the description. Show the lesson, duration and “Hourly rate shown upfront”. This is a local example with no tutor identity, price or real availability claim.
@@ -118,7 +118,7 @@ Keyboard focus is a 3px sky outline offset 2. Shortcut icons are 19 with 1.8 str
 
 The reference also fades the title in 120ms. Its window swap adds a 100ms delay and 2px blur. Schoolar omits both. Cal.com transitions the button shadow over 150ms. Schoolar keeps the edge fixed and gives feedback on press.
 
-**Playback.** Tutoring → IELTS → SAT repeats with six intervals of 660, 760, 820, 740, 1850 and 720ms per scene, totaling 5550ms. Advance only while at least 25% of the frame is visible and the document is active. Manual picks and keyboard focus on preview content stop autoplay. Preserve play/pause. The separate UTC clock reads the current time every 30 seconds.
+**Playback.** Tutoring → IELTS → SAT repeats with six intervals of 660, 760, 820, 740, 1850 and 720ms per scene, totaling 5550ms. Advance only while at least 25% of the frame is visible and the document is active. Manual picks and keyboard focus on preview content stop autoplay. Preserve play/pause. The separate clock reads local time every 30 seconds. Render TAS (Asia/Tashkent) on export, then use the browser’s resolved time zone and its short name or a three-letter city label.
 
 **Reduced motion.** MotionConfig follows the user setting. CSS animations and transitions stop, the brand stays visible, the indicator updates instantly and shortcut scrolling is immediate. No automated cursor or cycling. The playback control becomes Reset and the visitor can still use the sample.
 
@@ -139,7 +139,7 @@ The reference also fades the title in 120ms. Its window swap adds a 100ms delay 
 ## What I would change
 
 1. **Bring the interaction into the first screen.** I copied the reference’s vertical spacing too closely. Only 4.22px of the window is visible on desktop, and it begins 13.67px below the mobile viewport. The label alone does little to explain the product. I’d reclaim space from the intro and the 96px gap after the shortcuts until the three modes and a useful part of the example are visible.
-2. **Remove the check beside the fixed headline time.** The checked “2:00 PM” resembles a confirmed lesson even after someone selects a different slot. The adjacent clock shows UTC while the calendar uses local dates. I’d use a duration-only illustration and keep the check exclusively on the visitor’s selected example slot.
+2. **Remove the check beside the fixed headline time.** The checked “2:00 PM” resembles a confirmed lesson even after someone selects a different slot. I’d use a duration-only illustration and keep the check exclusively on the visitor’s selected example slot.
 
 ## 6. Landing sections below the hero
 
@@ -158,7 +158,23 @@ These rules extend the hero to longer instructional content. Measurements are CS
 - **Media.** The square library illustration keeps both students in view. Between 768 and 920 use a 3:2 crop at center 38% to limit the height of the stacked image. Keep the teaching photo at 3:2 with cover sizing. Use the preview frame’s 16 radius, 12 on mobile. Flush media shares the parent’s clip.
 - **Cards.** Use white, the hero hairline and edge shadow. The checklist borrows the booking window’s 12 radius and field-colored header. The empty roster is a row with 32 padding and 16 column gap, stacked with 24 16 padding on mobile. Use the existing light field color for the teaching banner. Skip metallic textures on reading surfaces.
 - **Actions.** Reuse the hero’s compact 56-high button at both sizes. The landing actions have 18 / 28 type, weight 500, 8 16 padding, 8 icon gap and 14 radius. Use the outline variant for the empty roster so the invitation to teach stays subordinate to finding a tutor. Use full-width actions on mobile.
-- **Footer.** Mirror the nav’s measure, 18 radius, 14 side padding, 32 mark and 22 wordmark. Keep links at 14 / 21 and 500. Use the hero’s 44 circle for the return control.
+- **Footer.** Use the shared full-width forest footer with the 51px dark-mode logo, lime italic “Grow together.” and circular back-to-top control. Keep one section gap below the teaching banner.
 - **Motion.** Use the sample task’s 4px rise and opacity fade over 240ms with the shared settle curve for section entry and FAQ answers. Rotate the disclosure plus 45° over the same interval. Reuse the 165ms press at scale 0.975 and the preview selection spring. Reduced motion keeps content in its final state.
 
 Compare the [desktop before](schoolar/landing-before-1440x900.png) and [after](schoolar/landing-after-1440x900.png), or the [mobile before](schoolar/landing-before-390x844.png) and [after](schoolar/landing-after-390x844.png).
+
+
+## 7. Entry views and working forms
+
+Keep the public directory on the same measure as the landing page. Use its H1, one italic accent, 64 / 48 section padding, 32 / 24 grid gap and 16 / 12 card corners. A form title uses the section H2 scale so the fields stay in view. Keep each form on white paper with an edge shadow. Primary, outlined and text actions follow the landing ranks.
+
+| Pattern | Measurement and reason |
+| --- | --- |
+| Authentication | Retain the 530 maximum width of the email form. Use the 620 copy measure for certificate and schedule steps. Allow 22 on each side on phones. A short input line is easier to scan than a full directory row. |
+| Fields | Text and select controls use 16 / 24 at 500, 8 12 padding, 44 minimum height, radius 8, hairline and edge shadow. Use 8 between label and input. Search borrows the 56 action height, 14 radius and 48 left inset for the icon. Native time fields use 14 type with 4 8 padding to fit a range. |
+| Profile | Use the booking window’s 933 maximum width and its 23.6% side column for the section index. Leave 24 between columns. At 767 and below move the links above the form. Separate field groups with 16 vertical padding and a hairline. |
+| Booking | Follow the sample’s three columns, 12 radius and 394 minimum height. Use disabled dates for days without times and date rows at least 36 high. At 1020 and below move times under the calendar, with a minimum track of 120. At 767 and below stack details, calendar and two columns of times. Keep one 44-high Continue control in the narrow column. Show the chosen date and time again on review. |
+| Weekly hours | Use 30% for the weekday, flexible ranges, 32 square add/remove controls and an 8 gap. Separate days with 16 vertical padding and a hairline. On phones put ranges below the day. Daily availability remains a separate set of UTC hour choices. |
+| Motion | Reuse the 240ms, 4px sample transition for review and change the axis to horizontal for forward/back application steps. Show the final state immediately with reduced motion. |
+
+[Before captures](schoolar/views-before/) · [After captures](schoolar/views-after/). The `isolated/` folders show components outside their authenticated shell. Their empty forms and the labeled sample picker are layout checks only.

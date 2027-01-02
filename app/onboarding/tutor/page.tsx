@@ -1,4 +1,9 @@
 "use client";
+import { WeeklyHours, hoursText } from "../../weekly-hours";
+import type { WeeklyAvailability } from "../../booking";
+import { motion } from "motion/react";
+import { easeOutQuint } from "../../motion";
+import { useQuiet } from "../../motion-ui";
 import { groupNumber } from "../../river-ui";
 import { Brand } from "../../workspace-nav";
 import { useDirection } from "../../river-ui";
@@ -39,16 +44,18 @@ export default function TutorOnboardingPage() {
 function TutorStepper({ profile }: { profile: Profile }) {
   const [step, setStep] = useState(0);
   const direction = useDirection(step);
+  const quiet = useQuiet();
   const [name, setName] = useState(profile.full_name ?? "");
   const [subjects, setSubjects] = useState(profile.subjects.join(", "));
   const [bio, setBio] = useState(profile.bio ?? "");
   const [photo, setPhoto] = useState<File | null>(null);
-  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? "");
+  const [avatarUrl] = useState(profile.avatar_url ?? "");
   const [misc, setMisc] = useState("");
   const [certificates, setCertificates] = useState<CertificateDraft[]>([
     { title: "", file: null, file_url: "" },
   ]);
   const [rate, setRate] = useState("");
+  const [hours, setHours] = useState<WeeklyAvailability>({});
   const [availability, setAvailability] = useState("");
   const [contact, setContact] = useState("");
   const [error, setError] = useState("");
@@ -210,7 +217,10 @@ function TutorStepper({ profile }: { profile: Profile }) {
   }
 
   return (
-    <main className="account-shell frame access" onInput={() => setError("")}>
+    <main
+      className="account-shell frame access river-entry onboarding-entry"
+      onInput={() => setError("")}
+    >
       <Brand />
       <p className="account-kicker">Tutor onboarding</p>
       <h1>
@@ -229,7 +239,12 @@ function TutorStepper({ profile }: { profile: Profile }) {
           </li>
         ))}
       </ol>
-      <section
+      <motion.section
+        initial={
+          quiet ? false : { opacity: 0, x: direction === "back" ? -4 : 4 }
+        }
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.24, ease: easeOutQuint }}
         key={step}
         data-direction={direction}
         onInput={() => setError("")}
@@ -347,6 +362,22 @@ function TutorStepper({ profile }: { profile: Profile }) {
         )}
         {step === 5 && (
           <div className="entry-field">
+            <WeeklyHours value={hours} onChange={setHours} />
+            <button
+              type="button"
+              className="text-action"
+              disabled={!hoursText(hours)}
+              onClick={() => {
+                setAvailability(
+                  [availability.trim(), hoursText(hours)]
+                    .filter(Boolean)
+                    .join("\n"),
+                );
+                setHours({});
+              }}
+            >
+              Add hours to schedule
+            </button>
             <label htmlFor="tutor-availability">Availability / schedule</label>
             <textarea
               id="tutor-availability"
@@ -412,7 +443,7 @@ function TutorStepper({ profile }: { profile: Profile }) {
             </button>
           )}
         </div>
-      </section>
+      </motion.section>
     </main>
   );
 }

@@ -3,12 +3,9 @@
 import {
   ArrowDown,
   ArrowUpRight,
-  BookOpen,
   Check,
-  CircleHelp,
   FileText,
   GraduationCap,
-  Users,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHeroSurface } from "./hero-motion";
@@ -16,16 +13,51 @@ import { useQuiet } from "./motion-ui";
 import Preview from "./hero-preview";
 
 function StudyClock() {
-  const [time, setTime] = useState<Date>();
+  const [clock, setClock] = useState({
+    zone: "Asia/Tashkent",
+    label: "TAS",
+    minutes: 0,
+  });
   useEffect(() => {
-    const tick = () => setTime(new Date());
+    const zone =
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Tashkent";
+    const format = new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      hourCycle: "h23",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+    function tick() {
+      const parts = format.formatToParts(new Date());
+      const part = (name: string) =>
+        parts.find((p) => p.type === name)?.value ?? "";
+      const short = part("timeZoneName");
+      const city = zone.split("/").pop()!.replaceAll("_", " ");
+      const label =
+        zone === "Asia/Tashkent"
+          ? "TAS"
+          : /^[A-Z]{2,4}$/.test(short)
+            ? short
+            : city.slice(0, 3).toUpperCase();
+      setClock({
+        zone,
+        label,
+        minutes: Number(part("hour")) * 60 + Number(part("minute")),
+      });
+    }
     tick();
     const timer = setInterval(tick, 30000);
     return () => clearInterval(timer);
   }, []);
-  const minutes = time ? time.getUTCHours() * 60 + time.getUTCMinutes() : 0;
+  const { minutes } = clock;
   return (
-    <span aria-hidden className="study-clock" data-zone="UTC">
+    <span
+      aria-hidden
+      className="study-clock"
+      data-zone={clock.label}
+      title={clock.zone}
+    >
       <span className="clock-face">
         <span style={{ transform: `rotate(${minutes * 0.5}deg)` }} />
         <span style={{ transform: `rotate(${minutes * 6}deg)` }} />
@@ -34,12 +66,7 @@ function StudyClock() {
   );
 }
 
-const shortcuts = [
-  [Users, "Featured tutors", ".discover"],
-  [BookOpen, "Your first lesson", ".lesson-guide"],
-  [FileText, "Mock test guide", ".exam-guide"],
-  [CircleHelp, "Frequently asked questions", ".handbook"],
-] as const;
+const shortcuts = ["Tutoring", "IELTS", "SAT", "FAQ"] as const;
 
 export default function Hero({
   go,
@@ -57,6 +84,19 @@ export default function Hero({
     target.scrollIntoView({ behavior: quiet ? "instant" : "smooth" });
   }
 
+  function explore(label: (typeof shortcuts)[number]) {
+    if (label === "Tutoring") return jump(".discover");
+    if (label === "FAQ") return jump(".handbook");
+    const tab = root.current?.querySelector<HTMLButtonElement>(
+      `.sample-tools [data-target="${label.toLowerCase()}"]`,
+    );
+    tab?.click();
+    tab?.focus({ preventScroll: true });
+    tab?.scrollIntoView({
+      behavior: quiet ? "instant" : "smooth",
+      block: "center",
+    });
+  }
   return (
     <div ref={root} className="booking-hero">
       <section className="promise" aria-labelledby="schoolar-title">
@@ -116,13 +156,13 @@ export default function Hero({
             role="group"
             aria-label="Explore Schoolar"
           >
-            {shortcuts.map(([Icon, label, selector]) => (
+            {shortcuts.map((label) => (
               <button
                 key={label}
                 aria-label={label}
-                onClick={() => jump(selector)}
+                onClick={() => explore(label)}
               >
-                <Icon size={19} strokeWidth={1.8} />
+                {label}
               </button>
             ))}
           </div>

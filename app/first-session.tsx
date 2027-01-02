@@ -1,3 +1,4 @@
+import { SectionAction } from "./landing";
 import { Fill } from "./motion-ui";
 import { useState } from "react";
 import {
@@ -154,20 +155,31 @@ export function EmptyState({
     roster: [
       GraduationCap,
       "No tutor profiles yet",
-      "Tutor profiles will appear here once a Platform Admin approves them.",
+      "Tutor profiles will appear here once approved.",
       "Become a tutor",
     ],
   } as const;
   const [Icon, title, copy, label] = info[kind];
   return (
-    <div className="panel entry-empty">
+    <div
+      className={
+        "panel entry-empty" + (kind === "lessons" ? "" : " roster-empty")
+      }
+    >
       <Icon size={28} aria-hidden />
       <h3>{title}</h3>
       <p>{copy}</p>
-      <button className="btn dark" onClick={action}>
-        {label}
-        <ArrowRight size={17} />
-      </button>
+      {kind === "lessons" ? (
+        <button className="btn dark" onClick={action}>
+          {label}
+          <ArrowRight size={17} />
+        </button>
+      ) : (
+        <SectionAction onClick={action}>
+          {label}
+          <ArrowRight size={17} />
+        </SectionAction>
+      )}
     </div>
   );
 }
@@ -191,9 +203,9 @@ export function TeachGate({
           <button onClick={() => start("login")}>
             I already have an account
           </button>
-          <button className="btn mint" onClick={() => start("signup")}>
+          <SectionAction onClick={() => start("signup")}>
             Create a tutor account <ArrowRight size={18} />
-          </button>
+          </SectionAction>
         </div>
       </div>
       <ol className="panel">
